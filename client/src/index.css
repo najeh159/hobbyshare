@@ -1,0 +1,139 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-bone font-sans text-ink antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-display;
+  }
+
+  ::selection {
+    @apply bg-lime text-ink;
+  }
+
+  :focus-visible {
+    outline: 2px solid #151614;
+    outline-offset: 3px;
+  }
+
+  input[type='date']::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+    opacity: 0.55;
+  }
+}
+
+@layer components {
+  .container-page {
+    @apply mx-auto w-full max-w-[1240px] px-5 sm:px-7 lg:px-10;
+  }
+
+  .eyebrow {
+    @apply text-[11px] font-semibold uppercase tracking-[0.22em] text-muted;
+  }
+
+  .card {
+    @apply rounded-3xl border border-line/80 bg-surface shadow-soft;
+  }
+
+  .input-base {
+    @apply h-12 w-full rounded-2xl border border-line bg-surface px-4 text-[15px] text-ink placeholder:text-muted/60 transition focus:border-ink/40 focus:outline-none focus:ring-4 focus:ring-lime/30 disabled:cursor-not-allowed disabled:bg-bone disabled:text-muted;
+  }
+
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-full font-semibold transition duration-200 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .btn-primary {
+    @apply bg-lime text-ink hover:bg-lime-dark active:scale-[0.99];
+  }
+
+  .btn-dark {
+    @apply bg-ink text-bone hover:bg-ink/90 active:scale-[0.99];
+  }
+
+  .btn-outline {
+    @apply border border-ink/15 bg-transparent text-ink hover:border-ink/30 hover:bg-ink/[0.04];
+  }
+
+  .btn-ghost {
+    @apply text-ink hover:bg-ink/[0.06];
+  }
+
+  .btn-danger {
+    @apply bg-danger text-white hover:bg-danger/90;
+  }
+
+  .btn-sm {
+    @apply h-9 px-4 text-xs;
+  }
+
+  .btn-md {
+    @apply h-11 px-5 text-sm;
+  }
+
+  .btn-lg {
+    @apply h-[52px] px-7 text-[15px];
+  }
+
+  .legal-prose {
+    @apply space-y-6 text-[15px] leading-7 text-ink/80;
+  }
+
+  .legal-prose h2 {
+    @apply mt-10 text-2xl font-semibold text-ink;
+  }
+
+  .legal-prose p {
+    @apply max-w-2xl;
+  }
+
+  .legal-prose ul {
+    @apply ml-5 max-w-2xl list-disc space-y-2;
+  }
+}
+
+@layer utilities {
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  .hide-number-spin::-webkit-outer-spin-button,
+  .hide-number-spin::-webkit-inner-spin-button {
+    margin: 0;
+    -webkit-appearance: none;
+  }
+
+  .hide-number-spin {
+    -moz-appearance: textfield;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}

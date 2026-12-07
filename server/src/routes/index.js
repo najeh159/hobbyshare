@@ -1,0 +1,22 @@
+import { Router } from 'express';
+import authRoutes from './auth.routes.js';
+import userRoutes from './user.routes.js';
+import listingRoutes from './listing.routes.js';
+import bookingRoutes from './booking.routes.js';
+import reviewRoutes from './review.routes.js';
+import uploadRoutes from './upload.routes.js';
+
+const router = Router();
+
+router.get('/health', (req, res) => {
+  res.json({ status: 'ok', service: 'hobbyshare-api', time: new Date().toISOString() });
+});
+
+router.use('/auth', authRoutes);
+router.use('/users', userRoutes);
+router.use('/listings', listingRoutes);
+router.use('/bookings', bookingRoutes);
+router.use('/reviews', reviewRoutes);
+router.use('/uploads', uploadRoutes);
+
+export default router;

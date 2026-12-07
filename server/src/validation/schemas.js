@@ -1,0 +1,88 @@
+import { z } from 'zod';
+import {
+  CATEGORIES,
+  CONDITIONS,
+  CURRENCY_CODES,
+  findCountry,
+} from '../constants.js';
+
+const dateOnly = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}$/, 'Use the YYYY-MM-DD date format.');
+
+const countryCode = z
+  .string()
+  .trim()
+  .refine((value) => Boolean(findCountry(value)), 'Choose a supported country.');
+
+const location = z.object({
+  city: z.string().trim().min(2, 'Enter a city.').max(60),
+  countryCode,
+});
+
+const image = z
+  .string()
+  .min(1)
+  .max(600)
+  .refine(
+    (value) => value.startsWith('/uploads/') || /^https?:\/\//.test(value),
+    'One of the image links is invalid.'
+  );
+
+export const registerSchema = z.object({
+  name: z.string().trim().min(2, 'Enter your name.').max(60),
+  email: z.string().trim().toLowerCase().email('Enter a valid email address.'),
+  password: z.string().min(8, 'Use at least 8 characters.').max(72),
+  location,
+  phone: z.string().trim().max(30).optional().default(''),
+});
+
+export const loginSchema = z.object({
+  email: z.string().trim().toLowerCase().email('Enter a valid email address.'),
+  password: z.string().min(1, 'Enter your password.').max(72),
+});
+
+export const updateProfileSchema = z.object({
+  name: z.string().trim().min(2).max(60).optional(),
+  bio: z.string().trim().max(500).optional(),
+  avatar: z.string().trim().max(600).optional(),
+  phone: z.string().trim().max(30).optional(),
+  preferredCurrency: z.enum(CURRENCY_CODES).optional(),
+  location: location.optional(),
+});
+
+export const createListingSchema = z.object({
+  title: z.string().trim().min(4, 'Give your item a title.').max(100),
+  description: z
+    .string()
+    .trim()
+    .min(20, 'Describe the item in at least 20 characters.')
+    .max(2000),
+  category: z.enum(CATEGORIES, { message: 'Choose a category.' }),
+  dailyPrice: z.coerce
+    .number({ invalid_type_error: 'Enter a daily price.' })
+    .positive('The daily price must be greater than zero.')
+    .max(100000),
+  currency: z.enum(CURRENCY_CODES, { message: 'Choose a currency.' }),
+  images: z.array(image).min(1, 'Add at least one photo.').max(6, 'Add up to 6 photos.'),
+  location,
+  condition: z.enum(CONDITIONS, { message: 'Choose the item condition.' }),
+  availability: z.object({
+    from: dateOnly,
+    to: dateOnly,
+  }),
+});
+
+export const updateListingSchema = createListingSchema.partial();
+
+export const createBookingSchema = z.object({
+  listingId: z.string().min(1, 'Choose an item.'),
+  startDate: dateOnly,
+  endDate: dateOnly,
+});
+
+export const createReviewSchema = z.object({
+  bookingId: z.string().min(1),
+  rating: z.coerce.number().int().min(1).max(5),
+  comment: z.string().trim().min(4, 'Write at least a few words.').max(600),
+});

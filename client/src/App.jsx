@@ -1,0 +1,89 @@
+import { useEffect } from 'react';
+import { Route, Routes, useLocation } from 'react-router-dom';
+import Navbar from './components/layout/Navbar.jsx';
+import Footer from './components/layout/Footer.jsx';
+import ScrollToTop from './components/layout/ScrollToTop.jsx';
+import ErrorBoundary from './components/layout/ErrorBoundary.jsx';
+import ProtectedRoute from './components/layout/ProtectedRoute.jsx';
+import Landing from './pages/Landing.jsx';
+import Explore from './pages/Explore.jsx';
+import ItemDetail from './pages/ItemDetail.jsx';
+import Login from './pages/Login.jsx';
+import Signup from './pages/Signup.jsx';
+import Dashboard from './pages/Dashboard.jsx';
+import CreateListing from './pages/CreateListing.jsx';
+import EditListing from './pages/EditListing.jsx';
+import Profile from './pages/Profile.jsx';
+import Legal from './pages/Legal.jsx';
+import NotFound from './pages/NotFound.jsx';
+
+const TITLES = {
+  '/': 'HobbyShare — Your next hobby starts here.',
+  '/explore': 'Explore gear · HobbyShare',
+  '/login': 'Log in · HobbyShare',
+  '/signup': 'Join free · HobbyShare',
+  '/dashboard': 'Dashboard · HobbyShare',
+  '/create-listing': 'List your gear · HobbyShare',
+  '/terms': 'Terms of service · HobbyShare',
+  '/privacy': 'Privacy policy · HobbyShare',
+  '/cookies': 'Cookie policy · HobbyShare',
+};
+
+function TitleManager() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    document.title = TITLES[pathname] || 'HobbyShare';
+  }, [pathname]);
+  return null;
+}
+
+export default function App() {
+  return (
+    <div className="flex min-h-screen flex-col">
+      <ScrollToTop />
+      <TitleManager />
+      <Navbar />
+      <main className="flex-1">
+        <ErrorBoundary>
+          <Routes>
+            <Route path="/" element={<Landing />} />
+            <Route path="/explore" element={<Explore />} />
+            <Route path="/item/:id" element={<ItemDetail />} />
+            <Route path="/login" element={<Login />} />
+            <Route path="/signup" element={<Signup />} />
+            <Route path="/profile/:id" element={<Profile />} />
+            <Route
+              path="/dashboard"
+              element={
+                <ProtectedRoute>
+                  <Dashboard />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/create-listing"
+              element={
+                <ProtectedRoute>
+                  <CreateListing />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/listings/:id/edit"
+              element={
+                <ProtectedRoute>
+                  <EditListing />
+                </ProtectedRoute>
+              }
+            />
+            <Route path="/terms" element={<Legal />} />
+            <Route path="/privacy" element={<Legal />} />
+            <Route path="/cookies" element={<Legal />} />
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </ErrorBoundary>
+      </main>
+      <Footer />
+    </div>
+  );
+}

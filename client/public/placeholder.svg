@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600">
+  <rect width="800" height="600" fill="#EFEDE4"/>
+  <circle cx="400" cy="270" r="70" fill="#E4E0D2"/>
+  <path d="M350 300l30-34 26 30 20-22 34 38H340z" fill="#D8D3C2"/>
+  <text x="400" y="420" font-family="Inter, sans-serif" font-size="24" fill="#8B8E83" text-anchor="middle">HobbyShare</text>
+</svg>
