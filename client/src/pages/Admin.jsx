@@ -1,0 +1,469 @@
+import { useCallback, useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import {
+  CalendarCheck2,
+  Check,
+  Eye,
+  EyeOff,
+  Flag,
+  Package,
+  Search,
+  ShieldAlert,
+  ShieldCheck,
+  Star,
+  Trash2,
+  Users,
+  X,
+} from 'lucide-react';
+import Avatar from '../components/ui/Avatar.jsx';
+import Button, { buttonClass } from '../components/ui/Button.jsx';
+import EmptyState from '../components/ui/EmptyState.jsx';
+import ImageWithFallback from '../components/ui/ImageWithFallback.jsx';
+import { Skeleton } from '../components/ui/Skeleton.jsx';
+import { useAuth } from '../context/AuthContext.jsx';
+import { useToast } from '../context/ToastContext.jsx';
+import { api } from '../lib/api.js';
+import { formatDate } from '../lib/dates.js';
+
+const FILTERS = [
+  { value: 'open', label: 'Open' },
+  { value: 'resolved', label: 'Resolved' },
+  { value: 'dismissed', label: 'Dismissed' },
+  { value: 'all', label: 'All' },
+];
+
+export default function Admin() {
+  const { user } = useAuth();
+  const { toast } = useToast();
+
+  const [stats, setStats] = useState(null);
+  const [reports, setReports] = useState([]);
+  const [users, setUsers] = useState([]);
+  const [filter, setFilter] = useState('open');
+  const [tab, setTab] = useState('reports');
+  const [userQuery, setUserQuery] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState('');
+  const [reloadKey, setReloadKey] = useState(0);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    try {
+      const [statsData, reportsData, usersData] = await Promise.all([
+        api.get('/admin/stats'),
+        api.get(`/admin/reports?status=${filter}`),
+        api.get('/admin/users'),
+      ]);
+      setStats(statsData.stats);
+      setReports(reportsData.reports);
+      setUsers(usersData.users);
+      setError('');
+    } catch (loadError) {
+      setError(loadError.message);
+    } finally {
+      setLoading(false);
+    }
+  }, [filter]);
+
+  useEffect(() => {
+    load();
+  }, [load, reloadKey]);
+
+  if (user && user.role !== 'admin') {
+    return (
+      <div className="container-page py-16">
+        <EmptyState
+          icon={ShieldAlert}
+          title="Admins only"
+          description="This area is for HobbyShare trust and safety staff."
+          action={
+            <Link to="/" className={buttonClass('dark', 'md')}>
+              Back home
+            </Link>
+          }
+        />
+      </div>
+    );
+  }
+
+  async function act(report, status, action, successMessage) {
+    setBusy(`${report.id}:${action || status}`);
+    try {
+      await api.patch(`/admin/reports/${report.id}`, {
+        status,
+        action: action || 'none',
+        note:
+          action === 'hide_listing'
+            ? 'Hidden after moderation review.'
+            : report.resolutionNote || '',
+      });
+      toast.success(successMessage);
+      await load();
+    } catch (actionError) {
+      toast.error(actionError.message);
+    } finally {
+      setBusy('');
+    }
+  }
+
+  const filteredUsers = users.filter((item) => {
+    if (!userQuery.trim()) return true;
+    const needle = userQuery.trim().toLowerCase();
+    return (
+      item.name.toLowerCase().includes(needle) ||
+      item.email.toLowerCase().includes(needle) ||
+      (item.location?.city || '').toLowerCase().includes(needle)
+    );
+  });
+
+  return (
+    <div className="container-page py-8 lg:py-12">
+      <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
+        <div>
+          <span className="eyebrow">Trust & safety</span>
+          <h1 className="mt-2 font-display text-4xl font-semibold tracking-[-0.04em] sm:text-5xl">
+            Admin console
+          </h1>
+          <p className="mt-2 max-w-xl text-sm leading-6 text-muted">
+            Review reports, moderate listings and keep the marketplace healthy.
+          </p>
+        </div>
+        <div className="flex items-center gap-2 rounded-full border border-line bg-surface px-3.5 py-2 text-xs font-medium">
+          <ShieldCheck size={14} />
+          Signed in as {user?.name}
+        </div>
+      </div>
+
+      {error && (
+        <div className="mt-6 flex items-center justify-between gap-3 rounded-2xl border border-danger/20 bg-danger-soft/50 px-4 py-3">
+          <p className="text-sm text-danger">{error}</p>
+          <Button variant="outline" size="sm" onClick={() => setReloadKey((key) => key + 1)}>
+            Retry
+          </Button>
+        </div>
+      )}
+
+      <div className="mt-7 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {loading && !stats
+          ? [0, 1, 2, 3].map((row) => <Skeleton key={row} className="h-24 rounded-2xl" />)
+          : stats && (
+              <>
+                <StatCard icon={Users} label="Members" value={stats.users} note={`+${stats.newUsers} this week`} />
+                <StatCard
+                  icon={Package}
+                  label="Live listings"
+                  value={stats.activeListings}
+                  note={`${stats.listings} total`}
+                />
+                <StatCard
+                  icon={CalendarCheck2}
+                  label="Active rentals"
+                  value={stats.activeBookings}
+                  note={`${stats.bookings} all time`}
+                />
+                <StatCard
+                  icon={Flag}
+                  label="Open reports"
+                  value={stats.openReports}
+                  note={stats.openReports ? 'Needs attention' : 'All clear'}
+                  highlight={stats.openReports > 0}
+                />
+              </>
+            )}
+      </div>
+
+      <div className="mt-7 flex gap-1 rounded-2xl border border-line bg-surface p-1.5">
+        <button
+          type="button"
+          onClick={() => setTab('reports')}
+          className={`flex flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold transition ${
+            tab === 'reports' ? 'bg-ink text-bone' : 'text-muted hover:bg-bone hover:text-ink'
+          }`}
+        >
+          <Flag size={15} /> Reports
+        </button>
+        <button
+          type="button"
+          onClick={() => setTab('users')}
+          className={`flex flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold transition ${
+            tab === 'users' ? 'bg-ink text-bone' : 'text-muted hover:bg-bone hover:text-ink'
+          }`}
+        >
+          <Users size={15} /> Members
+        </button>
+      </div>
+
+      {tab === 'reports' && (
+        <section className="mt-6">
+          <div className="no-scrollbar flex gap-2 overflow-x-auto pb-1">
+            {FILTERS.map((item) => (
+              <button
+                key={item.value}
+                type="button"
+                onClick={() => setFilter(item.value)}
+                className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
+                  filter === item.value
+                    ? 'bg-ink text-bone'
+                    : 'border border-line bg-surface text-muted hover:text-ink'
+                }`}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
+
+          {loading ? (
+            <div className="mt-4 space-y-3">
+              {[0, 1, 2].map((row) => (
+                <Skeleton key={row} className="h-40 rounded-3xl" />
+              ))}
+            </div>
+          ) : !reports.length ? (
+            <EmptyState
+              icon={ShieldCheck}
+              className="mt-6"
+              title={filter === 'open' ? 'No open reports' : 'Nothing in this view'}
+              description="When members report listings, profiles or reviews, they appear here."
+            />
+          ) : (
+            <div className="mt-4 space-y-3">
+              {reports.map((report) => (
+                <ReportCard
+                  key={report.id}
+                  report={report}
+                  busy={busy}
+                  onAct={act}
+                />
+              ))}
+            </div>
+          )}
+        </section>
+      )}
+
+      {tab === 'users' && (
+        <section className="mt-6">
+          <div className="relative max-w-md">
+            <Search size={15} className="absolute left-4 top-1/2 -translate-y-1/2 text-muted" />
+            <input
+              value={userQuery}
+              onChange={(event) => setUserQuery(event.target.value)}
+              placeholder="Search members by name, email or city"
+              className="input-base pl-10"
+            />
+          </div>
+
+          <div className="mt-4 overflow-hidden rounded-3xl border border-line bg-surface">
+            {!filteredUsers.length ? (
+              <p className="px-5 py-10 text-center text-sm text-muted">No members match that search.</p>
+            ) : (
+              filteredUsers.map((member) => (
+                <div
+                  key={member.id}
+                  className="flex flex-wrap items-center gap-3 border-b border-line/60 px-4 py-3.5 last:border-b-0"
+                >
+                  <Avatar name={member.name} src={member.avatar} size="sm" />
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Link
+                        to={`/profile/${member.id}`}
+                        className="truncate text-sm font-semibold hover:underline"
+                      >
+                        {member.name}
+                      </Link>
+                      {member.role === 'admin' && (
+                        <span className="rounded-full bg-ink px-2 py-0.5 text-[10px] font-semibold text-lime">
+                          Admin
+                        </span>
+                      )}
+                    </div>
+                    <p className="truncate text-[11px] text-muted">
+                      {member.email} · {member.location?.city || 'No city'} · joined{' '}
+                      {formatDate(member.createdAt, { short: true })}
+                    </p>
+                  </div>
+                  <div className="text-right text-xs text-muted">
+                    <p className="font-display text-base font-semibold text-ink">
+                      {member.listingCount}
+                    </p>
+                    <p>listings</p>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+        </section>
+      )}
+    </div>
+  );
+}
+
+function StatCard({ icon: Icon, label, value, note, highlight = false }) {
+  return (
+    <div
+      className={`rounded-2xl border p-4 ${
+        highlight ? 'border-danger/25 bg-danger-soft/40' : 'border-line bg-surface'
+      }`}
+    >
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-[11px] font-medium text-muted">{label}</p>
+        <Icon size={15} className="text-muted" />
+      </div>
+      <p className="mt-2 font-display text-3xl font-semibold tracking-tight">{value}</p>
+      {note && <p className="mt-1 text-[11px] text-muted">{note}</p>}
+    </div>
+  );
+}
+
+function ReportCard({ report, busy, onAct }) {
+  const target = report.target || {};
+  const isOpen = report.status === 'open';
+
+  return (
+    <article className="rounded-3xl border border-line bg-surface p-4 shadow-soft sm:p-5">
+      <div className="flex flex-col gap-4 sm:flex-row">
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-danger-soft px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.1em] text-danger">
+              <Flag size={11} /> {report.reason}
+            </span>
+            <span className="rounded-full border border-line px-2.5 py-1 text-[10px] font-medium capitalize text-muted">
+              {report.status}
+            </span>
+            <span className="text-[11px] text-muted">
+              {formatDate(report.createdAt, { short: true })}
+            </span>
+          </div>
+
+          <div className="mt-3 flex items-start gap-3">
+            {target.image ? (
+              <ImageWithFallback
+                src={target.image}
+                alt={target.label || 'Reported item'}
+                className="h-14 w-14 shrink-0 rounded-xl object-cover"
+              />
+            ) : (
+              <span className="grid h-14 w-14 shrink-0 place-items-center rounded-xl bg-bone text-muted">
+                <Flag size={18} />
+              </span>
+            )}
+            <div className="min-w-0">
+              {target.href ? (
+                <Link
+                  to={target.href}
+                  className="line-clamp-1 text-sm font-semibold hover:underline"
+                >
+                  {target.label || 'Reported item'}
+                </Link>
+              ) : (
+                <p className="text-sm font-semibold">{target.label || 'Reported item'}</p>
+              )}
+              <p className="mt-0.5 line-clamp-2 text-xs leading-5 text-muted">
+                {target.subtitle || 'Target details unavailable.'}
+              </p>
+              <p className="mt-1 text-[11px] text-muted">
+                Reported by {report.reporter?.name || 'a member'}
+              </p>
+            </div>
+          </div>
+
+          {report.details && (
+            <p className="mt-3 rounded-2xl bg-bone/60 px-3 py-2 text-xs leading-5 text-ink/75">
+              “{report.details}”
+            </p>
+          )}
+
+          {report.resolutionNote && (
+            <p className="mt-2 text-[11px] text-muted">Moderator note: {report.resolutionNote}</p>
+          )}
+        </div>
+
+        <div className="flex flex-wrap items-start gap-2 sm:w-48 sm:flex-col">
+          {isOpen ? (
+            <>
+              {report.targetType === 'listing' && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  icon={target.hidden ? Eye : EyeOff}
+                  loading={busy === `${report.id}:${target.hidden ? 'restore_listing' : 'hide_listing'}`}
+                  onClick={() =>
+                    onAct(
+                      report,
+                      'resolved',
+                      target.hidden ? 'restore_listing' : 'hide_listing',
+                      target.hidden ? 'Listing restored.' : 'Listing hidden.'
+                    )
+                  }
+                >
+                  {target.hidden ? 'Restore listing' : 'Hide listing'}
+                </Button>
+              )}
+
+              {report.targetType === 'review' && (
+                <Button
+                  variant="danger"
+                  size="sm"
+                  icon={Trash2}
+                  loading={busy === `${report.id}:remove_review`}
+                  onClick={() =>
+                    onAct(report, 'resolved', 'remove_review', 'Review removed.')
+                  }
+                >
+                  Remove review
+                </Button>
+              )}
+
+              <Button
+                variant="dark"
+                size="sm"
+                icon={Check}
+                loading={busy === `${report.id}:resolved`}
+                onClick={() => onAct(report, 'resolved', 'none', 'Report resolved.')}
+              >
+                Resolve
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                icon={X}
+                loading={busy === `${report.id}:dismissed`}
+                onClick={() => onAct(report, 'dismissed', 'none', 'Report dismissed.')}
+              >
+                Dismiss
+              </Button>
+            </>
+          ) : (
+            <div className="rounded-2xl bg-bone/60 px-3 py-2 text-xs text-muted">
+              <p className="font-medium capitalize text-ink">{report.status}</p>
+              <p className="mt-1">
+                {report.resolvedAt
+                  ? `Closed ${formatDate(report.resolvedAt, { short: true })}`
+                  : 'No resolution date'}
+              </p>
+              {report.targetType === 'listing' && target.hidden && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  icon={Eye}
+                  className="mt-2 w-full"
+                  loading={busy === `${report.id}:restore_listing`}
+                  onClick={() =>
+                    onAct(
+                      report,
+                      report.status,
+                      'restore_listing',
+                      'Listing restored.'
+                    )
+                  }
+                >
+                  Restore listing
+                </Button>
+              )}
+            </div>
+          )}
+        </div>
+      </div>
+    </article>
+  );
+}

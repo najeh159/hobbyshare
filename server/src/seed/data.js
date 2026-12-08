@@ -136,6 +136,18 @@ export const seedUsers = [
     phone: '+41 79 123 45 67',
     createdDaysAgo: 150,
   },
+  {
+    key: 'admin',
+    name: 'HobbyShare Admin',
+    email: 'admin@hobbyshare.eu',
+    avatar: avatar('men', 75),
+    city: 'Amsterdam',
+    countryCode: 'NL',
+    bio: 'Platform operations and trust & safety. Reports are reviewed here.',
+    phone: '+31 20 123 4567',
+    createdDaysAgo: 500,
+    role: 'admin',
+  },
 ];
 
 const availability = (fromDaysAgo = 14, daysAhead = 210) => ({
@@ -878,5 +890,10 @@ export const seedBookings = [
 
 export const demoCredentials = {
   email: 'demo@hobbyshare.eu',
+  password: 'password123',
+};
+
+export const adminCredentials = {
+  email: 'admin@hobbyshare.eu',
   password: 'password123',
 };

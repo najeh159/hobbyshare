@@ -2,6 +2,7 @@ import mongoose from 'mongoose';
 import { Booking, Review } from '../models/index.js';
 import { ApiError } from '../utils/ApiError.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
+import { createNotification } from '../utils/notify.js';
 import { serializeReview } from '../utils/serialize.js';
 
 export const createReview = asyncHandler(async (req, res) => {
@@ -32,6 +33,14 @@ export const createReview = asyncHandler(async (req, res) => {
   });
 
   await review.populate('authorId', 'name avatar location');
+
+  await createNotification({
+    userId: booking.ownerId,
+    type: 'review',
+    title: 'You received a new review',
+    body: `${req.user.name} rated the rental ${rating}/5.`,
+    link: `/profile/${booking.ownerId}`,
+  });
 
   res.status(201).json({ review: serializeReview(review) });
 });

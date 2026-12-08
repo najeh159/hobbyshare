@@ -3,13 +3,14 @@ import { MapPin } from 'lucide-react';
 import Avatar from '../ui/Avatar.jsx';
 import Price from '../ui/Price.jsx';
 import ImageWithFallback from '../ui/ImageWithFallback.jsx';
+import FavoriteButton from '../ui/FavoriteButton.jsx';
 
 function isNew(createdAt) {
   if (!createdAt) return false;
   return Date.now() - new Date(createdAt).getTime() < 7 * 86400000;
 }
 
-export default function ListingCard({ listing }) {
+export default function ListingCard({ listing, onFavoriteChange }) {
   const ownerFirstName = listing.owner?.name?.split(' ')[0];
   return (
     <Link
@@ -30,6 +31,13 @@ export default function ListingCard({ listing }) {
             New
           </span>
         )}
+        <FavoriteButton
+          listingId={listing.id}
+          initialFavorite={listing.isFavorite}
+          initialCount={listing.favoriteCount}
+          onToggle={onFavoriteChange}
+          floating
+        />
       </div>
 
       <div className="flex flex-1 flex-col p-5">

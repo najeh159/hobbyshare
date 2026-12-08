@@ -17,13 +17,18 @@ The API is served by Express. Vite proxies `/api` and `/uploads` to port 5000 du
 1. [Conventions](#conventions)
 2. [Authentication](#authentication)
 3. [Listings](#listings)
-4. [Bookings](#bookings)
-5. [Reviews](#reviews)
-6. [Users](#users)
-7. [Uploads](#uploads)
-8. [Health](#health)
-9. [Error reference](#error-reference)
-10. [Smoke test](#smoke-test)
+4. [Favorites](#favorites)
+5. [Bookings](#bookings)
+6. [Messages](#messages)
+7. [Reviews](#reviews)
+8. [Notifications](#notifications)
+9. [Reports](#reports)
+10. [Admin](#admin)
+11. [Users](#users)
+12. [Uploads](#uploads)
+13. [Health](#health)
+14. [Error reference](#error-reference)
+15. [Smoke test](#smoke-test)
 
 ---
 
@@ -44,12 +49,20 @@ Requests that require authentication:
 - `GET /auth/me`
 - `GET /listings/mine`
 - `POST /listings`, `PATCH /listings/:id`, `DELETE /listings/:id`
-- all `/bookings` routes
+- `PATCH /listings/:id/status`, `PUT /listings/:id/blocked-dates`
+- all `/bookings` routes, including `/bookings/:id/messages`
+- all `/favorites`, `/notifications` and `/reports` routes
 - `POST /reviews`
 - `PATCH /users/me`
 - `POST /uploads`
 
-Missing or invalid sessions return `401`.
+Missing or invalid sessions return `401`. `GET /listings` and `GET /listings/:id` are public but accept the session cookie so they can include `isFavorite` per user.
+
+### Abuse protection
+
+- Login and register are rate limited per IP.
+- State-changing API requests are limited to 60 per minute per IP.
+- State-changing requests must come from the configured `CLIENT_ORIGIN` (or have no `Origin` header, as with `curl`). Cross-site `POST`, `PATCH`, `PUT` and `DELETE` requests are rejected with `403`.
 
 ### Currency conversion
 
@@ -208,6 +221,14 @@ Requires authentication. Returns the current user in the same shape as login.
   "location": { "city": "Utrecht", "country": "Netherlands", "countryCode": "NL" },
   "condition": "Like new",
   "availability": { "from": "2026-11-23", "to": "2027-07-05" },
+  "blockedRanges": [
+    { "startDate": "2026-12-24", "endDate": "2026-12-26", "note": "Holiday" }
+  ],
+  "status": "active",
+  "hidden": false,
+  "views": 19,
+  "favoriteCount": 3,
+  "isFavorite": false,
   "featured": true,
   "createdAt": "2026-11-30T10:00:00.000Z"
 }
@@ -215,6 +236,12 @@ Requires authentication. Returns the current user in the same shape as login.
 
 - Categories: `Skateboarding`, `Music`, `Photography`, `Camping & Outdoors`, `Sports`, `Gaming`, `Creative`
 - Conditions: `New`, `Like new`, `Good`, `Fair`
+- `status`: `active` or `paused`. Paused listings stay visible to their owner in `/listings/mine` but are excluded from public search and favorites.
+- `hidden`: set by admin moderation. Hidden listings are excluded from public search.
+- `views`: incremented when a non-owner opens the item detail page.
+- `favoriteCount`: number of members who saved the listing.
+- `isFavorite`: `true` when the authenticated caller has saved the listing.
+- `blockedRanges`: owner-defined blackout dates. The range `note` is only returned to the owner (and admins); public responses omit it.
 - `owner` is included in list and detail responses; it may be omitted from create/update responses where only `ownerId` is known.
 
 ### GET `/listings`
@@ -232,7 +259,7 @@ Public. Search, filter, sort and paginate listings.
 | `minPrice`  | number  | —        | Minimum converted daily price                                       |
 | `maxPrice`  | number  | —        | Maximum converted daily price                                       |
 | `currency`  | string  | `EUR`    | Display currency for conversion, filtering and sorting              |
-| `sort`      | string  | `newest` | `newest`, `price_asc`, `price_desc`                                 |
+| `sort`      | string  | `newest` | `newest`, `price_asc`, `price_desc`, `popular`                      |
 | `featured`  | boolean | —        | `featured=true` returns featured listings only                      |
 | `page`      | integer | `1`      | 1-based page number                                                 |
 | `limit`     | integer | `9`      | 1–24                                                                |
@@ -369,6 +396,90 @@ Requires authentication and ownership. Deletion is blocked while the listing has
 
 **Errors:** `401`, `403`, `404`, `409` active or pending rentals.
 
+### PATCH `/listings/:id/status`
+
+Requires authentication and ownership. Pauses or reactivates a listing.
+
+**Body**
+
+```json
+{ "status": "paused" }
+```
+
+`status` must be `active` or `paused`. Paused listings are removed from public search, saved gear and booking requests, but stay in `/listings/mine`.
+
+**Response `200`**
+
+```json
+{ "listing": { /* updated listing object */ } }
+```
+
+**Errors:** `400`, `401`, `403` not the owner, `404`.
+
+### PUT `/listings/:id/blocked-dates`
+
+Requires authentication and ownership. Replaces the listing's blackout dates.
+
+**Body**
+
+```json
+{
+  "ranges": [
+    { "startDate": "2026-12-24", "endDate": "2026-12-26", "note": "Holiday" },
+    { "startDate": "2027-02-10", "endDate": "2027-02-12", "note": "" }
+  ]
+}
+```
+
+- Up to 60 ranges; each starts and ends on the same day or later.
+- Ranges may not overlap each other.
+- A range may not overlap an **accepted** booking; cancel or complete it first (`409`).
+- Overlapping **pending** requests are automatically rejected and their renters are notified.
+- The range `note` is private to the owner.
+
+**Response `200`**
+
+```json
+{
+  "listing": { /* updated listing object */ },
+  "rejectedRequests": 1
+}
+```
+
+**Errors:** `400`, `401`, `403`, `404`, `409` accepted rental overlap.
+
+---
+
+## Favorites
+
+Saved gear is private to each member and stored as a separate `Favorite` document, so a listing's save count is always accurate.
+
+### GET `/favorites`
+
+Requires authentication. Returns the member's saved listings, newest save first. Paused and hidden listings are omitted.
+
+```json
+{ "listings": [ /* listing objects with isFavorite: true */ ] }
+```
+
+### POST `/favorites/:id`
+
+Requires authentication. Toggles the listing on or off the member's saved list.
+
+```json
+{ "favorited": true, "favoriteCount": 4 }
+```
+
+`favorited` reflects the new state. Missing or hidden listings return `404` unless the caller owns the listing or is an admin.
+
+### DELETE `/favorites/:id`
+
+Requires authentication. Removes the listing from the saved list. Idempotent.
+
+```json
+{ "favorited": false }
+```
+
 ---
 
 ## Bookings
@@ -386,6 +497,8 @@ Requires authentication and ownership. Deletion is blocked while the listing has
   "currency": "EUR",
   "createdAt": "2026-12-07T18:00:00.000Z",
   "hasReview": false,
+  "messageCount": 3,
+  "unreadMessages": 1,
   "listing": {
     "id": "6b1701bd71fe74b49193d24f",
     "title": "Meta Quest 3 VR Headset",
@@ -409,7 +522,7 @@ Requires authentication and ownership. Deletion is blocked while the listing has
 }
 ```
 
-`totalPrice` is fixed at request time using the listing's currency and inclusive day count. `hasReview` is `true` once the renter has reviewed the completed rental.
+`totalPrice` is fixed at request time using the listing's currency and inclusive day count. `hasReview` is `true` once the renter has reviewed the completed rental. `messageCount` and `unreadMessages` are computed for the calling participant.
 
 ### Status lifecycle
 
@@ -510,6 +623,59 @@ Owner only. Marks an `accepted` rental as completed.
 
 ---
 
+## Messages
+
+Every booking has one private thread between the renter and the owner. Messaging is available while the request is `pending`, `accepted` or `completed`; rejected and cancelled rentals are closed.
+
+### Message object
+
+```json
+{
+  "id": "6b1705d15ad784925cd39a75",
+  "body": "Hi! Would 10:00 on the 15th work for pickup?",
+  "createdAt": "2026-12-07T18:12:00.000Z",
+  "readAt": "2026-12-07T18:20:00.000Z",
+  "sender": {
+    "id": "6b1701bd71fe74b49193d22f",
+    "name": "Maya de Vries",
+    "avatar": "https://randomuser.me/api/portraits/women/44.jpg",
+    "location": { "city": "Amsterdam", "country": "Netherlands", "countryCode": "NL" }
+  }
+}
+```
+
+### GET `/bookings/:id/messages`
+
+Requires authentication and booking participation. Marks the other participant's messages as read. Returns up to 300 messages, oldest first.
+
+```json
+{ "messages": [ /* message objects */ ], "bookingId": "6b1705b95ad784925cd39a49" }
+```
+
+**Errors:** `401`, `403` not a participant, `404` booking.
+
+### POST `/bookings/:id/messages`
+
+Requires authentication and booking participation. Sends a message and notifies the other participant in-app.
+
+**Body**
+
+```json
+{ "body": "Hi! Would 10:00 on the 15th work for pickup?" }
+```
+
+`body` is 1–2000 characters.
+
+**Response `201`**
+
+```json
+{ "message": { /* message object */ } }
+```
+
+**Errors:** `400` validation, `401`, `403`, `404`, `409` rental is rejected or cancelled.
+
+---
+
 ## Reviews
 
 ### Review object
@@ -558,6 +724,248 @@ The review targets the booking's owner (`targetUserId`) and is unique per bookin
 ```
 
 **Errors:** `400` rental not completed, `401`, `403` not the renter, `404` booking, `409` already reviewed.
+
+---
+
+## Notifications
+
+In-app notifications are created for booking events, new messages, new reviews, listing moderation and content reports. No email is sent.
+
+### Notification object
+
+```json
+{
+  "id": "6b1705e05ad784925cd39a88",
+  "type": "booking",
+  "title": "New rental request",
+  "body": "Someone wants to rent “Fender Stratocaster Electric Guitar”. Review the dates and respond.",
+  "link": "/dashboard?tab=incoming",
+  "read": false,
+  "readAt": null,
+  "createdAt": "2026-12-07T18:30:00.000Z"
+}
+```
+
+Types: `booking`, `message`, `review`, `listing`, `system`.
+
+### GET `/notifications`
+
+Requires authentication.
+
+| Name    | Type    | Default | Notes        |
+| ------- | ------- | ------- | ------------ |
+| `limit` | integer | `20`    | 1–50         |
+
+```json
+{
+  "notifications": [ /* newest first */ ],
+  "unreadCount": 3
+}
+```
+
+### PATCH `/notifications/:id/read`
+
+Requires authentication. Marks one notification as read.
+
+```json
+{ "notification": { /* updated notification */ }, "unreadCount": 2 }
+```
+
+**Errors:** `401`, `404` not found or not yours.
+
+### POST `/notifications/read-all`
+
+Requires authentication. Marks every unread notification as read.
+
+```json
+{ "unreadCount": 0 }
+```
+
+### DELETE `/notifications/read`
+
+Requires authentication. Permanently deletes the member's read notifications.
+
+```json
+{ "message": "Read notifications cleared." }
+```
+
+---
+
+## Reports
+
+Members can report listings, profiles and reviews. Reports are visible only to trust & safety admins.
+
+### POST `/reports`
+
+Requires authentication. Creates an open report and notifies all admins.
+
+**Body**
+
+```json
+{
+  "targetType": "listing",
+  "targetId": "6b1701bd71fe74b49193d24f",
+  "reason": "Inaccurate listing",
+  "details": "The photos appear to show a newer model than the description mentions."
+}
+```
+
+| Field        | Rules                                                                 |
+| ------------ | --------------------------------------------------------------------- |
+| `targetType` | `listing`, `user` or `review`                                         |
+| `targetId`   | Existing target id                                                    |
+| `reason`     | One of the predefined reasons                                          |
+| `details`    | Optional, max 600 characters                                          |
+
+Reasons: `Prohibited or unsafe item`, `Scam or fraud`, `Inaccurate listing`, `Offensive content`, `Harassment`, `Spam`, `Something else`.
+
+Members cannot report their own listing or profile, and cannot open a second report for the same target while one is still open.
+
+**Response `201`**
+
+```json
+{ "report": { "id": "6b1705e05ad784925cd39a90", "status": "open" } }
+```
+
+**Errors:** `400` validation or own content, `401`, `404` target, `409` already reported.
+
+### GET `/reports/mine`
+
+Requires authentication. Returns the caller's 30 most recent reports.
+
+```json
+{
+  "reports": [
+    {
+      "id": "6b1705e05ad784925cd39a90",
+      "targetType": "listing",
+      "reason": "Inaccurate listing",
+      "status": "open",
+      "createdAt": "2026-12-07T18:35:00.000Z"
+    }
+  ]
+}
+```
+
+---
+
+## Admin
+
+All `/admin` routes require authentication **and** `role: "admin"`. Non-admins receive `403`.
+
+### GET `/admin/stats`
+
+```json
+{
+  "stats": {
+    "users": 13,
+    "listings": 28,
+    "activeListings": 28,
+    "bookings": 30,
+    "activeBookings": 5,
+    "openReports": 1,
+    "reviews": 14,
+    "newUsers": 2,
+    "newBookings": 4,
+    "topRevenue": { "_id": "EUR", "total": 3120 }
+  }
+}
+```
+
+`activeListings` excludes paused and hidden listings. `newUsers` and `newBookings` cover the last seven days. `topRevenue` is the highest completed-booking total grouped by currency, or `null`.
+
+### GET `/admin/reports`
+
+| Name     | Values                                      | Default |
+| -------- | ------------------------------------------- | ------- |
+| `status` | `open`, `resolved`, `dismissed`, `all`      | `open`  |
+| `limit`  | 1–100                                       | `40`    |
+
+```json
+{
+  "reports": [
+    {
+      "id": "6b1705e05ad784925cd39a90",
+      "targetType": "listing",
+      "targetId": "6b1701bd71fe74b49193d24f",
+      "reason": "Inaccurate listing",
+      "details": "…",
+      "status": "open",
+      "resolutionNote": "",
+      "createdAt": "2026-12-07T18:35:00.000Z",
+      "resolvedAt": null,
+      "reporter": { "id": "…", "name": "Maya de Vries", "avatar": "…" },
+      "target": {
+        "label": "Meta Quest 3 VR Headset",
+        "subtitle": "Owner: Daan Bakker · 19 views",
+        "image": "https://images.unsplash.com/photo-…",
+        "href": "/item/6b1701bd71fe74b49193d24f",
+        "hidden": false,
+        "status": "active"
+      }
+    }
+  ]
+}
+```
+
+`target` is a moderation snapshot. It is `{ "missing": true, "label": "Listing removed" }` when the target no longer exists.
+
+### PATCH `/admin/reports/:id`
+
+Resolves or dismisses a report and optionally applies a moderation action.
+
+**Body**
+
+```json
+{
+  "status": "resolved",
+  "action": "hide_listing",
+  "note": "Photos did not match the item."
+}
+```
+
+| Field    | Rules                                                                       |
+| -------- | --------------------------------------------------------------------------- |
+| `status` | `open`, `resolved` or `dismissed`                                           |
+| `action` | `none`, `hide_listing`, `restore_listing` or `remove_review`                |
+| `note`   | Optional, max 400 characters                                                |
+
+- `hide_listing` and `restore_listing` require a listing report; the owner is notified.
+- `remove_review` requires a review report; the author is notified.
+- `status: "open"` reopens a report and clears the resolution metadata.
+
+**Response `200`**
+
+```json
+{ "report": { /* serialized report with target snapshot */ } }
+```
+
+**Errors:** `400` invalid action for target type, `401`, `403` not an admin, `404`.
+
+### GET `/admin/users`
+
+| Name | Type   | Notes                                 |
+| ---- | ------ | ------------------------------------- |
+| `q`  | string | Partial name, email or city, max 60 chars |
+
+Returns up to 50 members, newest first, with listing counts.
+
+```json
+{
+  "users": [
+    {
+      "id": "6b1701bd71fe74b49193d231",
+      "name": "Daan Bakker",
+      "email": "daan@hobbyshare.eu",
+      "avatar": "…",
+      "role": "user",
+      "location": { "city": "Utrecht", "country": "Netherlands", "countryCode": "NL" },
+      "listingCount": 2,
+      "createdAt": "2026-05-31T18:58:05.781Z"
+    }
+  ]
+}
+```
 
 ---
 
@@ -681,12 +1089,16 @@ Public, unauthenticated.
 | ------ | -------------------------------------------------------------------------------- |
 | `400`  | `Enter a daily price.` / `You cannot rent your own listing.`                      |
 | `401`  | `Please log in to continue.` / `Email or password is incorrect.`                  |
-| `403`  | `Only the owner can respond to this request.`                                     |
+| `403`  | `Only the owner can respond to this request.` / `Admins only.`                    |
+| `403`  | `This request did not come from an allowed origin.`                               |
 | `404`  | `This listing could not be found.` / `API route not found.`                       |
 | `409`  | `This item is already booked for those dates. Try another window.`                |
 | `409`  | `Another rental is already accepted for overlapping dates. Decline this request instead.` |
 | `409`  | `This item has pending or active rentals. Resolve those requests before deleting it.` |
+| `409`  | `Those dates overlap an accepted rental. Cancel or complete it before blocking the dates.` |
+| `409`  | `You already have an open report about this. Our team is reviewing it.`           |
 | `429`  | `Too many attempts. Please try again in a few minutes.`                           |
+| `429`  | `Too many changes at once. Please slow down and try again.`                       |
 
 Validation errors include a field path:
 

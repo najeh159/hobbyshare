@@ -4,6 +4,8 @@ import {
   CalendarDays,
   ChevronLeft,
   ChevronRight,
+  Eye,
+  Flag,
   Image as ImageIcon,
   MapPin,
   PackageX,
@@ -24,13 +26,17 @@ import CategoryIcon from '../components/ui/CategoryIcon.jsx';
 import BookingWidget from '../components/booking/BookingWidget.jsx';
 import AvailabilityCalendar from '../components/booking/AvailabilityCalendar.jsx';
 import ListingCard from '../components/listing/ListingCard.jsx';
+import FavoriteButton from '../components/ui/FavoriteButton.jsx';
+import ReportModal from '../components/reports/ReportModal.jsx';
 import { api } from '../lib/api.js';
+import { useAuth } from '../context/AuthContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
 import { formatDate } from '../lib/dates.js';
 import { CATEGORIES } from '../lib/constants.js';
 
 export default function ItemDetail() {
   const { id } = useParams();
+  const { user } = useAuth();
   const { toast } = useToast();
   const [data, setData] = useState(null);
   const [similar, setSimilar] = useState([]);
@@ -38,6 +44,7 @@ export default function ItemDetail() {
   const [error, setError] = useState('');
   const [activeImage, setActiveImage] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);
+  const [reportOpen, setReportOpen] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
@@ -224,19 +231,41 @@ export default function ItemDetail() {
               <span className="inline-flex items-center gap-1 rounded-full border border-line px-3 py-1 text-[11px] font-medium text-muted">
                 <ShieldCheck size={12} /> Owner approved
               </span>
+              {listing.status === 'paused' && (
+                <span className="rounded-full bg-[#FFF3D6] px-3 py-1 text-[11px] font-semibold text-[#8A5C00]">
+                  Paused
+                </span>
+              )}
             </div>
 
             <div className="mt-4 flex flex-wrap items-start justify-between gap-4">
               <h1 className="max-w-2xl text-balance font-display text-3xl font-semibold leading-tight tracking-[-0.035em] sm:text-4xl lg:text-[42px]">
                 {listing.title}
               </h1>
-              <button
-                type="button"
-                onClick={handleShare}
-                className="inline-flex shrink-0 items-center gap-2 rounded-full border border-line bg-surface px-3.5 py-2 text-xs font-medium transition hover:border-ink/25"
-              >
-                <Share2 size={14} /> Share
-              </button>
+              <div className="flex shrink-0 flex-wrap items-center gap-2">
+                {user && user.id !== listing.ownerId && (
+                  <button
+                    type="button"
+                    onClick={() => setReportOpen(true)}
+                    className="inline-flex shrink-0 items-center gap-2 rounded-full border border-line bg-surface px-3.5 py-2 text-xs font-medium text-muted transition hover:border-danger/30 hover:text-danger"
+                  >
+                    <Flag size={14} /> Report
+                  </button>
+                )}
+                <FavoriteButton
+                  listingId={listing.id}
+                  initialFavorite={listing.isFavorite}
+                  initialCount={listing.favoriteCount}
+                  showCount
+                />
+                <button
+                  type="button"
+                  onClick={handleShare}
+                  className="inline-flex shrink-0 items-center gap-2 rounded-full border border-line bg-surface px-3.5 py-2 text-xs font-medium transition hover:border-ink/25"
+                >
+                  <Share2 size={14} /> Share
+                </button>
+              </div>
             </div>
 
             <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm text-muted">
@@ -249,6 +278,16 @@ export default function ItemDetail() {
               {ownerStats?.reviewCount > 0 && (
                 <span className="inline-flex items-center gap-1.5">
                   <Rating value={ownerStats.rating} count={ownerStats.reviewCount} size={13} />
+                </span>
+              )}
+              {listing.views > 0 && (
+                <span className="inline-flex items-center gap-1.5">
+                  <Eye size={14} /> {listing.views} views
+                </span>
+              )}
+              {listing.favoriteCount > 0 && (
+                <span className="inline-flex items-center gap-1.5">
+                  {listing.favoriteCount} saved
                 </span>
               )}
             </div>
@@ -297,6 +336,7 @@ export default function ItemDetail() {
               from={listing.availability?.from}
               to={listing.availability?.to}
               bookedRanges={bookedRanges}
+              blockedRanges={listing.blockedRanges}
             />
           </div>
 
@@ -369,7 +409,12 @@ export default function ItemDetail() {
         {/* Booking */}
         <div id="booking" className="scroll-mt-24">
           <div className="lg:sticky lg:top-24">
-            <BookingWidget listing={listing} bookedRanges={bookedRanges} onBooked={refreshListing} />
+            <BookingWidget
+              listing={listing}
+              bookedRanges={bookedRanges}
+              blockedRanges={listing.blockedRanges}
+              onBooked={refreshListing}
+            />
             <div className="mt-4 rounded-2xl border border-line bg-white/50 p-4 text-[11px] leading-5 text-muted">
               <p className="font-semibold text-ink">Paying in {listing.currency}</p>
               <p className="mt-1">
@@ -448,6 +493,14 @@ export default function ItemDetail() {
           ))}
         </div>
       </Modal>
+
+      <ReportModal
+        open={reportOpen}
+        onClose={() => setReportOpen(false)}
+        targetType="listing"
+        targetId={listing.id}
+        targetLabel={listing.title}
+      />
     </div>
   );
 }

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
   CalendarDays,
+  Flag,
   MapPin,
   MessageSquareQuote,
   Package,
@@ -15,6 +16,7 @@ import Button, { buttonClass } from '../components/ui/Button.jsx';
 import EmptyState from '../components/ui/EmptyState.jsx';
 import { Skeleton } from '../components/ui/Skeleton.jsx';
 import ImageWithFallback from '../components/ui/ImageWithFallback.jsx';
+import ReportModal from '../components/reports/ReportModal.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { api } from '../lib/api.js';
 import { formatDate, toDateOnly } from '../lib/dates.js';
@@ -26,6 +28,7 @@ export default function Profile() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [tab, setTab] = useState('listings');
+  const [reportOpen, setReportOpen] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
@@ -121,9 +124,21 @@ export default function Profile() {
                     Edit profile
                   </Link>
                 ) : (
-                  <Link to="/explore" className={buttonClass('dark', 'sm')}>
-                    Browse gear
-                  </Link>
+                  <div className="flex items-center gap-2">
+                    {currentUser && (
+                      <button
+                        type="button"
+                        onClick={() => setReportOpen(true)}
+                        className="grid h-9 w-9 place-items-center rounded-full border border-line text-muted transition hover:border-danger/30 hover:text-danger"
+                        aria-label="Report this profile"
+                      >
+                        <Flag size={14} />
+                      </button>
+                    )}
+                    <Link to="/explore" className={buttonClass('dark', 'sm')}>
+                      Browse gear
+                    </Link>
+                  </div>
                 )}
               </div>
 
@@ -312,6 +327,14 @@ export default function Profile() {
           )}
         </div>
       </div>
+
+      <ReportModal
+        open={reportOpen}
+        onClose={() => setReportOpen(false)}
+        targetType="user"
+        targetId={user.id}
+        targetLabel={user.name}
+      />
     </div>
   );
 }

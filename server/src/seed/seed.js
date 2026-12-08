@@ -2,12 +2,33 @@ import bcrypt from 'bcryptjs';
 import mongoose from 'mongoose';
 import { connectDB, disconnectDB } from '../config/db.js';
 import { findCountry, COUNTRIES } from '../constants.js';
-import { Booking, Listing, Review, User } from '../models/index.js';
+import {
+  Booking,
+  Favorite,
+  Listing,
+  Message,
+  Notification,
+  Report,
+  Review,
+  User,
+} from '../models/index.js';
 import { addDays, daysInclusive, startOfTodayUTC } from '../utils/dates.js';
 import { roundMoney } from '../utils/currency.js';
-import { seedBookings, seedListings, seedUsers, demoCredentials } from './data.js';
+import {
+  adminCredentials,
+  demoCredentials,
+  seedBookings,
+  seedListings,
+  seedUsers,
+} from './data.js';
 
 const stamp = (daysAgo) => new Date(Date.now() - daysAgo * 86400000);
+
+const BLOCKED_DATES = {
+  longboard: [{ start: 12, end: 14, note: 'Owner away for the weekend' }],
+  fuji: [{ start: 5, end: 8, note: 'Sensor service' }],
+  kayak: [{ start: 20, end: 24, note: 'Reserved for a club trip' }],
+};
 
 async function seed() {
   await connectDB();
@@ -25,6 +46,7 @@ async function seed() {
       name: user.name,
       email: user.email,
       passwordHash,
+      role: user.role || 'user',
       avatar: user.avatar,
       bio: user.bio,
       phone: user.phone,
@@ -68,6 +90,13 @@ async function seed() {
         from: addDays(today, listing.fromDaysAgo ?? -14),
         to: addDays(today, listing.daysAhead ?? 210),
       },
+      blockedRanges: (BLOCKED_DATES[listing.key] || []).map((range) => ({
+        startDate: addDays(today, range.start),
+        endDate: addDays(today, range.end),
+        note: range.note,
+      })),
+      status: 'active',
+      views: listing.featured ? 140 : Math.floor(Math.random() * 80),
       featured: Boolean(listing.featured),
       createdAt: stamp(listing.createdDaysAgo),
     };
@@ -123,15 +152,104 @@ async function seed() {
 
   if (reviewDocs.length) await Review.insertMany(reviewDocs);
 
+  console.log('[seed] Creating favorites, messages and notifications…');
+  const maya = usersByKey.maya;
+  const admin = usersByKey.admin;
+
+  const favoriteKeys = ['fuji', 'tent', 'turntable', 'climbing', 'sewing'];
+  const favoriteDocs = favoriteKeys
+    .filter((key) => listingsByKey[key])
+    .map((key, index) => ({
+      userId: maya._id,
+      listingId: listingsByKey[key]._id,
+      createdAt: stamp(index + 1),
+    }));
+  if (favoriteDocs.length) await Favorite.insertMany(favoriteDocs);
+
+  const acceptedBooking = bookings.find((booking) => booking.status === 'accepted');
+  if (acceptedBooking) {
+    await Message.insertMany([
+      {
+        bookingId: acceptedBooking._id,
+        senderId: acceptedBooking.renterId,
+        body: 'Hi! Looking forward to picking this up this weekend. What time works for handover?',
+        readAt: new Date(),
+        createdAt: new Date(Date.now() - 26 * 3600000),
+      },
+      {
+        bookingId: acceptedBooking._id,
+        senderId: acceptedBooking.ownerId,
+        body: 'Saturday morning works well — 10:00 at the address on my profile. See you then!',
+        createdAt: new Date(Date.now() - 20 * 3600000),
+      },
+    ]);
+  }
+
+  const pendingForMaya = bookings.find(
+    (booking) => booking.status === 'pending' && booking.ownerId.equals(maya._id)
+  );
+  const pendingListing = pendingForMaya
+    ? Object.values(listingsByKey).find((listing) => listing._id.equals(pendingForMaya.listingId))
+    : null;
+
+  const notificationDocs = [
+    {
+      userId: maya._id,
+      type: 'system',
+      title: 'Welcome to HobbyShare',
+      body: 'Save the gear you love, message owners and keep every request in one dashboard.',
+      link: '/explore',
+      readAt: null,
+      createdAt: stamp(4),
+    },
+  ];
+  if (pendingForMaya && pendingListing) {
+    notificationDocs.push({
+      userId: maya._id,
+      type: 'booking',
+      title: 'New rental request',
+      body: `Someone wants to rent “${pendingListing.title}”. Review the dates and respond.`,
+      link: '/dashboard?tab=incoming',
+      readAt: null,
+      createdAt: stamp(1),
+    });
+  }
+  await Notification.insertMany(notificationDocs);
+
+  const drone = listingsByKey.drone;
+  if (drone) {
+    await Report.create({
+      reporterId: usersByKey.elin._id,
+      targetType: 'listing',
+      targetId: drone._id,
+      reason: 'Inaccurate listing',
+      details: 'The photos appear to show a newer model than the description mentions.',
+      status: 'open',
+      createdAt: stamp(1),
+    });
+    await Notification.create({
+      userId: admin._id,
+      type: 'system',
+      title: 'New content report',
+      body: 'Inaccurate listing — reported by Elin Lindqvist.',
+      link: '/admin',
+      readAt: null,
+      createdAt: stamp(1),
+    });
+  }
+
   console.log('');
   console.log('  HobbyShare demo data ready');
-  console.log(`  Users:    ${users.length}`);
-  console.log(`  Listings: ${listings.length}`);
-  console.log(`  Bookings: ${bookings.length}`);
-  console.log(`  Reviews:  ${reviewDocs.length}`);
-  console.log(`  Countries:${COUNTRIES.length}`);
+  console.log(`  Users:         ${users.length}`);
+  console.log(`  Listings:      ${listings.length}`);
+  console.log(`  Bookings:      ${bookings.length}`);
+  console.log(`  Reviews:       ${reviewDocs.length}`);
+  console.log(`  Favorites:     ${favoriteDocs.length}`);
+  console.log(`  Reports:       1`);
+  console.log(`  Countries:     ${COUNTRIES.length}`);
   console.log('');
-  console.log(`  Demo login: ${demoCredentials.email} / ${demoCredentials.password}`);
+  console.log(`  Demo login:    ${demoCredentials.email} / ${demoCredentials.password}`);
+  console.log(`  Admin login:   ${adminCredentials.email} / ${adminCredentials.password}`);
   console.log('');
 }
 

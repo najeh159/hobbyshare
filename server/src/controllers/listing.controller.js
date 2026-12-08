@@ -1,5 +1,5 @@
 import mongoose from 'mongoose';
-import { Booking, Listing, Review } from '../models/index.js';
+import { Booking, Favorite, Listing, Review, User } from '../models/index.js';
 import {
   CATEGORIES,
   COUNTRIES,
@@ -11,6 +11,7 @@ import {
 import { ApiError } from '../utils/ApiError.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 import { daysInclusive, parseDateOnly, startOfTodayUTC } from '../utils/dates.js';
+import { createNotification } from '../utils/notify.js';
 import { serializeListing } from '../utils/serialize.js';
 
 function escapeRegex(value) {
@@ -38,6 +39,40 @@ function parseAvailability(input) {
   return { from, to };
 }
 
+function parseBlockedRanges(input) {
+  if (!Array.isArray(input)) {
+    throw new ApiError(400, 'Choose the dates you want to block.');
+  }
+  if (input.length > 60) {
+    throw new ApiError(400, 'You can block up to 60 date ranges at a time.');
+  }
+
+  const ranges = input.map((range) => {
+    const startDate = parseDateOnly(range?.startDate);
+    const endDate = parseDateOnly(range?.endDate);
+    if (!startDate || !endDate) {
+      throw new ApiError(400, 'Blocked dates must use the YYYY-MM-DD format.');
+    }
+    if (endDate < startDate) {
+      throw new ApiError(400, 'A blocked range cannot end before it starts.');
+    }
+    return {
+      startDate,
+      endDate,
+      note: String(range?.note || '').trim().slice(0, 120),
+    };
+  });
+
+  const sorted = [...ranges].sort((a, b) => a.startDate - b.startDate);
+  for (let i = 1; i < sorted.length; i += 1) {
+    if (sorted[i].startDate <= sorted[i - 1].endDate) {
+      throw new ApiError(400, 'Blocked date ranges cannot overlap each other.');
+    }
+  }
+
+  return ranges;
+}
+
 function resolveLocation(input) {
   const country = findCountry(input?.countryCode);
   if (!country) {
@@ -48,15 +83,32 @@ function resolveLocation(input) {
   return { city: input.city, country: country.name, countryCode: country.code };
 }
 
+async function favoriteMeta(listingIds, userId) {
+  if (!listingIds.length) return { counts: new Map(), mine: new Set() };
+  const [counts, mine] = await Promise.all([
+    Favorite.aggregate([
+      { $match: { listingId: { $in: listingIds } } },
+      { $group: { _id: '$listingId', count: { $sum: 1 } } },
+    ]),
+    userId
+      ? Favorite.find({ userId, listingId: { $in: listingIds } }).select('listingId').lean()
+      : Promise.resolve([]),
+  ]);
+  return {
+    counts: new Map(counts.map((row) => [String(row._id), row.count])),
+    mine: new Set(mine.map((row) => String(row.listingId))),
+  };
+}
+
 export const listListings = asyncHandler(async (req, res) => {
   const displayCurrency = isValidCurrency(req.query.currency) ? req.query.currency : 'EUR';
   const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
   const limit = Math.min(24, Math.max(1, Number.parseInt(req.query.limit, 10) || 9));
-  const sort = ['newest', 'price_asc', 'price_desc'].includes(req.query.sort)
+  const sort = ['newest', 'price_asc', 'price_desc', 'popular'].includes(req.query.sort)
     ? req.query.sort
     : 'newest';
 
-  const match = {};
+  const match = { status: 'active', hidden: { $ne: true } };
   if (req.query.category && CATEGORIES.includes(req.query.category)) {
     match.category = req.query.category;
   }
@@ -101,7 +153,9 @@ export const listListings = asyncHandler(async (req, res) => {
       ? { displayPrice: 1, createdAt: -1 }
       : sort === 'price_desc'
         ? { displayPrice: -1, createdAt: -1 }
-        : { createdAt: -1, _id: -1 };
+        : sort === 'popular'
+          ? { views: -1, createdAt: -1 }
+          : { createdAt: -1, _id: -1 };
 
   pipeline.push({
     $facet: {
@@ -121,7 +175,16 @@ export const listListings = asyncHandler(async (req, res) => {
           },
         },
         { $addFields: { owner: { $arrayElemAt: ['$ownerDoc', 0] } } },
-        { $project: { ownerDoc: 0 } },
+        {
+          $lookup: {
+            from: 'favorites',
+            localField: '_id',
+            foreignField: 'listingId',
+            as: 'favoriteDocs',
+          },
+        },
+        { $addFields: { favoriteCount: { $size: '$favoriteDocs' } } },
+        { $project: { ownerDoc: 0, favoriteDocs: 0 } },
       ],
       meta: [{ $count: 'total' }],
     },
@@ -129,9 +192,16 @@ export const listListings = asyncHandler(async (req, res) => {
 
   const [result] = await Listing.aggregate(pipeline);
   const total = result?.meta?.[0]?.total || 0;
+  const items = result?.items || [];
+  const { mine } = await favoriteMeta(
+    items.map((item) => item._id),
+    req.user?._id
+  );
 
   res.json({
-    listings: (result?.items || []).map(serializeListing),
+    listings: items.map((item) =>
+      serializeListing({ ...item, isFavorite: mine.has(String(item._id)) })
+    ),
     total,
     page,
     pages: Math.ceil(total / limit),
@@ -142,7 +212,23 @@ export const listListings = asyncHandler(async (req, res) => {
 
 export const getMyListings = asyncHandler(async (req, res) => {
   const listings = await Listing.find({ ownerId: req.user._id }).sort({ createdAt: -1 }).lean();
-  res.json({ listings: listings.map(serializeListing) });
+  const { counts, mine } = await favoriteMeta(
+    listings.map((listing) => listing._id),
+    req.user._id
+  );
+
+  res.json({
+    listings: listings.map((listing) =>
+      serializeListing(
+        {
+          ...listing,
+          isFavorite: mine.has(String(listing._id)),
+          favoriteCount: counts.get(String(listing._id)) || 0,
+        },
+        { includePrivate: true }
+      )
+    ),
+  });
 });
 
 export const getListing = asyncHandler(async (req, res) => {
@@ -152,9 +238,15 @@ export const getListing = asyncHandler(async (req, res) => {
   const listing = await Listing.findById(id).lean();
   if (!listing) throw new ApiError(404, 'This listing could not be found.');
 
+  const isOwner = req.user && listing.ownerId.equals(req.user._id);
+  const isAdmin = req.user?.role === 'admin';
+  if (listing.hidden && !isOwner && !isAdmin) {
+    throw new ApiError(404, 'This listing could not be found.');
+  }
+
   const today = startOfTodayUTC();
-  const [owner, ratingStats, bookedRanges] = await Promise.all([
-    mongoose.model('User').findById(listing.ownerId).select('name avatar bio location createdAt').lean(),
+  const [owner, ratingStats, bookedRanges, favoriteCount, isFavorite] = await Promise.all([
+    User.findById(listing.ownerId).select('name avatar bio location createdAt').lean(),
     Review.aggregate([
       { $match: { targetUserId: listing.ownerId } },
       { $group: { _id: null, avg: { $avg: '$rating' }, count: { $sum: 1 } } },
@@ -167,13 +259,30 @@ export const getListing = asyncHandler(async (req, res) => {
       .select('startDate endDate')
       .sort('startDate')
       .lean(),
+    Favorite.countDocuments({ listingId: listing._id }),
+    req.user
+      ? Favorite.exists({ userId: req.user._id, listingId: listing._id })
+      : Promise.resolve(false),
   ]);
 
   if (!owner) throw new ApiError(404, 'The owner of this listing could not be found.');
   const stats = ratingStats[0] || { avg: 0, count: 0 };
 
+  if (!isOwner) {
+    await Listing.updateOne({ _id: listing._id }, { $inc: { views: 1 } });
+    listing.views = (listing.views || 0) + 1;
+  }
+
   res.json({
-    listing: serializeListing({ ...listing, owner }),
+    listing: serializeListing(
+      {
+        ...listing,
+        owner,
+        isFavorite: Boolean(isFavorite),
+        favoriteCount,
+      },
+      { includePrivate: Boolean(isOwner || isAdmin) }
+    ),
     ownerStats: {
       rating: stats.avg ? Math.round(stats.avg * 10) / 10 : 0,
       reviewCount: stats.count || 0,
@@ -216,7 +325,7 @@ export const updateListing = asyncHandler(async (req, res) => {
 
   const listing = await Listing.findById(id);
   if (!listing) throw new ApiError(404, 'This listing could not be found.');
-  if (!listing.ownerId.equals(req.user._id)) {
+  if (!listing.ownerId.equals(req.user._id) && req.user.role !== 'admin') {
     throw new ApiError(403, 'You can only edit your own listings.');
   }
 
@@ -247,7 +356,106 @@ export const updateListing = asyncHandler(async (req, res) => {
   listing.set(patch);
   await listing.save();
 
-  res.json({ listing: serializeListing({ ...listing.toObject(), owner: req.user }) });
+  res.json({
+    listing: serializeListing(
+      { ...listing.toObject(), owner: req.user },
+      { includePrivate: true }
+    ),
+  });
+});
+
+export const setBlockedDates = asyncHandler(async (req, res) => {
+  const { id } = req.params;
+  if (!mongoose.isValidObjectId(id)) throw new ApiError(404, 'This listing could not be found.');
+
+  const listing = await Listing.findById(id);
+  if (!listing) throw new ApiError(404, 'This listing could not be found.');
+  if (!listing.ownerId.equals(req.user._id)) {
+    throw new ApiError(403, 'You can only manage dates for your own listings.');
+  }
+
+  const ranges = parseBlockedRanges(req.body.ranges);
+
+  const acceptedConflicts = ranges.length
+    ? await Booking.find({
+        listingId: listing._id,
+        status: 'accepted',
+        $or: ranges.map((range) => ({
+          startDate: { $lte: range.endDate },
+          endDate: { $gte: range.startDate },
+        })),
+      })
+        .select('startDate endDate')
+        .lean()
+    : [];
+
+  if (acceptedConflicts.length) {
+    throw new ApiError(
+      409,
+      'Those dates overlap an accepted rental. Cancel or complete it before blocking the dates.'
+    );
+  }
+
+  const pendingOverlaps = ranges.length
+    ? await Booking.find({
+        listingId: listing._id,
+        status: 'pending',
+        $or: ranges.map((range) => ({
+          startDate: { $lte: range.endDate },
+          endDate: { $gte: range.startDate },
+        })),
+      })
+        .select('renterId startDate endDate listingId')
+        .lean()
+    : [];
+
+  listing.blockedRanges = ranges;
+  await listing.save();
+
+  if (pendingOverlaps.length) {
+    const ids = pendingOverlaps.map((booking) => booking._id);
+    await Booking.updateMany({ _id: { $in: ids } }, { $set: { status: 'rejected' } });
+    await Promise.all(
+      pendingOverlaps.map((booking) =>
+        createNotification({
+          userId: booking.renterId,
+          type: 'booking',
+          title: 'A request was declined',
+          body: `“${listing.title}” is no longer available for your requested dates.`,
+          link: '/dashboard?tab=requests',
+        })
+      )
+    );
+  }
+
+  res.json({
+    listing: serializeListing(
+      { ...listing.toObject(), owner: req.user },
+      { includePrivate: true }
+    ),
+    rejectedRequests: pendingOverlaps.length,
+  });
+});
+
+export const setListingStatus = asyncHandler(async (req, res) => {
+  const { id } = req.params;
+  if (!mongoose.isValidObjectId(id)) throw new ApiError(404, 'This listing could not be found.');
+
+  const listing = await Listing.findById(id);
+  if (!listing) throw new ApiError(404, 'This listing could not be found.');
+  if (!listing.ownerId.equals(req.user._id)) {
+    throw new ApiError(403, 'You can only change the status of your own listings.');
+  }
+
+  listing.status = req.body.status;
+  await listing.save();
+
+  res.json({
+    listing: serializeListing(
+      { ...listing.toObject(), owner: req.user },
+      { includePrivate: true }
+    ),
+  });
 });
 
 export const deleteListing = asyncHandler(async (req, res) => {
@@ -271,7 +479,10 @@ export const deleteListing = asyncHandler(async (req, res) => {
     );
   }
 
-  await listing.deleteOne();
+  await Promise.all([
+    listing.deleteOne(),
+    Favorite.deleteMany({ listingId: listing._id }),
+  ]);
   res.json({ message: 'Listing deleted.' });
 });
 

@@ -1,6 +1,6 @@
 # HobbyShare
 
-A European peer-to-peer marketplace for renting hobby equipment. HobbyShare is a full-stack MVP built with **React + Vite**, **Express** and **MongoDB**. Owners list gear, renters request dates, and owners accept or decline every request.
+A European peer-to-peer marketplace for renting hobby equipment. HobbyShare is a full-stack app built with **React + Vite**, **Express** and **MongoDB**. Owners list gear, renters request dates, and owners accept or decline every request. Saved gear, private rental messages, in-app notifications and a trust & safety console are included.
 
 > **Your next hobby starts here.**
 
@@ -10,14 +10,19 @@ A European peer-to-peer marketplace for renting hobby equipment. HobbyShare is a
 
 - **Discovery** — landing page with search, categories, featured and recent listings, how-it-works, benefits and demo testimonials.
 - **Explore** — full-text search, category, country, city and daily-price filters, sorting by newest or price, currency conversion and pagination.
-- **Listing detail** — photo gallery, owner profile and rating, condition, availability window, blocked-date calendar, date picker, automatic inclusive-day total and similar items.
+- **Listing detail** — photo gallery, owner profile and rating, condition, availability window, blocked-date calendar, date picker, automatic inclusive-day total, view/save counts, reporting and similar items.
 - **Rental workflow** — pending → accepted / rejected / cancelled → completed. Owners approve requests, overlapping pending requests are automatically declined, and accepted dates are blocked for everyone else.
-- **Dashboards** — manage listings, incoming requests, outgoing requests, active rentals, history, reviews and profile settings.
+- **Saved gear** — heart any listing, compare it later in the dashboard, and see how many members saved each item.
+- **Private messaging** — one thread per rental, available to the renter and owner, with unread counts and in-app notifications. No phone numbers required.
+- **Notifications** — a live bell and dedicated inbox for requests, messages, reviews, moderation and reports. Notifications are in-app only; no email provider is wired up.
+- **Owner controls** — pause and reactivate listings, block specific date ranges for trips or repairs, and see views and saves per listing.
+- **Dashboards** — manage listings, saved gear, messages, incoming requests, outgoing requests, active rentals, history, reviews and profile settings.
 - **Listing management** — create and edit listings with validated fields and up to six uploaded photos, previews and deletion protection while rentals are active.
 - **Profiles** — public member profile with listings, reviews, rating and completed-rental count; avatar upload and editable bio, location, phone and preferred currency.
 - **Reviews** — one review per completed rental, written by the renter about the owner.
+- **Trust & safety** — report listings, profiles and reviews; admins review a queue, hide or restore listings and remove reviews from a dedicated console.
 - **European by design** — 27 supported countries, EUR / GBP / CHF / SEK / NOK / DKK / PLN / CZK / HUF / RON display currencies, indicative FX conversion, international phone normalisation.
-- **Auth** — bcrypt password hashing, JWT in an `httpOnly` `SameSite=Lax` cookie, protected routes and rate-limited login/register.
+- **Auth and hardening** — bcrypt password hashing, JWT in an `httpOnly` `SameSite=Lax` cookie, protected routes, login/register limits, write rate limiting and an origin check on mutations.
 - **Presentation** — responsive Tailwind layout, loading skeletons, empty states, error states, toasts, dialogs and accessible controls.
 
 ---
@@ -96,10 +101,11 @@ npm run seed
 
 This drops the `hobbyshare` database and recreates it with:
 
-- 12 users across Europe
-- 28 listings in 7 categories
+- 13 users across Europe, including an admin account
+- 28 listings in 7 categories, with view counts and blocked dates
 - 30 bookings covering every status
 - 14 reviews
+- 5 saved listings, rental message threads, notifications and one open report
 
 Only run it against a development database — it is destructive.
 
@@ -122,6 +128,7 @@ All seeded users share the password **`password123`**.
 | Account           | Email                    | Location              |
 | ----------------- | ------------------------ | --------------------- |
 | Maya de Vries     | `demo@hobbyshare.eu`     | Amsterdam, Netherlands |
+| HobbyShare Admin  | `admin@hobbyshare.eu`    | Amsterdam, Netherlands |
 | Daan Bakker       | `daan@hobbyshare.eu`     | Utrecht, Netherlands   |
 | Giulia Romano     | `giulia@hobbyshare.eu`   | Milan, Italy           |
 | Jonas Weber       | `jonas@hobbyshare.eu`    | Berlin, Germany        |
@@ -134,7 +141,7 @@ All seeded users share the password **`password123`**.
 | Elin Lindqvist    | `elin@hobbyshare.eu`     | Stockholm, Sweden      |
 | Noah Keller       | `noah@hobbyshare.eu`     | Zurich, Switzerland    |
 
-Tip: use **Maya** to request gear and **Daan** to approve requests on his listings. The seed data gives both accounts pending, accepted and completed rentals out of the box.
+Tip: use **Maya** to request gear and **Daan** to approve requests on his listings. The seed data gives both accounts pending, accepted and completed rentals out of the box. Sign in as **HobbyShare Admin** to open `/admin` and review the seeded report queue.
 
 ---
 
@@ -201,18 +208,18 @@ The booking stores the listing owner's currency and the price at request time. D
 ├── client/
 │   ├── public/
 │   └── src/
-│       ├── components/       # UI kit, layout, listing, booking, review components
-│       ├── context/          # Auth, currency, toast providers
+│       ├── components/       # UI kit, layout, listing, booking, messages, reports
+│       ├── context/          # Auth, currency, notifications, toast providers
 │       ├── lib/              # API client, formatting and date helpers
-│       ├── pages/            # Landing, Explore, ItemDetail, Dashboard, auth, legal…
+│       ├── pages/            # Landing, Explore, ItemDetail, Dashboard, Admin, auth…
 │       ├── App.jsx
 │       └── main.jsx
 ├── server/
 │   ├── src/
 │   │   ├── config/           # Environment and MongoDB connection
-│   │   ├── controllers/      # Auth, users, listings, bookings, reviews
+│   │   ├── controllers/      # Auth, users, listings, bookings, messages, moderation
 │   │   ├── middleware/       # Auth, validation, uploads, errors
-│   │   ├── models/           # User, Listing, Booking, Review schemas
+│   │   ├── models/           # User, Listing, Booking, Review, Favorite, Message, Report…
 │   │   ├── routes/           # Express routers
 │   │   ├── seed/             # Demo data and destructive seed runner
 │   │   ├── utils/            # Dates, currency, locks, serialisation, phone
@@ -231,11 +238,11 @@ The booking stores the listing owner's currency and the price at request time. D
 
 ### User
 
-`name`, `email` (unique), `passwordHash` (select: false), `avatar`, `location { city, country, countryCode }`, `bio`, `phone`, `preferredCurrency`, `createdAt`.
+`name`, `email` (unique), `passwordHash` (select: false), `avatar`, `location { city, country, countryCode }`, `bio`, `phone`, `preferredCurrency`, `role` (`user` or `admin`), `createdAt`.
 
 ### Listing
 
-`ownerId → User`, `title`, `description`, `category`, `dailyPrice`, `currency`, `images[]` (1–6), `location { city, country, countryCode }`, `condition`, `availability { from, to }`, `featured`, `createdAt`.
+`ownerId → User`, `title`, `description`, `category`, `dailyPrice`, `currency`, `images[]` (1–6), `location { city, country, countryCode }`, `condition`, `availability { from, to }`, `blockedRanges[] { startDate, endDate, note }`, `status` (`active`, `paused`), `hidden`, `hiddenReason`, `views`, `featured`, `createdAt`.
 
 ### Booking
 
@@ -244,6 +251,22 @@ The booking stores the listing owner's currency and the price at request time. D
 ### Review
 
 `bookingId → Booking` (unique), `authorId → User`, `targetUserId → User`, `rating` (1–5), `comment`, `createdAt`.
+
+### Favorite
+
+`userId → User`, `listingId → Listing`, unique per pair, `createdAt`.
+
+### Message
+
+`bookingId → Booking`, `senderId → User`, `body`, `readAt`, `createdAt`.
+
+### Notification
+
+`userId → User`, `type` (`booking`, `message`, `review`, `listing`, `system`), `title`, `body`, `link`, `readAt`, `createdAt`.
+
+### Report
+
+`reporterId → User`, `targetType` (`listing`, `user`, `review`), `targetId`, `reason`, `details`, `status` (`open`, `resolved`, `dismissed`), `resolutionNote`, `resolvedBy → User`, `resolvedAt`, `createdAt`.
 
 ---
 
@@ -265,14 +288,31 @@ Base URL: `http://localhost:5000/api`
 | GET    | `/listings/:id`           | Listing detail, owner stats, booked dates |
 | POST   | `/listings`               | Create listing                           |
 | PATCH  | `/listings/:id`           | Update own listing                       |
+| PATCH  | `/listings/:id/status`    | Pause or reactivate own listing          |
+| PUT    | `/listings/:id/blocked-dates` | Replace owner-blocked date ranges    |
 | DELETE | `/listings/:id`           | Delete own listing                       |
+| GET    | `/favorites`              | Saved gear                               |
+| POST   | `/favorites/:id`          | Toggle a listing in saved gear           |
+| DELETE | `/favorites/:id`          | Remove a listing from saved gear         |
 | GET    | `/bookings/mine`          | Bookings as renter or owner              |
 | POST   | `/bookings`               | Request rental dates                     |
+| GET    | `/bookings/:id/messages`  | Rental message thread                    |
+| POST   | `/bookings/:id/messages`  | Send a rental message                    |
 | PATCH  | `/bookings/:id/accept`    | Owner accepts request                    |
 | PATCH  | `/bookings/:id/reject`    | Owner rejects request                    |
 | PATCH  | `/bookings/:id/cancel`    | Renter or owner cancels                  |
 | PATCH  | `/bookings/:id/complete`  | Owner completes rental                   |
 | POST   | `/reviews`                | Review a completed rental                |
+| GET    | `/notifications`          | In-app notifications and unread count    |
+| PATCH  | `/notifications/:id/read` | Mark one notification as read            |
+| POST   | `/notifications/read-all` | Mark every notification as read          |
+| DELETE | `/notifications/read`     | Clear read notifications                 |
+| POST   | `/reports`                | Report a listing, profile or review      |
+| GET    | `/reports/mine`           | Reports submitted by the current user    |
+| GET    | `/admin/stats`            | Admin dashboard statistics               |
+| GET    | `/admin/reports`          | Moderation report queue                  |
+| PATCH  | `/admin/reports/:id`      | Resolve/dismiss a report and moderate    |
+| GET    | `/admin/users`            | Search members                           |
 | PATCH  | `/users/me`               | Update own profile                       |
 | GET    | `/users/:id`              | Public profile, listings and reviews     |
 | POST   | `/uploads`                | Upload up to six images                  |
@@ -334,22 +374,24 @@ When using a different origin, set `CLIENT_ORIGIN` on the server to the frontend
 
 ## Scope and limitations
 
-This is an MVP. Deliberately out of scope:
+Deliberately out of scope:
 
 - Real payments, deposits and refunds
 - Delivery and shipping
 - Native mobile apps
-- Chat or social feeds
+- Public social feeds or open-ended chat outside a rental
 - AI recommendations
 - Subscriptions
 
 Also note:
 
+- Notifications are in-app only. No transactional email or push provider is configured.
 - FX rates are indicative and static.
 - Booking overlap protection uses a per-listing in-process lock, which is sufficient for a single API instance; a multi-instance deployment should use a database-level transaction or distributed lock.
 - Uploaded images are stored on the local filesystem.
-- Demo reviews and testimonials are fictional.
+- Demo reviews, messages and testimonials are fictional.
 - Email verification and password reset are not implemented.
+- Admin moderation is role-based inside the app; there is no separate staff SSO.
 
 ---
 

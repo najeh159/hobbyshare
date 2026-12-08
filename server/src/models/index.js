@@ -1,11 +1,28 @@
 import mongoose from 'mongoose';
-import { CATEGORIES, CONDITIONS, CURRENCY_CODES } from '../constants.js';
+import {
+  CATEGORIES,
+  CONDITIONS,
+  CURRENCY_CODES,
+  LISTING_STATUSES,
+  REPORT_REASONS,
+  REPORT_STATUSES,
+  REPORT_TARGET_TYPES,
+} from '../constants.js';
 
 const locationSchema = new mongoose.Schema(
   {
     city: { type: String, trim: true, default: '' },
     country: { type: String, trim: true, default: '' },
     countryCode: { type: String, trim: true, uppercase: true, default: '' },
+  },
+  { _id: false }
+);
+
+const blockedRangeSchema = new mongoose.Schema(
+  {
+    startDate: { type: Date, required: true },
+    endDate: { type: Date, required: true },
+    note: { type: String, trim: true, maxlength: 120, default: '' },
   },
   { _id: false }
 );
@@ -21,6 +38,7 @@ const userSchema = new mongoose.Schema({
     index: true,
   },
   passwordHash: { type: String, required: true, select: false },
+  role: { type: String, enum: ['user', 'admin'], default: 'user', index: true },
   avatar: { type: String, default: '' },
   location: { type: locationSchema, default: () => ({}) },
   bio: { type: String, default: '', maxlength: 500 },
@@ -55,6 +73,11 @@ const listingSchema = new mongoose.Schema({
     from: { type: Date, required: true, default: () => new Date() },
     to: { type: Date, required: true, default: () => new Date(Date.now() + 365 * 86400000) },
   },
+  blockedRanges: { type: [blockedRangeSchema], default: [] },
+  status: { type: String, enum: LISTING_STATUSES, default: 'active', index: true },
+  hidden: { type: Boolean, default: false, index: true },
+  hiddenReason: { type: String, default: '' },
+  views: { type: Number, default: 0, min: 0 },
   featured: { type: Boolean, default: false },
   createdAt: { type: Date, default: Date.now },
 });
@@ -62,6 +85,7 @@ const listingSchema = new mongoose.Schema({
 listingSchema.index({ createdAt: -1 });
 listingSchema.index({ category: 1, createdAt: -1 });
 listingSchema.index({ 'location.countryCode': 1, createdAt: -1 });
+listingSchema.index({ status: 1, hidden: 1, createdAt: -1 });
 
 export const Listing = mongoose.model('Listing', listingSchema);
 
@@ -101,3 +125,61 @@ const reviewSchema = new mongoose.Schema({
 reviewSchema.index({ targetUserId: 1, createdAt: -1 });
 
 export const Review = mongoose.model('Review', reviewSchema);
+
+const favoriteSchema = new mongoose.Schema({
+  userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, index: true },
+  listingId: { type: mongoose.Schema.Types.ObjectId, ref: 'Listing', required: true, index: true },
+  createdAt: { type: Date, default: Date.now },
+});
+
+favoriteSchema.index({ userId: 1, listingId: 1 }, { unique: true });
+
+export const Favorite = mongoose.model('Favorite', favoriteSchema);
+
+const notificationSchema = new mongoose.Schema({
+  userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, index: true },
+  type: {
+    type: String,
+    enum: ['booking', 'message', 'review', 'listing', 'system'],
+    default: 'system',
+  },
+  title: { type: String, required: true, trim: true, maxlength: 120 },
+  body: { type: String, default: '', trim: true, maxlength: 400 },
+  link: { type: String, default: '' },
+  readAt: { type: Date, default: null },
+  createdAt: { type: Date, default: Date.now },
+});
+
+notificationSchema.index({ userId: 1, readAt: 1, createdAt: -1 });
+
+export const Notification = mongoose.model('Notification', notificationSchema);
+
+const messageSchema = new mongoose.Schema({
+  bookingId: { type: mongoose.Schema.Types.ObjectId, ref: 'Booking', required: true, index: true },
+  senderId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+  body: { type: String, required: true, trim: true, minlength: 1, maxlength: 2000 },
+  readAt: { type: Date, default: null },
+  createdAt: { type: Date, default: Date.now },
+});
+
+messageSchema.index({ bookingId: 1, createdAt: 1 });
+
+export const Message = mongoose.model('Message', messageSchema);
+
+const reportSchema = new mongoose.Schema({
+  reporterId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, index: true },
+  targetType: { type: String, required: true, enum: REPORT_TARGET_TYPES },
+  targetId: { type: mongoose.Schema.Types.ObjectId, required: true, index: true },
+  reason: { type: String, required: true, enum: REPORT_REASONS },
+  details: { type: String, default: '', trim: true, maxlength: 600 },
+  status: { type: String, enum: REPORT_STATUSES, default: 'open', index: true },
+  resolutionNote: { type: String, default: '', trim: true, maxlength: 400 },
+  resolvedAt: { type: Date, default: null },
+  resolvedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
+  createdAt: { type: Date, default: Date.now },
+});
+
+reportSchema.index({ status: 1, createdAt: -1 });
+reportSchema.index({ reporterId: 1, targetType: 1, targetId: 1 });
+
+export const Report = mongoose.model('Report', reportSchema);

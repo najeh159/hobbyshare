@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { CalendarDays, MapPin } from 'lucide-react';
+import { CalendarDays, MapPin, MessageSquare } from 'lucide-react';
 import Avatar from '../ui/Avatar.jsx';
 import Price from '../ui/Price.jsx';
 import StatusBadge from '../ui/StatusBadge.jsx';
@@ -37,7 +37,14 @@ export default function BookingCard({ booking, role = 'renter', actions, classNa
                 <span className="truncate text-sm font-medium">{counterpart?.name || 'HobbyShare user'}</span>
               </div>
             </div>
-            <StatusBadge status={booking.status} />
+            <div className="flex flex-wrap items-center justify-end gap-1.5">
+              {booking.unreadMessages > 0 && (
+                <span className="inline-flex items-center gap-1 rounded-full bg-lime px-2 py-0.5 text-[10px] font-bold text-ink">
+                  <MessageSquare size={10} /> {booking.unreadMessages} new
+                </span>
+              )}
+              <StatusBadge status={booking.status} />
+            </div>
           </div>
 
           <Link

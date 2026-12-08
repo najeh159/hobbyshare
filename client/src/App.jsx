@@ -14,6 +14,8 @@ import Dashboard from './pages/Dashboard.jsx';
 import CreateListing from './pages/CreateListing.jsx';
 import EditListing from './pages/EditListing.jsx';
 import Profile from './pages/Profile.jsx';
+import Notifications from './pages/Notifications.jsx';
+import Admin from './pages/Admin.jsx';
 import Legal from './pages/Legal.jsx';
 import NotFound from './pages/NotFound.jsx';
 
@@ -23,6 +25,8 @@ const TITLES = {
   '/login': 'Log in · HobbyShare',
   '/signup': 'Join free · HobbyShare',
   '/dashboard': 'Dashboard · HobbyShare',
+  '/notifications': 'Notifications · HobbyShare',
+  '/admin': 'Admin console · HobbyShare',
   '/create-listing': 'List your gear · HobbyShare',
   '/terms': 'Terms of service · HobbyShare',
   '/privacy': 'Privacy policy · HobbyShare',
@@ -57,6 +61,22 @@ export default function App() {
               element={
                 <ProtectedRoute>
                   <Dashboard />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/notifications"
+              element={
+                <ProtectedRoute>
+                  <Notifications />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin"
+              element={
+                <ProtectedRoute>
+                  <Admin />
                 </ProtectedRoute>
               }
             />

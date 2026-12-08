@@ -11,6 +11,7 @@ export function serializeSelf(user) {
     phone: u.phone || '',
     location: u.location || {},
     preferredCurrency: u.preferredCurrency || 'EUR',
+    role: u.role || 'user',
     createdAt: u.createdAt,
   };
 }
@@ -40,7 +41,10 @@ export function serializePublicProfile(user, extra = {}) {
   };
 }
 
-export function serializeListing(doc) {
+const dateOnly = (value) =>
+  value ? new Date(value).toISOString().slice(0, 10) : null;
+
+export function serializeListing(doc, { includePrivate = false } = {}) {
   const l = doc?.toObject ? doc.toObject() : doc;
   if (!l) return null;
   const ownerSource = l.owner || (l.ownerId && typeof l.ownerId === 'object' ? l.ownerId : null);
@@ -60,12 +64,26 @@ export function serializeListing(doc) {
       from: l.availability?.from ? new Date(l.availability.from).toISOString().slice(0, 10) : null,
       to: l.availability?.to ? new Date(l.availability.to).toISOString().slice(0, 10) : null,
     },
+    blockedRanges: (l.blockedRanges || []).map((range) => ({
+      startDate: dateOnly(range.startDate),
+      endDate: dateOnly(range.endDate),
+      ...(includePrivate ? { note: range.note || '' } : {}),
+    })),
+    status: l.status || 'active',
+    hidden: Boolean(l.hidden),
+    hiddenReason: l.hiddenReason || '',
+    views: l.views || 0,
+    favoriteCount: l.favoriteCount || 0,
+    isFavorite: Boolean(l.isFavorite),
     featured: Boolean(l.featured),
     createdAt: l.createdAt,
   };
 }
 
-export function serializeBooking(doc, { hasReview = false } = {}) {
+export function serializeBooking(
+  doc,
+  { hasReview = false, messageCount = 0, unreadMessages = 0 } = {}
+) {
   const b = doc?.toObject ? doc.toObject() : doc;
   if (!b) return null;
   const listing = b.listingId && typeof b.listingId === 'object' ? b.listingId : null;
@@ -81,6 +99,8 @@ export function serializeBooking(doc, { hasReview = false } = {}) {
     currency: b.currency,
     createdAt: b.createdAt,
     hasReview,
+    messageCount,
+    unreadMessages,
     listing: listing
       ? {
           id: String(listing._id),
@@ -106,5 +126,51 @@ export function serializeReview(doc) {
     comment: r.comment,
     createdAt: r.createdAt,
     author: author ? ownerSummary(author) : undefined,
+  };
+}
+
+export function serializeNotification(doc) {
+  const n = doc?.toObject ? doc.toObject() : doc;
+  if (!n) return null;
+  return {
+    id: String(n._id ?? n.id),
+    type: n.type,
+    title: n.title,
+    body: n.body || '',
+    link: n.link || '',
+    read: Boolean(n.readAt),
+    readAt: n.readAt || null,
+    createdAt: n.createdAt,
+  };
+}
+
+export function serializeMessage(doc) {
+  const m = doc?.toObject ? doc.toObject() : doc;
+  if (!m) return null;
+  const sender = m.senderId && typeof m.senderId === 'object' ? m.senderId : null;
+  return {
+    id: String(m._id ?? m.id),
+    body: m.body,
+    createdAt: m.createdAt,
+    readAt: m.readAt || null,
+    sender: sender ? ownerSummary(sender) : undefined,
+  };
+}
+
+export function serializeReport(doc) {
+  const r = doc?.toObject ? doc.toObject() : doc;
+  if (!r) return null;
+  const reporter = r.reporterId && typeof r.reporterId === 'object' ? r.reporterId : null;
+  return {
+    id: String(r._id ?? r.id),
+    targetType: r.targetType,
+    targetId: String(r.targetId),
+    reason: r.reason,
+    details: r.details || '',
+    status: r.status,
+    resolutionNote: r.resolutionNote || '',
+    createdAt: r.createdAt,
+    resolvedAt: r.resolvedAt || null,
+    reporter: reporter ? ownerSummary(reporter) : undefined,
   };
 }

@@ -63,6 +63,22 @@ export const COUNTRY_CODES = COUNTRIES.map((c) => c.code);
 
 export const BOOKING_STATUSES = ['pending', 'accepted', 'rejected', 'cancelled', 'completed'];
 
+export const LISTING_STATUSES = ['active', 'paused'];
+
+export const REPORT_TARGET_TYPES = ['listing', 'user', 'review'];
+
+export const REPORT_REASONS = [
+  'Prohibited or unsafe item',
+  'Scam or fraud',
+  'Inaccurate listing',
+  'Offensive content',
+  'Harassment',
+  'Spam',
+  'Something else',
+];
+
+export const REPORT_STATUSES = ['open', 'resolved', 'dismissed'];
+
 export function findCountry(code) {
   if (!code) return null;
   return COUNTRIES.find((c) => c.code === String(code).toUpperCase()) || null;

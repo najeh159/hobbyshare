@@ -30,6 +30,14 @@ export const requireAuth = asyncHandler(async (req, res, next) => {
   next();
 });
 
+export function requireAdmin(req, res, next) {
+  if (!req.user) return next(new ApiError(401, 'Please log in to continue.'));
+  if (req.user.role !== 'admin') {
+    return next(new ApiError(403, 'You do not have access to this area.'));
+  }
+  return next();
+}
+
 export const optionalAuth = asyncHandler(async (req, res, next) => {
   const token = extractToken(req);
   if (!token) return next();

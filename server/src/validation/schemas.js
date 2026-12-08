@@ -3,6 +3,8 @@ import {
   CATEGORIES,
   CONDITIONS,
   CURRENCY_CODES,
+  REPORT_REASONS,
+  REPORT_TARGET_TYPES,
   findCountry,
 } from '../constants.js';
 
@@ -85,4 +87,42 @@ export const createReviewSchema = z.object({
   bookingId: z.string().min(1),
   rating: z.coerce.number().int().min(1).max(5),
   comment: z.string().trim().min(4, 'Write at least a few words.').max(600),
+});
+
+export const blockedDatesSchema = z.object({
+  ranges: z
+    .array(
+      z
+        .object({
+          startDate: dateOnly,
+          endDate: dateOnly,
+          note: z.string().trim().max(120).optional().default(''),
+        })
+        .refine((range) => range.endDate >= range.startDate, {
+          message: 'The blocked end date must be on or after the start date.',
+          path: ['endDate'],
+        })
+    )
+    .max(60, 'You can block up to 60 date ranges at a time.'),
+});
+
+export const listingStatusSchema = z.object({
+  status: z.enum(['active', 'paused']),
+});
+
+export const messageSchema = z.object({
+  body: z.string().trim().min(1, 'Write a message.').max(2000, 'Keep messages under 2000 characters.'),
+});
+
+export const reportSchema = z.object({
+  targetType: z.enum(REPORT_TARGET_TYPES),
+  targetId: z.string().min(1, 'Choose what you are reporting.'),
+  reason: z.enum(REPORT_REASONS, { message: 'Choose a reason.' }),
+  details: z.string().trim().max(600).optional().default(''),
+});
+
+export const reportUpdateSchema = z.object({
+  status: z.enum(['open', 'resolved', 'dismissed']),
+  note: z.string().trim().max(400).optional().default(''),
+  action: z.enum(['none', 'hide_listing', 'restore_listing', 'remove_review']).optional().default('none'),
 });

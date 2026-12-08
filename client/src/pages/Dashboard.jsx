@@ -2,14 +2,19 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
   CalendarCheck2,
+  CalendarOff,
   Check,
   CheckCircle2,
   Clock,
   Eye,
+  Heart,
   History,
   Inbox,
+  MessageSquare,
   Package,
+  PauseCircle,
   Pencil,
+  PlayCircle,
   Plus,
   Settings,
   Star,
@@ -24,13 +29,18 @@ import Modal from '../components/ui/Modal.jsx';
 import ImageWithFallback from '../components/ui/ImageWithFallback.jsx';
 import BookingCard from '../components/booking/BookingCard.jsx';
 import ReviewModal from '../components/booking/ReviewModal.jsx';
+import MessageThread from '../components/booking/MessageThread.jsx';
 import ProfileSettings from '../components/dashboard/ProfileSettings.jsx';
+import BlockedDatesModal from '../components/dashboard/BlockedDatesModal.jsx';
+import ListingCard from '../components/listing/ListingCard.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
 import { api } from '../lib/api.js';
 
 const TABS = [
   { id: 'listings', label: 'My listings', icon: Package },
+  { id: 'saved', label: 'Saved gear', icon: Heart },
+  { id: 'messages', label: 'Messages', icon: MessageSquare },
   { id: 'requests', label: 'My requests', icon: Clock },
   { id: 'incoming', label: 'Incoming', icon: Inbox },
   { id: 'active', label: 'Active rentals', icon: CalendarCheck2 },
@@ -46,6 +56,7 @@ export default function Dashboard() {
   const [searchParams, setSearchParams] = useSearchParams();
 
   const [listings, setListings] = useState([]);
+  const [saved, setSaved] = useState([]);
   const [renterBookings, setRenterBookings] = useState([]);
   const [ownerBookings, setOwnerBookings] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -55,6 +66,8 @@ export default function Dashboard() {
   const [dialog, setDialog] = useState(null);
   const [dialogBusy, setDialogBusy] = useState(false);
   const [reviewBooking, setReviewBooking] = useState(null);
+  const [messageBooking, setMessageBooking] = useState(null);
+  const [blockedListing, setBlockedListing] = useState(null);
 
   const tabParam = searchParams.get('tab');
   const tab = TABS.some((item) => item.id === tabParam) ? tabParam : 'listings';
@@ -62,14 +75,16 @@ export default function Dashboard() {
   const load = useCallback(async (silent = false) => {
     if (!silent) setLoading(true);
     try {
-      const [listingsData, renterData, ownerData] = await Promise.all([
+      const [listingsData, renterData, ownerData, savedData] = await Promise.all([
         api.get('/listings/mine'),
         api.get('/bookings/mine?role=renter'),
         api.get('/bookings/mine?role=owner'),
+        api.get('/favorites'),
       ]);
       setListings(listingsData.listings);
       setRenterBookings(renterData.bookings);
       setOwnerBookings(ownerData.bookings);
+      setSaved(savedData.listings);
       setLoadError('');
     } catch (error) {
       setLoadError(error.message);
@@ -113,12 +128,56 @@ export default function Dashboard() {
 
   const reviewable = renterBookings.filter((b) => b.status === 'completed' && !b.hasReview);
 
+  const conversations = useMemo(
+    () =>
+      [
+        ...renterBookings.map((booking) => ({ booking, role: 'renter' })),
+        ...ownerBookings.map((booking) => ({ booking, role: 'owner' })),
+      ]
+        .filter(({ booking }) => !['rejected', 'cancelled'].includes(booking.status))
+        .sort((a, b) => new Date(b.booking.createdAt) - new Date(a.booking.createdAt)),
+    [renterBookings, ownerBookings]
+  );
+
+  const bookingParam = searchParams.get('booking');
+
+  useEffect(() => {
+    if (!bookingParam) return;
+    const found = [...renterBookings, ...ownerBookings].find((booking) => booking.id === bookingParam);
+    if (found) setMessageBooking(found);
+  }, [bookingParam, renterBookings, ownerBookings]);
+
   function changeTab(nextTab) {
     setSearchParams({ tab: nextTab }, { replace: true });
   }
 
+  function closeMessages() {
+    setMessageBooking(null);
+    if (searchParams.get('booking')) {
+      const next = new URLSearchParams(searchParams);
+      next.delete('booking');
+      setSearchParams(next, { replace: true });
+    }
+  }
+
+  async function toggleListingStatus(listing) {
+    const nextStatus = listing.status === 'active' ? 'paused' : 'active';
+    setBusy(`status:${listing.id}`);
+    try {
+      await api.patch(`/listings/${listing.id}/status`, { status: nextStatus });
+      toast.success(nextStatus === 'paused' ? 'Listing paused.' : 'Listing is live again.');
+      await load(true);
+    } catch (error) {
+      toast.error(error.message);
+    } finally {
+      setBusy('');
+    }
+  }
+
   const tabCounts = {
     listings: listings.length,
+    saved: saved.length,
+    messages: conversations.length,
     requests: renterBookings.filter((b) => ['pending', 'accepted'].includes(b.status)).length,
     incoming: incomingPending.length,
     active: activeRentals.length,
@@ -194,33 +253,47 @@ export default function Dashboard() {
     });
   }
 
+  const messageButton = (booking) => (
+    <Button
+      variant="outline"
+      size="sm"
+      icon={MessageSquare}
+      onClick={() => setMessageBooking(booking)}
+    >
+      Message{booking.unreadMessages > 0 ? ` (${booking.unreadMessages})` : ''}
+    </Button>
+  );
+
   const actionsFor = {
     pendingRenter: (booking) => (
-      <Button
-        variant="outline"
-        size="sm"
-        loading={busy === `${booking.id}:cancel`}
-        onClick={() => askCancel(booking)}
-      >
-        Cancel request
-      </Button>
+      <>
+        {messageButton(booking)}
+        <Button
+          variant="outline"
+          size="sm"
+          loading={busy === `${booking.id}:cancel`}
+          onClick={() => askCancel(booking)}
+        >
+          Cancel request
+        </Button>
+      </>
     ),
     acceptedRenter: (booking) => (
-      <Button variant="outline" size="sm" onClick={() => askCancel(booking)}>
-        Cancel rental
-      </Button>
+      <>
+        {messageButton(booking)}
+        <Button variant="outline" size="sm" onClick={() => askCancel(booking)}>
+          Cancel rental
+        </Button>
+      </>
     ),
     review: (booking) => (
-      <Button
-        size="sm"
-        icon={Star}
-        onClick={() => setReviewBooking(booking)}
-      >
+      <Button size="sm" icon={Star} onClick={() => setReviewBooking(booking)}>
         Leave review
       </Button>
     ),
     pendingOwner: (booking) => (
       <>
+        {messageButton(booking)}
         <Button
           variant="outline"
           size="sm"
@@ -233,7 +306,9 @@ export default function Dashboard() {
           size="sm"
           icon={Check}
           loading={busy === `${booking.id}:accept`}
-          onClick={() => bookingAction(booking.id, 'accept', 'Request accepted. The rental dates are now reserved.')}
+          onClick={() =>
+            bookingAction(booking.id, 'accept', 'Request accepted. The rental dates are now reserved.')
+          }
         >
           Accept
         </Button>
@@ -241,6 +316,7 @@ export default function Dashboard() {
     ),
     acceptedOwner: (booking) => (
       <>
+        {messageButton(booking)}
         <Button variant="outline" size="sm" onClick={() => askCancel(booking)}>
           Cancel
         </Button>
@@ -370,6 +446,11 @@ export default function Dashboard() {
                               Featured
                             </span>
                           )}
+                          {listing.status === 'paused' && (
+                            <span className="rounded-full bg-[#FFF3D6] px-2 py-0.5 text-[10px] font-semibold text-[#8A5C00]">
+                              Paused
+                            </span>
+                          )}
                         </div>
                         <Link
                           to={`/item/${listing.id}`}
@@ -380,6 +461,14 @@ export default function Dashboard() {
                         <p className="mt-1 truncate text-[11px] text-muted">
                           {listing.location.city}, {listing.location.country}
                         </p>
+                        <p className="mt-1 flex items-center gap-3 text-[10px] text-muted">
+                          <span className="inline-flex items-center gap-1">
+                            <Eye size={11} /> {listing.views || 0} views
+                          </span>
+                          <span className="inline-flex items-center gap-1">
+                            <Heart size={11} /> {listing.favoriteCount || 0} saved
+                          </span>
+                        </p>
                         <Price
                           amount={listing.dailyPrice}
                           currency={listing.currency}
@@ -388,16 +477,31 @@ export default function Dashboard() {
                         />
                       </div>
                     </div>
-                    <div className="flex items-center gap-2 border-t border-line/70 p-3">
+                    <div className="flex flex-wrap items-center gap-1.5 border-t border-line/70 p-3">
                       <Link
                         to={`/listings/${listing.id}/edit`}
                         className={buttonClass('outline', 'sm', 'flex-1')}
                       >
                         <Pencil size={13} /> Edit
                       </Link>
-                      <Link to={`/item/${listing.id}`} className={buttonClass('ghost', 'sm')}>
-                        <Eye size={13} /> View
-                      </Link>
+                      <button
+                        type="button"
+                        onClick={() => setBlockedListing(listing)}
+                        className={buttonClass('ghost', 'sm')}
+                        title="Block dates"
+                      >
+                        <CalendarOff size={13} /> Dates
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => toggleListingStatus(listing)}
+                        disabled={busy === `status:${listing.id}`}
+                        className="grid h-9 w-9 place-items-center rounded-full text-muted transition hover:bg-bone hover:text-ink disabled:opacity-50"
+                        aria-label={listing.status === 'active' ? 'Pause listing' : 'Activate listing'}
+                        title={listing.status === 'active' ? 'Pause listing' : 'Activate listing'}
+                      >
+                        {listing.status === 'active' ? <PauseCircle size={15} /> : <PlayCircle size={15} />}
+                      </button>
                       <button
                         type="button"
                         onClick={() => askDelete(listing)}
@@ -408,6 +512,80 @@ export default function Dashboard() {
                       </button>
                     </div>
                   </article>
+                ))}
+              </div>
+            )}
+          </section>
+        )}
+
+        {tab === 'saved' && (
+          <section>
+            <SectionHeader
+              title="Saved gear"
+              description="Everything you bookmarked. Great for comparing options before you request dates."
+              action={
+                <Link to="/explore" className={buttonClass('dark', 'sm')}>
+                  Explore more
+                </Link>
+              }
+            />
+            {!saved.length ? (
+              <EmptyState
+                icon={Heart}
+                className="mt-5"
+                title="No saved gear yet"
+                description="Tap the heart on any listing to keep it here for later."
+                action={
+                  <Link to="/explore" className={buttonClass('primary', 'md')}>
+                    Browse the marketplace
+                  </Link>
+                }
+              />
+            ) : (
+              <div className="mt-5 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+                {saved.map((listing) => (
+                  <ListingCard
+                    key={listing.id}
+                    listing={listing}
+                    onFavoriteChange={(favorited) => {
+                      if (!favorited) {
+                        setSaved((current) => current.filter((item) => item.id !== listing.id));
+                      }
+                    }}
+                  />
+                ))}
+              </div>
+            )}
+          </section>
+        )}
+
+        {tab === 'messages' && (
+          <section>
+            <SectionHeader
+              title="Messages"
+              description="One private thread per rental. Agree on handover details without sharing phone numbers."
+            />
+            {!conversations.length ? (
+              <EmptyState
+                icon={MessageSquare}
+                className="mt-5"
+                title="No conversations yet"
+                description="Once you request an item or receive a request, you can message the other person here."
+                action={
+                  <Link to="/explore" className={buttonClass('primary', 'md')}>
+                    Find something to rent
+                  </Link>
+                }
+              />
+            ) : (
+              <div className="mt-5 space-y-3">
+                {conversations.map(({ booking, role }) => (
+                  <BookingCard
+                    key={`${role}-${booking.id}`}
+                    booking={booking}
+                    role={role}
+                    actions={messageButton(booking)}
+                  />
                 ))}
               </div>
             )}
@@ -634,6 +812,22 @@ export default function Dashboard() {
         booking={reviewBooking}
         onClose={() => setReviewBooking(null)}
         onSubmitted={() => load(true)}
+      />
+
+      <MessageThread
+        open={Boolean(messageBooking)}
+        booking={messageBooking}
+        onClose={closeMessages}
+      />
+
+      <BlockedDatesModal
+        open={Boolean(blockedListing)}
+        listing={blockedListing}
+        onClose={() => setBlockedListing(null)}
+        onSaved={() => {
+          setBlockedListing(null);
+          load(true);
+        }}
       />
     </div>
   );

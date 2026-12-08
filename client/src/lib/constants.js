@@ -65,7 +65,20 @@ export const SORT_OPTIONS = [
   { value: 'newest', label: 'Newest first' },
   { value: 'price_asc', label: 'Lowest price' },
   { value: 'price_desc', label: 'Highest price' },
+  { value: 'popular', label: 'Most viewed' },
 ];
+
+export const REPORT_REASONS = [
+  'Prohibited or unsafe item',
+  'Scam or fraud',
+  'Inaccurate listing',
+  'Offensive content',
+  'Harassment',
+  'Spam',
+  'Something else',
+];
+
+export const LISTING_STATUSES = ['active', 'paused'];
 
 export const POPULAR_SEARCHES = ['Camera', 'Longboard', 'Guitar', 'Camping', 'PS5'];
 

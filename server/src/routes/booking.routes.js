@@ -7,9 +7,10 @@ import {
   listMyBookings,
   rejectBooking,
 } from '../controllers/booking.controller.js';
+import { listMessages, sendMessage } from '../controllers/message.controller.js';
 import { requireAuth } from '../middleware/auth.js';
 import { validateBody } from '../middleware/validate.js';
-import { createBookingSchema } from '../validation/schemas.js';
+import { createBookingSchema, messageSchema } from '../validation/schemas.js';
 
 const router = Router();
 
@@ -17,6 +18,8 @@ router.use(requireAuth);
 
 router.get('/mine', listMyBookings);
 router.post('/', validateBody(createBookingSchema), createBooking);
+router.get('/:id/messages', listMessages);
+router.post('/:id/messages', validateBody(messageSchema), sendMessage);
 router.patch('/:id/accept', acceptBooking);
 router.patch('/:id/reject', rejectBooking);
 router.patch('/:id/cancel', cancelBooking);

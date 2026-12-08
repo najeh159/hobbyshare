@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { CalendarCheck2, CheckCircle2, Info, ShieldCheck } from 'lucide-react';
+import { CalendarCheck2, CheckCircle2, Info, PauseCircle, ShieldCheck } from 'lucide-react';
 import Button from '../ui/Button.jsx';
 import Modal from '../ui/Modal.jsx';
 import Price from '../ui/Price.jsx';
@@ -11,7 +11,7 @@ import { useToast } from '../../context/ToastContext.jsx';
 import { api } from '../../lib/api.js';
 import { addDaysISO, daysInclusive, formatDate, rangesOverlap, todayISO } from '../../lib/dates.js';
 
-export default function BookingWidget({ listing, bookedRanges = [], onBooked }) {
+export default function BookingWidget({ listing, bookedRanges = [], blockedRanges = [], onBooked }) {
   const { user } = useAuth();
   const { toast } = useToast();
   const navigate = useNavigate();
@@ -44,6 +44,10 @@ export default function BookingWidget({ listing, bookedRanges = [], onBooked }) 
       rangesOverlap(startDate, endDate, range.startDate, range.endDate)
     );
     if (overlap) return 'Those dates overlap an existing booking. Try another window.';
+    const ownerBlocked = blockedRanges.some((range) =>
+      rangesOverlap(startDate, endDate, range.startDate, range.endDate)
+    );
+    if (ownerBlocked) return 'The owner has blocked those dates. Try another window.';
     return '';
   }
 
@@ -121,6 +125,24 @@ export default function BookingWidget({ listing, bookedRanges = [], onBooked }) 
                 View incoming requests
               </Link>
             </div>
+          </div>
+        ) : listing.status !== 'active' ? (
+          <div className="mt-6 rounded-2xl border border-line bg-bone/60 p-4">
+            <p className="flex items-center gap-2 text-sm font-semibold">
+              <PauseCircle size={16} /> Listing paused
+            </p>
+            <p className="mt-1 text-xs leading-5 text-muted">
+              The owner has paused new requests for this item. It will return to the marketplace when
+              they reactivate it.
+            </p>
+            {listing.owner && (
+              <Link
+                to={`/profile/${listing.ownerId}`}
+                className="mt-4 inline-flex text-xs font-semibold underline-offset-4 hover:underline"
+              >
+                View the owner’s profile
+              </Link>
+            )}
           </div>
         ) : (
           <>

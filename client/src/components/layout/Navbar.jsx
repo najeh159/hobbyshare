@@ -1,17 +1,21 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
+  Bell,
   ChevronDown,
+  Heart,
   LayoutDashboard,
   LogOut,
   Menu,
   Plus,
+  ShieldCheck,
   UserRound,
   X,
 } from 'lucide-react';
 import Logo from '../ui/Logo.jsx';
 import Avatar from '../ui/Avatar.jsx';
 import CurrencySelect from '../ui/CurrencySelect.jsx';
+import NotificationBell from '../notifications/NotificationBell.jsx';
 import { buttonClass } from '../ui/Button.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
@@ -88,6 +92,8 @@ export default function Navbar() {
               <CurrencySelect />
             </div>
 
+            <NotificationBell />
+
             <Link
               to="/create-listing"
               className={buttonClass('outline', 'sm', 'hidden md:inline-flex')}
@@ -135,6 +141,29 @@ export default function Navbar() {
                     >
                       <UserRound size={16} /> My profile
                     </Link>
+                    <Link
+                      to="/dashboard?tab=saved"
+                      className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm transition hover:bg-bone"
+                      role="menuitem"
+                    >
+                      <Heart size={16} /> Saved gear
+                    </Link>
+                    <Link
+                      to="/notifications"
+                      className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm transition hover:bg-bone"
+                      role="menuitem"
+                    >
+                      <Bell size={16} /> Notifications
+                    </Link>
+                    {user.role === 'admin' && (
+                      <Link
+                        to="/admin"
+                        className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm transition hover:bg-bone"
+                        role="menuitem"
+                      >
+                        <ShieldCheck size={16} /> Admin console
+                      </Link>
+                    )}
                     <button
                       type="button"
                       onClick={handleLogout}
@@ -223,6 +252,26 @@ export default function Navbar() {
                 >
                   <UserRound size={18} /> My profile
                 </Link>
+                <Link
+                  to="/dashboard?tab=saved"
+                  className="flex items-center gap-3 rounded-2xl px-3 py-3 text-[15px] font-medium transition hover:bg-white"
+                >
+                  <Heart size={18} /> Saved gear
+                </Link>
+                <Link
+                  to="/notifications"
+                  className="flex items-center gap-3 rounded-2xl px-3 py-3 text-[15px] font-medium transition hover:bg-white"
+                >
+                  <Bell size={18} /> Notifications
+                </Link>
+                {user.role === 'admin' && (
+                  <Link
+                    to="/admin"
+                    className="flex items-center gap-3 rounded-2xl px-3 py-3 text-[15px] font-medium transition hover:bg-white"
+                  >
+                    <ShieldCheck size={18} /> Admin console
+                  </Link>
+                )}
                 <button
                   type="button"
                   onClick={handleLogout}

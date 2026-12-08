@@ -3,12 +3,15 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useCurrency } from '../../context/CurrencyContext.jsx';
 import { addDaysISO, formatMonth, getMonthGrid, monthRange, rangesOverlap, todayISO } from '../../lib/dates.js';
 
-function statusFor(iso, today, from, to, bookedRanges) {
+function statusFor(iso, today, from, to, bookedRanges, blockedRanges) {
   if (iso < today) return 'past';
   if (from && iso < from) return 'blocked';
   if (to && iso > to) return 'blocked';
   if (bookedRanges.some((range) => rangesOverlap(iso, iso, range.startDate, range.endDate))) {
     return 'booked';
+  }
+  if (blockedRanges.some((range) => rangesOverlap(iso, iso, range.startDate, range.endDate))) {
+    return 'ownerBlocked';
   }
   return 'available';
 }
@@ -16,11 +19,18 @@ function statusFor(iso, today, from, to, bookedRanges) {
 const CELL_CLASSES = {
   available: 'bg-lime-soft/70 text-ink font-medium',
   booked: 'bg-ink/[0.07] text-muted line-through',
+  ownerBlocked: 'bg-[#F6E7D8] text-[#8A5C00]',
   blocked: 'text-muted/35',
   past: 'text-muted/30',
 };
 
-export default function AvailabilityCalendar({ from, to, bookedRanges = [], className = '' }) {
+export default function AvailabilityCalendar({
+  from,
+  to,
+  bookedRanges = [],
+  blockedRanges = [],
+  className = '',
+}) {
   const { currency } = useCurrency();
   const today = todayISO();
   const rangeStart = from && from > today ? from : today;
@@ -41,7 +51,9 @@ export default function AvailabilityCalendar({ from, to, bookedRanges = [], clas
         <div className="flex items-center justify-between gap-3">
           <div>
             <h3 className="font-display text-lg font-semibold">Availability</h3>
-            <p className="mt-0.5 text-xs text-muted">Blocked dates are already booked.</p>
+            <p className="mt-0.5 text-xs text-muted">
+              Green days are free; grey days are booked or unavailable.
+            </p>
           </div>
           <div className="flex items-center gap-1.5">
             <button
@@ -75,7 +87,7 @@ export default function AvailabilityCalendar({ from, to, bookedRanges = [], clas
           ))}
           {cells.map((cell) => {
             if (!cell.inMonth) return <span key={cell.iso} />;
-            const state = statusFor(cell.iso, today, from, to, bookedRanges);
+            const state = statusFor(cell.iso, today, from, to, bookedRanges, blockedRanges);
             return (
               <span
                 key={cell.iso}
@@ -85,7 +97,9 @@ export default function AvailabilityCalendar({ from, to, bookedRanges = [], clas
                     ? 'Available'
                     : state === 'booked'
                       ? 'Already booked'
-                      : 'Unavailable'
+                      : state === 'ownerBlocked'
+                        ? 'Blocked by the owner'
+                        : 'Unavailable'
                 }
               >
                 {cell.day}
@@ -100,6 +114,9 @@ export default function AvailabilityCalendar({ from, to, bookedRanges = [], clas
           </span>
           <span className="inline-flex items-center gap-1.5">
             <span className="h-2.5 w-2.5 rounded-full bg-ink/20" /> Booked
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="h-2.5 w-2.5 rounded-full bg-[#E7C9A8]" /> Blocked by owner
           </span>
           <span className="inline-flex items-center gap-1.5">
             <span className="h-2.5 w-2.5 rounded-full bg-line" /> Unavailable
