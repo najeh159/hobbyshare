@@ -13,7 +13,7 @@ const CONTENT = {
       {
         heading: '1. About this demo',
         paragraphs: [
-          'This site is an MVP demonstration built to showcase a rental marketplace experience. It is not a commercial service, no real payments are processed, and all listings, users and reviews shown are sample data.',
+          'This site is a demonstration build created to showcase a full rental marketplace experience. It is not a commercial service, no real payments are processed, and all listings, users, messages and reviews shown are sample data.',
           'By using the demo you agree to use it for evaluation purposes only and not to upload confidential, sensitive or unlawful content.',
         ],
       },

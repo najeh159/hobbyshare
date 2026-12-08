@@ -135,7 +135,7 @@ export default function Footer() {
             </span>
           </div>
           <div className="flex items-center gap-4">
-            <span className="rounded-full bg-lime-soft px-2.5 py-1 font-medium text-ink">MVP demo</span>
+            <span className="rounded-full bg-lime-soft px-2.5 py-1 font-medium text-ink">Demo build</span>
             <CurrencySelect />
           </div>
         </div>
