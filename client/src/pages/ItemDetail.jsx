@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
 import {
   CalendarDays,
   ChevronLeft,
@@ -36,6 +36,7 @@ import { CATEGORIES } from '../lib/constants.js';
 
 export default function ItemDetail() {
   const { id } = useParams();
+  const [searchParams] = useSearchParams();
   const { user } = useAuth();
   const { toast } = useToast();
   const [data, setData] = useState(null);
@@ -46,6 +47,8 @@ export default function ItemDetail() {
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [reportOpen, setReportOpen] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
+  const initialStart = searchParams.get('from') || '';
+  const initialEnd = searchParams.get('to') || '';
 
   useEffect(() => {
     let active = true;
@@ -413,6 +416,8 @@ export default function ItemDetail() {
               listing={listing}
               bookedRanges={bookedRanges}
               blockedRanges={listing.blockedRanges}
+              initialStart={initialStart}
+              initialEnd={initialEnd}
               onBooked={refreshListing}
             />
             <div className="mt-4 rounded-2xl border border-line bg-white/50 p-4 text-[11px] leading-5 text-muted">

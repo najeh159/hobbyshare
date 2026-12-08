@@ -11,7 +11,14 @@ import { useToast } from '../../context/ToastContext.jsx';
 import { api } from '../../lib/api.js';
 import { addDaysISO, daysInclusive, formatDate, rangesOverlap, todayISO } from '../../lib/dates.js';
 
-export default function BookingWidget({ listing, bookedRanges = [], blockedRanges = [], onBooked }) {
+export default function BookingWidget({
+  listing,
+  bookedRanges = [],
+  blockedRanges = [],
+  initialStart = '',
+  initialEnd = '',
+  onBooked,
+}) {
   const { user } = useAuth();
   const { toast } = useToast();
   const navigate = useNavigate();
@@ -22,8 +29,8 @@ export default function BookingWidget({ listing, bookedRanges = [], blockedRange
     : today;
   const maxDate = listing.availability?.to || addDaysISO(today, 180);
 
-  const [startDate, setStartDate] = useState('');
-  const [endDate, setEndDate] = useState('');
+  const [startDate, setStartDate] = useState(initialStart);
+  const [endDate, setEndDate] = useState(initialEnd);
   const [error, setError] = useState('');
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [successOpen, setSuccessOpen] = useState(false);

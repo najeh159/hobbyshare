@@ -10,6 +10,7 @@ export default function ListingGrid({
   emptyDescription = 'Try a different search, category or location.',
   emptyAction,
   emptyIcon,
+  linkSearch = '',
   className = '',
 }) {
   if (loading) {
@@ -36,7 +37,7 @@ export default function ListingGrid({
   return (
     <div className={`grid gap-5 sm:grid-cols-2 xl:grid-cols-3 ${className}`}>
       {listings.map((listing) => (
-        <ListingCard key={listing.id} listing={listing} />
+        <ListingCard key={listing.id} listing={listing} linkSearch={linkSearch} />
       ))}
     </div>
   );

@@ -9,7 +9,7 @@ A European peer-to-peer marketplace for renting hobby equipment. HobbyShare is a
 ## Features
 
 - **Discovery** — landing page with search, categories, featured and recent listings, how-it-works, benefits and demo testimonials.
-- **Explore** — full-text search, category, country, city and daily-price filters, sorting by newest or price, currency conversion and pagination.
+- **Explore** — full-text search, category, country, city, daily-price and available-date filters, sorting by newest or price, currency conversion and pagination. A “This weekend” shortcut and date-aware results only show gear that is free for the whole window.
 - **Listing detail** — photo gallery, owner profile and rating, condition, availability window, blocked-date calendar, date picker, automatic inclusive-day total, view/save counts, reporting and similar items.
 - **Rental workflow** — pending → accepted / rejected / cancelled → completed. Owners approve requests, overlapping pending requests are automatically declined, and accepted dates are blocked for everyone else.
 - **Saved gear** — heart any listing, compare it later in the dashboard, and see how many members saved each item.
@@ -181,6 +181,7 @@ pending ──accept──▶ accepted ──complete──▶ completed
 
 - Dates are **inclusive**: 1 June → 3 June is 3 rental days.
 - Renters cannot request their own listing, dates in the past, dates outside the owner's availability window, or overlapping dates that are already accepted.
+- Explore date search only returns listings that are free for the entire requested window: the availability window, accepted bookings and owner-blocked ranges are all checked.
 - A renter cannot have two pending requests for the same dates.
 - When an owner accepts a request, any **pending** requests for overlapping dates on that listing are automatically rejected.
 - Only the owner can accept, reject or complete; either party can cancel a pending or accepted rental.
@@ -283,7 +284,7 @@ Base URL: `http://localhost:5000/api`
 | POST   | `/auth/login`             | Start session                            |
 | POST   | `/auth/logout`            | Clear session cookie                     |
 | GET    | `/auth/me`                | Current user                             |
-| GET    | `/listings`               | Search, filter, sort and paginate        |
+| GET    | `/listings`               | Search, filter by dates, sort and paginate |
 | GET    | `/listings/mine`          | Listings owned by the current user       |
 | GET    | `/listings/:id`           | Listing detail, owner stats, booked dates |
 | POST   | `/listings`               | Create listing                           |

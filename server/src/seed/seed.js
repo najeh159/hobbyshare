@@ -87,7 +87,7 @@ async function seed() {
       },
       condition: listing.condition,
       availability: {
-        from: addDays(today, listing.fromDaysAgo ?? -14),
+        from: addDays(today, -Math.abs(listing.fromDaysAgo ?? 14)),
         to: addDays(today, listing.daysAhead ?? 210),
       },
       blockedRanges: (BLOCKED_DATES[listing.key] || []).map((range) => ({

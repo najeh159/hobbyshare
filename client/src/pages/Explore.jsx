@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Filter, PackageSearch, Search, SlidersHorizontal, X } from 'lucide-react';
+import { CalendarSearch, Filter, PackageSearch, Search, SlidersHorizontal, X } from 'lucide-react';
 import ListingGrid from '../components/listing/ListingGrid.jsx';
 import CategoryChips from '../components/listing/CategoryChips.jsx';
 import ExploreFilters from '../components/listing/ExploreFilters.jsx';
@@ -8,9 +8,18 @@ import Pagination from '../components/ui/Pagination.jsx';
 import Button from '../components/ui/Button.jsx';
 import Modal from '../components/ui/Modal.jsx';
 import { api, buildQuery } from '../lib/api.js';
+import { addDaysISO, formatDateRange, todayISO } from '../lib/dates.js';
 import { useCurrency } from '../context/CurrencyContext.jsx';
 
 const FILTER_KEYS = ['q', 'category', 'country', 'city', 'minPrice', 'maxPrice'];
+
+function upcomingWeekend() {
+  const today = todayISO();
+  const weekday = new Date(`${today}T00:00:00.000Z`).getUTCDay();
+  if (weekday === 0) return { from: today, to: today };
+  const saturday = addDaysISO(today, (6 - weekday + 7) % 7);
+  return { from: saturday, to: addDaysISO(saturday, 1) };
+}
 
 export default function Explore() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -29,6 +38,8 @@ export default function Explore() {
       city: searchParams.get('city') || '',
       minPrice: searchParams.get('minPrice') || '',
       maxPrice: searchParams.get('maxPrice') || '',
+      from: searchParams.get('from') || '',
+      to: searchParams.get('to') || '',
       sort: searchParams.get('sort') || 'newest',
       page: Math.max(1, Number(searchParams.get('page')) || 1),
     }),
@@ -57,6 +68,8 @@ export default function Explore() {
           city: filters.city,
           minPrice: filters.minPrice,
           maxPrice: filters.maxPrice,
+          from: filters.from,
+          to: filters.to,
           sort: filters.sort,
           page: filters.page,
           limit: 9,
@@ -101,10 +114,24 @@ export default function Explore() {
     setSearchParams({}, { replace: true });
   }
 
-  const activeCount = FILTER_KEYS.filter((key) => searchParams.get(key)).length;
+  const activeCount =
+    FILTER_KEYS.filter((key) => searchParams.get(key)).length +
+    (filters.from || filters.to ? 1 : 0);
   const hasFilters = activeCount > 0;
   const page = Number(data.page) || filters.page;
   const pages = Number(data.pages) || 0;
+  const weekend = upcomingWeekend();
+  const weekendActive = filters.from === weekend.from && filters.to === weekend.to;
+  const dateLabel =
+    filters.from && filters.to
+      ? formatDateRange(filters.from, filters.to)
+      : filters.from
+        ? `from ${formatDateRange(filters.from, filters.from)}`
+        : filters.to
+          ? `until ${formatDateRange(filters.to, filters.to)}`
+          : '';
+  const detailSearch =
+    filters.from && filters.to ? `?from=${filters.from}&to=${filters.to}` : '';
 
   return (
     <div className="container-page py-8 lg:py-12">
@@ -115,29 +142,54 @@ export default function Explore() {
             Find your next obsession.
           </h1>
           <p className="mt-3 max-w-xl text-sm leading-6 text-muted">
-            Real gear from real people — filter by category, city and daily price. Every rental is
-            approved by the owner.
+            Real gear from real people — filter by dates, category, city and daily price. Every
+            rental is approved by the owner.
           </p>
         </div>
-        <div className="relative w-full lg:max-w-sm">
-          <Search size={17} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted" />
-          <input
-            value={queryInput}
-            onChange={(event) => handleQueryChange(event.target.value)}
-            placeholder="Search by item name…"
-            className="input-base h-12 pl-11 pr-10"
-            aria-label="Search by item name"
-          />
-          {queryInput && (
+        <div className="w-full lg:max-w-sm">
+          <div className="relative">
+            <Search size={17} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted" />
+            <input
+              value={queryInput}
+              onChange={(event) => handleQueryChange(event.target.value)}
+              placeholder="Search by item name…"
+              className="input-base h-12 pl-11 pr-10"
+              aria-label="Search by item name"
+            />
+            {queryInput && (
+              <button
+                type="button"
+                onClick={() => handleQueryChange('')}
+                className="absolute right-3 top-1/2 grid h-6 w-6 -translate-y-1/2 place-items-center rounded-full text-muted hover:bg-ink/[0.06] hover:text-ink"
+                aria-label="Clear search"
+              >
+                <X size={13} />
+              </button>
+            )}
+          </div>
+          <div className="mt-2.5 flex flex-wrap gap-2">
             <button
               type="button"
-              onClick={() => handleQueryChange('')}
-              className="absolute right-3 top-1/2 grid h-6 w-6 -translate-y-1/2 place-items-center rounded-full text-muted hover:bg-ink/[0.06] hover:text-ink"
-              aria-label="Clear search"
+              onClick={() =>
+                weekendActive
+                  ? updateFilters({ from: '', to: '' })
+                  : updateFilters({ from: weekend.from, to: weekend.to })
+              }
+              className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition ${
+                weekendActive
+                  ? 'border-ink bg-ink text-bone'
+                  : 'border-line bg-surface hover:border-ink/25'
+              }`}
             >
-              <X size={13} />
+              <CalendarSearch size={13} />
+              This weekend
             </button>
-          )}
+            {filters.from && filters.to && !weekendActive && (
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-lime-soft px-3 py-1.5 text-xs font-medium text-ink">
+                Free {dateLabel}
+              </span>
+            )}
+          </div>
         </div>
       </div>
 
@@ -194,6 +246,7 @@ export default function Explore() {
                   <span className="font-semibold text-ink">{data.total}</span>{' '}
                   {data.total === 1 ? 'item' : 'items'}
                   {filters.city ? ` in ${filters.city}` : filters.country ? ` in ${filters.country}` : ' across Europe'}
+                  {filters.from && filters.to ? ` · free ${dateLabel}` : ''}
                 </>
               )}
             </p>
@@ -228,6 +281,9 @@ export default function Explore() {
               {filters.q && (
                 <FilterPill label={`“${filters.q}”`} onRemove={() => handleQueryChange('')} />
               )}
+              {(filters.from || filters.to) && (
+                <FilterPill label={`Free ${dateLabel}`} onRemove={() => updateFilters({ from: '', to: '' })} />
+              )}
               {(filters.minPrice || filters.maxPrice) && (
                 <FilterPill
                   label={`${currency} ${filters.minPrice || 0}–${filters.maxPrice || '∞'}`}
@@ -258,8 +314,13 @@ export default function Explore() {
                 loading={loading}
                 skeletonCount={6}
                 emptyIcon={PackageSearch}
+                linkSearch={detailSearch}
                 emptyTitle="Nothing matches those filters"
-                emptyDescription="Try a broader search, another city or a higher price range. Good gear is out there."
+                emptyDescription={
+                  filters.from && filters.to
+                    ? `No gear is free for ${dateLabel}. Try different dates, a wider area or remove a filter.`
+                    : 'Try a broader search, another city or a higher price range. Good gear is out there.'
+                }
                 emptyAction={
                   hasFilters ? (
                     <Button variant="dark" onClick={clearFilters}>

@@ -261,15 +261,18 @@ Public. Search, filter, sort and paginate listings.
 | `currency`  | string  | `EUR`    | Display currency for conversion, filtering and sorting              |
 | `sort`      | string  | `newest` | `newest`, `price_asc`, `price_desc`, `popular`                      |
 | `featured`  | boolean | —        | `featured=true` returns featured listings only                      |
+| `from`      | date    | —        | `YYYY-MM-DD` start of the requested rental window                    |
+| `to`        | date    | —        | `YYYY-MM-DD` end of the requested window (inclusive)                 |
 | `page`      | integer | `1`      | 1-based page number                                                 |
 | `limit`     | integer | `9`      | 1–24                                                                |
 
-Unknown or invalid filter values are ignored rather than rejected.
+Unknown or invalid filter values are ignored rather than rejected. The exception is `from`/`to`: an invalid or reversed date range returns `400`. When both are supplied, only listings whose availability window covers the whole range, that have no accepted booking overlap and no owner-blocked date overlap are returned. Supplying only one of the two treats it as a single-day search.
 
 **Example**
 
 ```
 GET /api/listings?q=camera&category=Photography&country=NL&minPrice=10&maxPrice=80&sort=price_asc&currency=GBP&page=1&limit=9
+GET /api/listings?from=2026-12-22&to=2026-12-24&city=Berlin
 ```
 
 **Response `200`**
@@ -281,7 +284,8 @@ GET /api/listings?q=camera&category=Photography&country=NL&minPrice=10&maxPrice=
   "page": 1,
   "pages": 1,
   "limit": 9,
-  "displayCurrency": "GBP"
+  "displayCurrency": "GBP",
+  "dates": { "from": "2026-12-22", "to": "2026-12-24" }
 }
 ```
 

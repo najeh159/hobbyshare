@@ -2,6 +2,7 @@ import { RotateCcw } from 'lucide-react';
 import { Field, Input, Select } from '../ui/Field.jsx';
 import { useCurrency } from '../../context/CurrencyContext.jsx';
 import { CATEGORIES, COUNTRIES, SORT_OPTIONS } from '../../lib/constants.js';
+import { todayISO } from '../../lib/dates.js';
 
 export default function ExploreFilters({ filters, onChange, onClear, activeCount = 0 }) {
   const { currency } = useCurrency();
@@ -75,6 +76,40 @@ export default function ExploreFilters({ filters, onChange, onClear, activeCount
           placeholder="Any city"
         />
       </Field>
+
+      <div>
+        <h3 className="mb-2 text-sm font-medium">Available dates</h3>
+        <div className="grid grid-cols-2 gap-2">
+          <Field label="From" htmlFor="filter-from">
+            <Input
+              id="filter-from"
+              type="date"
+              min={todayISO()}
+              value={filters.from || ''}
+              onChange={(event) => {
+                const value = event.target.value;
+                const nextTo = !value || !filters.to ? '' : filters.to < value ? value : filters.to;
+                onChange({ from: value, to: nextTo });
+              }}
+            />
+          </Field>
+          <Field label="Until" htmlFor="filter-to">
+            <Input
+              id="filter-to"
+              type="date"
+              min={filters.from || todayISO()}
+              value={filters.to || ''}
+              disabled={!filters.from}
+              onChange={(event) => onChange({ to: event.target.value })}
+            />
+          </Field>
+        </div>
+        <p className="mt-1.5 text-[11px] leading-4 text-muted">
+          {filters.from
+            ? 'Only gear that is free for the whole window.'
+            : 'Pick a start date, then choose when you will return it.'}
+        </p>
+      </div>
 
       <div>
         <h3 className="mb-2 text-sm font-medium">Daily price ({currency})</h3>

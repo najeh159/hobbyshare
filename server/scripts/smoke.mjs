@@ -74,6 +74,30 @@ async function main() {
   }
 
   {
+    const today = new Date();
+    const day = (offset) =>
+      new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate() + offset))
+        .toISOString()
+        .slice(0, 10);
+    const from = day(1);
+    const to = day(2);
+
+    const all = await request('/listings?limit=1');
+    const { response, body } = await request(`/listings?from=${from}&to=${to}`);
+    check(response.ok && body?.dates?.from === from && body?.dates?.to === to, 'date availability filter echoes the window');
+    check(
+      body.listings.every(
+        (listing) => listing.availability.from <= from && listing.availability.to >= to
+      ),
+      'date filter respects listing availability windows'
+    );
+    check(body.total <= all.body.total, 'date filter never returns more than the full catalogue');
+
+    const reversed = await request(`/listings?from=${to}&to=${from}`);
+    check(reversed.response.status === 400 && reversed.body?.message, 'reversed availability window is rejected');
+  }
+
+  {
     const { response, body } = await request(`/listings/${listingId}`);
     check(response.ok && body?.listing?.id === listingId, 'GET /listings/:id returns the item');
     check(typeof body.ownerStats?.rating === 'number', 'owner rating stats are returned');

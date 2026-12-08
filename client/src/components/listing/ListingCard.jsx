@@ -10,11 +10,11 @@ function isNew(createdAt) {
   return Date.now() - new Date(createdAt).getTime() < 7 * 86400000;
 }
 
-export default function ListingCard({ listing, onFavoriteChange }) {
+export default function ListingCard({ listing, onFavoriteChange, linkSearch = '' }) {
   const ownerFirstName = listing.owner?.name?.split(' ')[0];
   return (
     <Link
-      to={`/item/${listing.id}`}
+      to={`/item/${listing.id}${linkSearch}`}
       className="group flex h-full flex-col overflow-hidden rounded-3xl border border-line/80 bg-surface shadow-soft transition duration-300 hover:-translate-y-1 hover:shadow-lift"
     >
       <div className="relative aspect-[4/3] overflow-hidden bg-line/60">

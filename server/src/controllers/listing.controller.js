@@ -124,6 +124,29 @@ export const listListings = asyncHandler(async (req, res) => {
     match.$or = [{ title: rx }, { description: rx }];
   }
 
+  // Optional availability window: only show gear that is free for every requested day.
+  let fromDate = null;
+  let toDate = null;
+  if (req.query.from || req.query.to) {
+    fromDate = parseDateOnly(req.query.from || req.query.to);
+    toDate = parseDateOnly(req.query.to || req.query.from);
+    if (!fromDate || !toDate) {
+      throw new ApiError(400, 'Choose a valid date range.', [
+        { path: 'dates', message: 'Choose a valid date range.' },
+      ]);
+    }
+    if (toDate < fromDate) {
+      throw new ApiError(400, 'The end date must be on or after the start date.', [
+        { path: 'dates', message: 'The end date must be on or after the start date.' },
+      ]);
+    }
+    if (toDate < startOfTodayUTC()) {
+      throw new ApiError(400, 'Choose a date range from today onwards.', [
+        { path: 'dates', message: 'Choose a date range from today onwards.' },
+      ]);
+    }
+  }
+
   const displayRate = CURRENCIES[displayCurrency].rate;
   const branches = CURRENCY_CODES.map((code) => ({
     case: { $eq: ['$currency', code] },
@@ -147,6 +170,58 @@ export const listListings = asyncHandler(async (req, res) => {
   if (Number.isFinite(minPrice) && minPrice >= 0) priceMatch.$gte = minPrice;
   if (Number.isFinite(maxPrice) && maxPrice >= 0) priceMatch.$lte = maxPrice;
   if (Object.keys(priceMatch).length) pipeline.push({ $match: { displayPrice: priceMatch } });
+
+  if (fromDate && toDate) {
+    pipeline.push({
+      $match: {
+        'availability.from': { $lte: fromDate },
+        'availability.to': { $gte: toDate },
+        $expr: {
+          $eq: [
+            {
+              $size: {
+                $filter: {
+                  input: { $ifNull: ['$blockedRanges', []] },
+                  as: 'range',
+                  cond: {
+                    $and: [
+                      { $lte: ['$$range.startDate', toDate] },
+                      { $gte: ['$$range.endDate', fromDate] },
+                    ],
+                  },
+                },
+              },
+            },
+            0,
+          ],
+        },
+      },
+    });
+
+    pipeline.push({
+      $lookup: {
+        from: 'bookings',
+        let: { listingId: '$_id' },
+        pipeline: [
+          {
+            $match: {
+              $expr: {
+                $and: [
+                  { $eq: ['$listingId', '$$listingId'] },
+                  { $eq: ['$status', 'accepted'] },
+                  { $lte: ['$startDate', toDate] },
+                  { $gte: ['$endDate', fromDate] },
+                ],
+              },
+            },
+          },
+          { $limit: 1 },
+        ],
+        as: 'dateConflicts',
+      },
+    });
+    pipeline.push({ $match: { dateConflicts: { $size: 0 } } });
+  }
 
   const sortSpec =
     sort === 'price_asc'
@@ -184,7 +259,7 @@ export const listListings = asyncHandler(async (req, res) => {
           },
         },
         { $addFields: { favoriteCount: { $size: '$favoriteDocs' } } },
-        { $project: { ownerDoc: 0, favoriteDocs: 0 } },
+        { $project: { ownerDoc: 0, favoriteDocs: 0, dateConflicts: 0 } },
       ],
       meta: [{ $count: 'total' }],
     },
@@ -207,6 +282,12 @@ export const listListings = asyncHandler(async (req, res) => {
     pages: Math.ceil(total / limit),
     limit,
     displayCurrency,
+    dates: fromDate
+      ? {
+          from: fromDate.toISOString().slice(0, 10),
+          to: toDate.toISOString().slice(0, 10),
+        }
+      : null,
   });
 });
 
