@@ -1,8 +1,10 @@
 import bcrypt from 'bcryptjs';
+import dns from 'node:dns';
 import { connectDB, disconnectDB } from '../src/config/db.js';
 import { User } from '../src/models/index.js';
 
 const DEFAULT_DB_PARAMS = 'retryWrites=true&w=majority';
+const PUBLIC_DNS = ['1.1.1.1', '8.8.8.8'];
 
 function fail(message) {
   console.error(`[create-admin] ${message}`);
@@ -35,6 +37,46 @@ function buildMongoUri() {
   )}@${host}/${database}?${params}`;
 }
 
+function srvHost(uri) {
+  const rest = uri.slice(uri.indexOf('://') + 3);
+  const at = rest.lastIndexOf('@');
+  return rest.slice(at + 1).split('/')[0].split('?')[0];
+}
+
+/**
+ * Some Windows DNS setups refuse SRV queries from Node's resolver, producing
+ * `querySrv ECONNREFUSED` even though the host is valid. Retry once with public
+ * DNS, or use ADMIN_DNS_SERVERS="ip1,ip2" to choose resolvers explicitly.
+ */
+async function ensureSrvDns(uri) {
+  if (!uri.startsWith('mongodb+srv://')) return;
+
+  const configured = String(process.env.ADMIN_DNS_SERVERS || '')
+    .split(',')
+    .map((value) => value.trim())
+    .filter(Boolean);
+
+  if (configured.length) {
+    dns.setServers(configured);
+    console.log(`[create-admin] Using DNS servers: ${configured.join(', ')}`);
+    return;
+  }
+
+  const host = srvHost(uri);
+  try {
+    await dns.promises.resolveSrv(`_mongodb._tcp.${host}`);
+  } catch (error) {
+    if (['ECONNREFUSED', 'EREFUSED', 'ETIMEOUT', 'ESERVFAIL'].includes(error.code)) {
+      dns.setServers(PUBLIC_DNS);
+      console.log(
+        `[create-admin] Local DNS refused SRV lookup (${error.code}); using ${PUBLIC_DNS.join(
+          ', '
+        )} for this run.`
+      );
+    }
+  }
+}
+
 async function run() {
   const email = String(process.env.ADMIN_EMAIL || '').trim().toLowerCase();
   const password = String(process.env.ADMIN_PASSWORD || '');
@@ -59,6 +101,7 @@ async function run() {
   }
 
   try {
+    await ensureSrvDns(uri);
     await connectDB(uri || undefined);
     connected = true;
 

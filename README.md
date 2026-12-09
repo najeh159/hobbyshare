@@ -231,6 +231,8 @@ $env:ADMIN_EMAIL="you@example.com"; $env:ADMIN_PASSWORD="<strong-admin-password>
 
 Re-running it promotes an existing account; add `ADMIN_RESET_PASSWORD=1` to also reset its password. From the Render **Shell** tab you can omit the host/user/password, since `MONGODB_URI` is already configured there.
 
+If the script reports `querySrv ECONNREFUSED`, your local DNS refuses SRV lookups from Node. The script retries with public DNS automatically; to pin specific resolvers instead, set `ADMIN_DNS_SERVERS="1.1.1.1,8.8.8.8"`.
+
 ### Free-tier limits to know
 
 | Limit | Effect | Workaround |
