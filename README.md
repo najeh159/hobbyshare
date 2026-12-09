@@ -204,7 +204,7 @@ git push -u origin master
 
 1. Sign up at <https://render.com> (no card for the free plan).
 2. **New → Blueprint**, connect the repository, and apply it.
-3. When prompted, paste the Atlas connection string into `MONGODB_URI`. `JWT_SECRET` is generated automatically, and `NODE_ENV=production` enables secure cookies.
+3. When prompted, paste the Atlas connection string into `MONGODB_URI`. `JWT_SECRET` is generated automatically, and `NODE_ENV=production` enables secure cookies. Instead of a URI you can set `MONGODB_HOST`, `MONGODB_USER` and `MONGODB_PASSWORD`; the server URL-encodes the password and appends `MONGODB_DB` (default `hobbyshare`).
 4. Deploy. Render serves the site at `https://<service-name>.onrender.com` with HTTPS; no separate frontend host is needed.
 
 `CLIENT_ORIGIN` and `APP_URL` fall back to Render's `RENDER_EXTERNAL_URL`, so links in email point at the live site without extra configuration.
@@ -242,6 +242,16 @@ If the script reports `querySrv ECONNREFUSED`, your local DNS refuses SRV lookup
 | Atlas M0: 512 MB, no backups | Small dataset, no automatic restore | Keep demo data small; export manually |
 | Email sending | `console` only records email in the admin outbox; Resend free tier needs a verified domain | Keep `console`, or verify a domain and set `EMAIL_TRANSPORT=resend` |
 | Single API instance | Booking overlap lock is in-process | Fine for one Render instance |
+
+### Rotating the database password
+
+1. **Atlas** → **Database Access** → select the user → **Edit** → **Edit Password** → save.
+2. **Render** → **Environment**:
+   - If you use the parts, update `MONGODB_PASSWORD` only and save.
+   - If you use `MONGODB_URI`, replace the password (percent-encode `+`, `/`, `@`, `?`, `#` and `%`).
+   - Saving triggers a redeploy; the site is unavailable to logged-in users until it finishes.
+3. **Local** `server/.env` or shell: update `ADMIN_DB_PASSWORD` if you plan to run `npm run create-admin` again.
+4. Confirm the live site: `GET /api/health` returns `ok` and `/api/categories` returns the list.
 
 ---
 
@@ -420,6 +430,10 @@ Authenticated requests use the `hs_token` cookie, set automatically by login and
 | `PORT`          | `5000`                                      | API port                                         |
 | `NODE_ENV`      | `development`                               | `production` enables secure cookies             |
 | `MONGODB_URI`   | `mongodb://127.0.0.1:27017/hobbyshare`      | MongoDB connection string                        |
+| `MONGODB_HOST`  | —                                           | Atlas host; used when `MONGODB_URI` is empty     |
+| `MONGODB_USER`  | —                                           | Atlas database user                              |
+| `MONGODB_PASSWORD` | —                                        | Raw password; percent-encoded automatically      |
+| `MONGODB_DB`    | `hobbyshare`                                | Database name used with the parts above          |
 | `JWT_SECRET`    | `dev-only-secret-change-me`                 | Signing key; required and ≥32 chars in production |
 | `JWT_EXPIRES_IN`| `7d`                                        | Session token lifetime                           |
 | `CLIENT_ORIGIN` | `RENDER_EXTERNAL_URL` or `http://localhost:5173` | Allowed CORS origin                        |

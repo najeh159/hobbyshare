@@ -7,6 +7,35 @@ dotenv.config({ path: path.resolve(__dirname, '../../.env') });
 
 const nodeEnv = process.env.NODE_ENV || 'development';
 
+function buildMongoUri() {
+  const direct = String(process.env.MONGODB_URI || '').trim();
+  if (direct) return direct;
+
+  const host = String(process.env.MONGODB_HOST || '')
+    .trim()
+    .replace(/^mongodb(\+srv)?:\/\//, '')
+    .replace(/\/.*$/, '');
+  const user = String(process.env.MONGODB_USER || '').trim();
+  const password = process.env.MONGODB_PASSWORD;
+  if (!host || !user || password === undefined || password === '') return '';
+
+  const scheme = String(process.env.MONGODB_SCHEME || 'mongodb+srv').replace(/:\/\/$/, '');
+  const database = String(process.env.MONGODB_DB || 'hobbyshare').trim();
+  const params = String(process.env.MONGODB_PARAMS || 'retryWrites=true&w=majority').trim();
+
+  return `${scheme}://${encodeURIComponent(user)}:${encodeURIComponent(
+    password
+  )}@${host}/${database}?${params}`;
+}
+
+const mongoUri = buildMongoUri();
+
+if (nodeEnv === 'production' && !mongoUri) {
+  throw new Error(
+    'Set MONGODB_URI, or MONGODB_HOST + MONGODB_USER + MONGODB_PASSWORD, when NODE_ENV=production.'
+  );
+}
+
 // Render injects the public service URL, so a same-origin deployment works
 // without hand-setting CLIENT_ORIGIN or APP_URL.
 const renderUrl = process.env.RENDER_EXTERNAL_URL || '';
@@ -23,7 +52,7 @@ export const env = {
   nodeEnv,
   isProd: nodeEnv === 'production',
   port: Number(process.env.PORT || 5000),
-  mongoUri: process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/hobbyshare',
+  mongoUri: mongoUri || 'mongodb://127.0.0.1:27017/hobbyshare',
   jwtSecret,
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '7d',
   clientOrigin,
