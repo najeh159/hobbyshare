@@ -1,6 +1,6 @@
 import mongoose from 'mongoose';
 import {
-  CATEGORIES,
+  CATEGORY_REQUEST_STATUSES,
   CONDITIONS,
   CURRENCY_CODES,
   LISTING_STATUSES,
@@ -54,7 +54,7 @@ const listingSchema = new mongoose.Schema({
   ownerId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, index: true },
   title: { type: String, required: true, trim: true, minlength: 4, maxlength: 100 },
   description: { type: String, required: true, trim: true, minlength: 20, maxlength: 2000 },
-  category: { type: String, required: true, enum: CATEGORIES, index: true },
+  category: { type: String, required: true, trim: true, maxlength: 40, index: true },
   dailyPrice: { type: Number, required: true, min: 1, max: 100000 },
   currency: { type: String, required: true, enum: CURRENCY_CODES },
   images: {
@@ -184,6 +184,23 @@ reportSchema.index({ status: 1, createdAt: -1 });
 reportSchema.index({ reporterId: 1, targetType: 1, targetId: 1 });
 
 export const Report = mongoose.model('Report', reportSchema);
+
+const categoryRequestSchema = new mongoose.Schema({
+  name: { type: String, required: true, trim: true, minlength: 2, maxlength: 40 },
+  nameKey: { type: String, required: true, trim: true, lowercase: true, index: true },
+  requestedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, index: true },
+  note: { type: String, default: '', maxlength: 300 },
+  status: { type: String, enum: CATEGORY_REQUEST_STATUSES, default: 'pending', index: true },
+  reviewedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
+  reviewedAt: { type: Date, default: null },
+  resolutionNote: { type: String, default: '', maxlength: 300 },
+  createdAt: { type: Date, default: Date.now, index: true },
+});
+
+categoryRequestSchema.index({ status: 1, createdAt: -1 });
+categoryRequestSchema.index({ nameKey: 1, status: 1 });
+
+export const CategoryRequest = mongoose.model('CategoryRequest', categoryRequestSchema);
 
 const emailMessageSchema = new mongoose.Schema({
   userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null, index: true },

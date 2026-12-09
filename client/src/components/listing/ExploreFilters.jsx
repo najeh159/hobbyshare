@@ -1,11 +1,13 @@
 import { RotateCcw } from 'lucide-react';
 import { Field, Input, Select } from '../ui/Field.jsx';
+import { useCategories } from '../../context/CategoryContext.jsx';
 import { useCurrency } from '../../context/CurrencyContext.jsx';
-import { CATEGORIES, COUNTRIES, SORT_OPTIONS } from '../../lib/constants.js';
+import { COUNTRIES, SORT_OPTIONS } from '../../lib/constants.js';
 import { todayISO } from '../../lib/dates.js';
 
 export default function ExploreFilters({ filters, onChange, onClear, activeCount = 0 }) {
   const { currency } = useCurrency();
+  const { categories } = useCategories();
 
   return (
     <div className="space-y-6">
@@ -34,7 +36,7 @@ export default function ExploreFilters({ filters, onChange, onClear, activeCount
           >
             All
           </button>
-          {CATEGORIES.map((category) => (
+          {categories.map((category) => (
             <button
               key={category.value}
               type="button"

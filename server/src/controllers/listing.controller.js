@@ -1,7 +1,6 @@
 import mongoose from 'mongoose';
 import { Booking, Favorite, Listing, Review, User } from '../models/index.js';
 import {
-  CATEGORIES,
   COUNTRIES,
   CURRENCIES,
   CURRENCY_CODES,
@@ -10,6 +9,7 @@ import {
 } from '../constants.js';
 import { ApiError } from '../utils/ApiError.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
+import { findAvailableCategory } from '../utils/categories.js';
 import { daysInclusive, parseDateOnly, startOfTodayUTC } from '../utils/dates.js';
 import { createNotification } from '../utils/notify.js';
 import { serializeListing } from '../utils/serialize.js';
@@ -109,8 +109,9 @@ export const listListings = asyncHandler(async (req, res) => {
     : 'newest';
 
   const match = { status: 'active', hidden: { $ne: true } };
-  if (req.query.category && CATEGORIES.includes(req.query.category)) {
-    match.category = req.query.category;
+  if (req.query.category) {
+    const category = await findAvailableCategory(req.query.category);
+    if (category) match.category = category;
   }
   if (req.query.country && findCountry(req.query.country)) {
     match['location.countryCode'] = String(req.query.country).toUpperCase();
@@ -381,12 +382,18 @@ export const createListing = asyncHandler(async (req, res) => {
   const data = req.body;
   const availability = parseAvailability(data.availability);
   const location = resolveLocation(data.location);
+  const category = await findAvailableCategory(data.category);
+  if (!category) {
+    throw new ApiError(400, 'Choose an available category.', [
+      { path: 'category', message: 'Choose an available category.' },
+    ]);
+  }
 
   const listing = await Listing.create({
     ownerId: req.user._id,
     title: data.title,
     description: data.description,
-    category: data.category,
+    category,
     dailyPrice: data.dailyPrice,
     currency: data.currency,
     images: data.images,
@@ -413,8 +420,18 @@ export const updateListing = asyncHandler(async (req, res) => {
   const data = req.body;
   const patch = {};
 
-  for (const field of ['title', 'description', 'category', 'dailyPrice', 'currency', 'condition', 'images']) {
+  for (const field of ['title', 'description', 'dailyPrice', 'currency', 'condition', 'images']) {
     if (data[field] !== undefined) patch[field] = data[field];
+  }
+
+  if (data.category !== undefined) {
+    const category = await findAvailableCategory(data.category);
+    if (!category) {
+      throw new ApiError(400, 'Choose an available category.', [
+        { path: 'category', message: 'Choose an available category.' },
+      ]);
+    }
+    patch.category = category;
   }
 
   if (data.location !== undefined) patch.location = resolveLocation(data.location);

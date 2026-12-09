@@ -3,9 +3,16 @@ export const CATEGORIES = [
   { value: 'Music', icon: 'guitar', blurb: 'Play something new' },
   { value: 'Photography', icon: 'camera', blurb: 'Shoot your story' },
   { value: 'Camping & Outdoors', icon: 'tent', blurb: 'Sleep under the stars' },
-  { value: 'Sports', icon: 'bike', blurb: 'Move, climb, paddle' },
+  { value: 'Sports', icon: 'trophy', blurb: 'Compete and explore' },
   { value: 'Gaming', icon: 'gamepad', blurb: 'Level up for a week' },
   { value: 'Creative', icon: 'palette', blurb: 'Make something real' },
+  { value: 'Cycling', icon: 'bike', blurb: 'Ride further' },
+  { value: 'Water Sports', icon: 'waves', blurb: 'Get on the water' },
+  { value: 'Snow Sports', icon: 'snowflake', blurb: 'Chase the powder' },
+  { value: 'Fitness', icon: 'dumbbell', blurb: 'Train at home' },
+  { value: 'Tools & DIY', icon: 'wrench', blurb: 'Build and repair' },
+  { value: 'Party & Events', icon: 'party-popper', blurb: 'Host something great' },
+  { value: 'Kids & Family', icon: 'puzzle', blurb: 'Play together' },
 ];
 
 export const CATEGORY_VALUES = CATEGORIES.map((category) => category.value);

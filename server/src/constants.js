@@ -6,7 +6,16 @@ export const CATEGORIES = [
   'Sports',
   'Gaming',
   'Creative',
+  'Cycling',
+  'Water Sports',
+  'Snow Sports',
+  'Fitness',
+  'Tools & DIY',
+  'Party & Events',
+  'Kids & Family',
 ];
+
+export const CATEGORY_REQUEST_STATUSES = ['pending', 'approved', 'rejected'];
 
 export const CONDITIONS = ['New', 'Like new', 'Good', 'Fair'];
 

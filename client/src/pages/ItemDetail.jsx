@@ -30,14 +30,15 @@ import FavoriteButton from '../components/ui/FavoriteButton.jsx';
 import ReportModal from '../components/reports/ReportModal.jsx';
 import { api } from '../lib/api.js';
 import { useAuth } from '../context/AuthContext.jsx';
+import { useCategories } from '../context/CategoryContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
 import { formatDate } from '../lib/dates.js';
-import { CATEGORIES } from '../lib/constants.js';
 
 export default function ItemDetail() {
   const { id } = useParams();
   const [searchParams] = useSearchParams();
   const { user } = useAuth();
+  const { categories } = useCategories();
   const { toast } = useToast();
   const [data, setData] = useState(null);
   const [similar, setSimilar] = useState([]);
@@ -158,7 +159,7 @@ export default function ItemDetail() {
 
   const { listing, ownerStats, bookedRanges } = data;
   const images = listing.images?.length ? listing.images : ['/placeholder.svg'];
-  const category = CATEGORIES.find((c) => c.value === listing.category);
+  const category = categories.find((c) => c.value === listing.category);
   const ownerFirstName = listing.owner?.name?.split(' ')[0] || 'the owner';
   const memberSince = ownerStats?.memberSince ? formatDate(ownerStats.memberSince, { short: true, hideYear: true }) : null;
 

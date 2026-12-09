@@ -1,9 +1,10 @@
 import bcrypt from 'bcryptjs';
 import mongoose from 'mongoose';
 import { connectDB, disconnectDB } from '../config/db.js';
-import { findCountry, COUNTRIES } from '../constants.js';
+import { findCountry, COUNTRIES, CATEGORIES } from '../constants.js';
 import {
   Booking,
+  CategoryRequest,
   EmailMessage,
   Favorite,
   Listing,
@@ -218,6 +219,29 @@ async function seed() {
   }
   await Notification.insertMany(notificationDocs);
 
+  console.log('[seed] Creating category requests…');
+  const categoryRequests = await CategoryRequest.insertMany([
+    {
+      name: 'Pottery & Ceramics',
+      nameKey: 'pottery & ceramics',
+      requestedBy: usersByKey.ines._id,
+      note: 'Kilns, wheels and clay tools for weekend workshops.',
+      status: 'pending',
+      createdAt: stamp(3),
+    },
+    {
+      name: 'Crypto Mining Rigs',
+      nameKey: 'crypto mining rigs',
+      requestedBy: usersByKey.daan._id,
+      note: 'I have a spare rig I could rent out.',
+      status: 'rejected',
+      reviewedBy: admin._id,
+      reviewedAt: stamp(6),
+      resolutionNote: 'Not a hobby rental category for this marketplace.',
+      createdAt: stamp(8),
+    },
+  ]);
+
   const emailSamples = [
     {
       userId: maya._id,
@@ -306,6 +330,7 @@ async function seed() {
   console.log(`  Reviews:       ${reviewDocs.length}`);
   console.log(`  Favorites:     ${favoriteDocs.length}`);
   console.log(`  Emails:        ${emailSamples.length}`);
+  console.log(`  Categories:    ${CATEGORIES.length} built-in, ${categoryRequests.length} requests`);
   console.log(`  Reports:       1`);
   console.log(`  Countries:     ${COUNTRIES.length}`);
   console.log('');

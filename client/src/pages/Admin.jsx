@@ -11,6 +11,7 @@ import {
   Search,
   ShieldAlert,
   ShieldCheck,
+  Sparkles,
   Star,
   Trash2,
   Users,
@@ -22,6 +23,7 @@ import EmptyState from '../components/ui/EmptyState.jsx';
 import ImageWithFallback from '../components/ui/ImageWithFallback.jsx';
 import { Skeleton } from '../components/ui/Skeleton.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
+import { useCategories } from '../context/CategoryContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
 import { api } from '../lib/api.js';
 import { formatDate } from '../lib/dates.js';
@@ -33,15 +35,25 @@ const FILTERS = [
   { value: 'all', label: 'All' },
 ];
 
+const CATEGORY_FILTERS = [
+  { value: 'pending', label: 'Pending' },
+  { value: 'approved', label: 'Approved' },
+  { value: 'rejected', label: 'Rejected' },
+  { value: 'all', label: 'All' },
+];
+
 export default function Admin() {
   const { user } = useAuth();
+  const { refresh: refreshCategories } = useCategories();
   const { toast } = useToast();
 
   const [stats, setStats] = useState(null);
   const [reports, setReports] = useState([]);
   const [users, setUsers] = useState([]);
   const [emails, setEmails] = useState([]);
+  const [categoryRequests, setCategoryRequests] = useState([]);
   const [filter, setFilter] = useState('open');
+  const [categoryFilter, setCategoryFilter] = useState('pending');
   const [tab, setTab] = useState('reports');
   const [userQuery, setUserQuery] = useState('');
   const [loading, setLoading] = useState(true);
@@ -52,16 +64,18 @@ export default function Admin() {
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const [statsData, reportsData, usersData, emailsData] = await Promise.all([
+      const [statsData, reportsData, usersData, emailsData, categoriesData] = await Promise.all([
         api.get('/admin/stats'),
         api.get(`/admin/reports?status=${filter}`),
         api.get('/admin/users'),
         api.get('/admin/emails?limit=50'),
+        api.get('/admin/category-requests?status=all&limit=100'),
       ]);
       setStats(statsData.stats);
       setReports(reportsData.reports);
       setUsers(usersData.users);
       setEmails(emailsData.emails);
+      setCategoryRequests(categoriesData.requests);
       setError('');
     } catch (loadError) {
       setError(loadError.message);
@@ -111,6 +125,24 @@ export default function Admin() {
     }
   }
 
+  async function actCategory(request, status) {
+    setBusy(`category:${request.id}`);
+    try {
+      await api.patch(`/admin/category-requests/${request.id}`, { status });
+      toast.success(
+        status === 'approved'
+          ? `“${request.name}” is now available in the category picker.`
+          : `“${request.name}” was declined.`
+      );
+      if (status === 'approved') await refreshCategories();
+      await load();
+    } catch (actionError) {
+      toast.error(actionError.message);
+    } finally {
+      setBusy('');
+    }
+  }
+
   const filteredUsers = users.filter((item) => {
     if (!userQuery.trim()) return true;
     const needle = userQuery.trim().toLowerCase();
@@ -120,6 +152,10 @@ export default function Admin() {
       (item.location?.city || '').toLowerCase().includes(needle)
     );
   });
+
+  const filteredCategoryRequests = categoryRequests.filter(
+    (request) => categoryFilter === 'all' || request.status === categoryFilter
+  );
 
   return (
     <div className="container-page py-8 lg:py-12">
@@ -195,6 +231,24 @@ export default function Admin() {
           }`}
         >
           <Users size={15} /> Members
+        </button>
+        <button
+          type="button"
+          onClick={() => setTab('categories')}
+          className={`flex flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold transition ${
+            tab === 'categories' ? 'bg-ink text-bone' : 'text-muted hover:bg-bone hover:text-ink'
+          }`}
+        >
+          <Sparkles size={15} /> Categories
+          {stats?.pendingCategoryRequests > 0 && (
+            <span
+              className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold ${
+                tab === 'categories' ? 'bg-lime text-ink' : 'bg-danger-soft text-danger'
+              }`}
+            >
+              {stats.pendingCategoryRequests}
+            </span>
+          )}
         </button>
         <button
           type="button"
@@ -305,6 +359,127 @@ export default function Admin() {
               ))
             )}
           </div>
+        </section>
+      )}
+
+      {tab === 'categories' && (
+        <section className="mt-6">
+          <div className="rounded-2xl border border-line bg-lime-soft/40 px-4 py-3 text-[11px] leading-5 text-ink/70">
+            Members can request a missing category from the listing form. Approving one adds it to
+            every category picker and notifies the member; rejecting leaves the catalogue unchanged.
+          </div>
+
+          <div className="no-scrollbar mt-4 flex gap-2 overflow-x-auto pb-1">
+            {CATEGORY_FILTERS.map((item) => (
+              <button
+                key={item.value}
+                type="button"
+                onClick={() => setCategoryFilter(item.value)}
+                className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
+                  categoryFilter === item.value
+                    ? 'bg-ink text-bone'
+                    : 'border border-line bg-surface text-muted hover:text-ink'
+                }`}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
+
+          {loading ? (
+            <div className="mt-4 space-y-3">
+              {[0, 1].map((row) => (
+                <Skeleton key={row} className="h-32 rounded-3xl" />
+              ))}
+            </div>
+          ) : !filteredCategoryRequests.length ? (
+            <EmptyState
+              icon={Sparkles}
+              className="mt-6"
+              title={categoryFilter === 'pending' ? 'No category requests' : 'Nothing in this view'}
+              description="When an owner asks for a new category, it appears here for review."
+            />
+          ) : (
+            <div className="mt-4 space-y-3">
+              {filteredCategoryRequests.map((request) => {
+                const busyKey = `category:${request.id}`;
+                return (
+                  <article
+                    key={request.id}
+                    className="rounded-3xl border border-line bg-surface p-4 shadow-soft sm:p-5"
+                  >
+                    <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
+                      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-lime-soft text-ink">
+                        <Sparkles size={17} />
+                      </span>
+
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <p className="font-display text-lg font-semibold">{request.name}</p>
+                          <span
+                            className={`rounded-full px-2 py-0.5 text-[10px] font-semibold capitalize ${
+                              request.status === 'approved'
+                                ? 'bg-lime-soft text-ink'
+                                : request.status === 'rejected'
+                                  ? 'bg-danger-soft text-danger'
+                                  : 'bg-bone text-muted'
+                            }`}
+                          >
+                            {request.status}
+                          </span>
+                          <span className="text-[11px] text-muted">
+                            {formatDate(request.createdAt, { short: true })}
+                          </span>
+                        </div>
+
+                        <p className="mt-1 text-[11px] text-muted">
+                          Requested by {request.requester?.name || 'Unknown member'}
+                          {request.requester?.email ? ` · ${request.requester.email}` : ''}
+                        </p>
+
+                        {request.note && (
+                          <p className="mt-2 rounded-xl bg-bone/70 px-3 py-2 text-xs leading-5 text-ink/75">
+                            {request.note}
+                          </p>
+                        )}
+
+                        {request.status !== 'pending' && request.reviewedAt && (
+                          <p className="mt-2 text-[11px] text-muted">
+                            Reviewed by {request.reviewer?.name || 'an admin'} ·{' '}
+                            {formatDate(request.reviewedAt, { short: true })}
+                            {request.resolutionNote ? ` · ${request.resolutionNote}` : ''}
+                          </p>
+                        )}
+                      </div>
+
+                      {request.status === 'pending' && (
+                        <div className="flex shrink-0 gap-2">
+                          <Button
+                            size="sm"
+                            icon={Check}
+                            loading={busy === busyKey}
+                            disabled={busy === busyKey}
+                            onClick={() => actCategory(request, 'approved')}
+                          >
+                            Approve
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            icon={X}
+                            disabled={busy === busyKey}
+                            onClick={() => actCategory(request, 'rejected')}
+                          >
+                            Reject
+                          </Button>
+                        </div>
+                      )}
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          )}
         </section>
       )}
 

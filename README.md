@@ -11,6 +11,7 @@ A European peer-to-peer marketplace for renting hobby equipment. HobbyShare is a
 - **Discovery** — landing page with search, categories, featured and recent listings, how-it-works, benefits and demo testimonials.
 - **Explore** — full-text search, category, country, city, daily-price and available-date filters, sorting by newest or price, currency conversion and pagination. A “This weekend” shortcut and date-aware results only show gear that is free for the whole window.
 - **Listing detail** — photo gallery, owner profile and rating, condition, availability window, blocked-date calendar, date picker, automatic inclusive-day total, view/save counts, reporting and similar items.
+- **Categories** — 14 built-in categories across sport, music, outdoors, making and family life. Owners can request a missing category from the listing form, and admins approve or decline it from the console with an email update.
 - **Rental workflow** — pending → accepted / rejected / cancelled → completed. Owners approve requests, overlapping pending requests are automatically declined, and accepted dates are blocked for everyone else.
 - **Saved gear** — heart any listing, compare it later in the dashboard, and see how many members saved each item.
 - **Private messaging** — one thread per rental, available to the renter and owner, with unread counts and in-app notifications. No phone numbers required.
@@ -111,7 +112,7 @@ This drops the `hobbyshare` database and recreates it with:
 - 28 listings in 7 categories, with view counts and blocked dates
 - 30 bookings covering every status
 - 14 reviews
-- 5 saved listings, rental message threads, notifications, a small email outbox and one open report
+- 5 saved listings, rental message threads, notifications, a small email outbox, two category requests and one open report
 
 Only run it against a development database — it is destructive.
 
@@ -147,7 +148,7 @@ All seeded users share the password **`password123`**.
 | Elin Lindqvist    | `elin@hobbyshare.eu`     | Stockholm, Sweden      |
 | Noah Keller       | `noah@hobbyshare.eu`     | Zurich, Switzerland    |
 
-Tip: use **Maya** to request gear and **Daan** to approve requests on his listings. The seed data gives both accounts pending, accepted and completed rentals out of the box. Sign in as **HobbyShare Admin** to open `/admin` and review the seeded report queue.
+Tip: use **Maya** to request gear and **Daan** to approve requests on his listings. The seed data gives both accounts pending, accepted and completed rentals out of the box. Sign in as **HobbyShare Admin** to open `/admin` and review the seeded report queue and pending category request.
 
 ---
 
@@ -226,10 +227,10 @@ The booking stores the listing owner's currency and the price at request time. D
 │   │   ├── config/           # Environment and MongoDB connection
 │   │   ├── controllers/      # Auth, users, listings, bookings, messages, moderation
 │   │   ├── middleware/       # Auth, validation, uploads, errors
-│   │   ├── models/           # User, Listing, Booking, Review, Message, Report, EmailMessage…
+│   │   ├── models/           # User, Listing, Booking, Review, Message, Report, CategoryRequest…
 │   │   ├── routes/           # Express routers
 │   │   ├── seed/             # Demo data and destructive seed runner
-│   │   ├── utils/            # Dates, currency, locks, email, serialisation, phone
+│   │   ├── utils/            # Dates, currency, locks, categories, email, serialisation, phone
 │   │   ├── validation/       # Zod request schemas
 │   │   ├── app.js
 │   │   └── index.js
@@ -275,6 +276,10 @@ The booking stores the listing owner's currency and the price at request time. D
 
 `reporterId → User`, `targetType` (`listing`, `user`, `review`), `targetId`, `reason`, `details`, `status` (`open`, `resolved`, `dismissed`), `resolutionNote`, `resolvedBy → User`, `resolvedAt`, `createdAt`.
 
+### CategoryRequest
+
+`name`, `nameKey`, `requestedBy → User`, `note`, `status` (`pending`, `approved`, `rejected`), `reviewedBy → User`, `reviewedAt`, `resolutionNote`, `createdAt`. An approved request becomes an available listing category; the built-in 14 categories live in `server/src/constants.js`.
+
 ### EmailMessage
 
 `userId → User`, `to`, `subject`, `text`, `html`, `type`, `status` (`sent`, `failed`, `skipped`), `provider`, `providerId`, `error`, `createdAt`. This is the delivery log behind the admin email outbox.
@@ -302,6 +307,9 @@ Base URL: `http://localhost:5000/api`
 | PATCH  | `/listings/:id/status`    | Pause or reactivate own listing          |
 | PUT    | `/listings/:id/blocked-dates` | Replace owner-blocked date ranges    |
 | DELETE | `/listings/:id`           | Delete own listing                       |
+| GET    | `/categories`             | Built-in and approved categories         |
+| POST   | `/categories/requests`    | Request a new listing category           |
+| GET    | `/categories/requests/mine` | Category requests by the current user  |
 | GET    | `/favorites`              | Saved gear                               |
 | POST   | `/favorites/:id`          | Toggle a listing in saved gear           |
 | DELETE | `/favorites/:id`          | Remove a listing from saved gear         |
@@ -325,6 +333,8 @@ Base URL: `http://localhost:5000/api`
 | PATCH  | `/admin/reports/:id`      | Resolve/dismiss a report and moderate    |
 | GET    | `/admin/users`            | Search members                           |
 | GET    | `/admin/emails`           | Recent transactional email outbox        |
+| GET    | `/admin/category-requests`| Review requested categories              |
+| PATCH  | `/admin/category-requests/:id` | Approve or reject a category request |
 | PATCH  | `/users/me`               | Update own profile                       |
 | GET    | `/users/:id`              | Public profile, listings and reviews     |
 | POST   | `/uploads`                | Upload up to six images                  |

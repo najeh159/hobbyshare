@@ -4,10 +4,11 @@ import { ArrowUpRight, Globe2, Mail } from 'lucide-react';
 import Logo from '../ui/Logo.jsx';
 import CurrencySelect from '../ui/CurrencySelect.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
-import { CATEGORIES } from '../../lib/constants.js';
+import { useCategories } from '../../context/CategoryContext.jsx';
 
 export default function Footer() {
   const { toast } = useToast();
+  const { categories } = useCategories();
   const [email, setEmail] = useState('');
 
   function handleSubscribe(event) {
@@ -65,7 +66,7 @@ export default function Footer() {
                   All equipment
                 </Link>
               </li>
-              {CATEGORIES.slice(0, 5).map((category) => (
+              {categories.slice(0, 5).map((category) => (
                 <li key={category.value}>
                   <Link
                     to={`/explore?category=${encodeURIComponent(category.value)}`}

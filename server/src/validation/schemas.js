@@ -1,6 +1,5 @@
 import { z } from 'zod';
 import {
-  CATEGORIES,
   CONDITIONS,
   CURRENCY_CODES,
   REPORT_REASONS,
@@ -61,7 +60,7 @@ export const createListingSchema = z.object({
     .trim()
     .min(20, 'Describe the item in at least 20 characters.')
     .max(2000),
-  category: z.enum(CATEGORIES, { message: 'Choose a category.' }),
+  category: z.string().trim().min(2, 'Choose a category.').max(40, 'Category names are at most 40 characters.'),
   dailyPrice: z.coerce
     .number({ invalid_type_error: 'Enter a daily price.' })
     .positive('The daily price must be greater than zero.')
@@ -77,6 +76,16 @@ export const createListingSchema = z.object({
 });
 
 export const updateListingSchema = createListingSchema.partial();
+
+export const categoryRequestSchema = z.object({
+  name: z.string().trim().min(2, 'Give the category a name.').max(40, 'Category names are at most 40 characters.'),
+  note: z.string().trim().max(300, 'Keep the note under 300 characters.').optional().default(''),
+});
+
+export const categoryRequestReviewSchema = z.object({
+  status: z.enum(['approved', 'rejected'], { message: 'Choose approve or reject.' }),
+  note: z.string().trim().max(300, 'Keep the note under 300 characters.').optional().default(''),
+});
 
 export const createBookingSchema = z.object({
   listingId: z.string().min(1, 'Choose an item.'),

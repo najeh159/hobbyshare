@@ -17,18 +17,19 @@ The API is served by Express. Vite proxies `/api` and `/uploads` to port 5000 du
 1. [Conventions](#conventions)
 2. [Authentication](#authentication)
 3. [Listings](#listings)
-4. [Favorites](#favorites)
-5. [Bookings](#bookings)
-6. [Messages](#messages)
-7. [Reviews](#reviews)
-8. [Notifications](#notifications)
-9. [Reports](#reports)
-10. [Admin](#admin)
-11. [Users](#users)
-12. [Uploads](#uploads)
-13. [Health](#health)
-14. [Error reference](#error-reference)
-15. [Smoke test](#smoke-test)
+4. [Categories](#categories)
+5. [Favorites](#favorites)
+6. [Bookings](#bookings)
+7. [Messages](#messages)
+8. [Reviews](#reviews)
+9. [Notifications](#notifications)
+10. [Reports](#reports)
+11. [Admin](#admin)
+12. [Users](#users)
+13. [Uploads](#uploads)
+14. [Health](#health)
+15. [Error reference](#error-reference)
+16. [Smoke test](#smoke-test)
 
 ---
 
@@ -253,7 +254,7 @@ Public. Search, filter, sort and paginate listings.
 | Name        | Type    | Default  | Notes                                                              |
 | ----------- | ------- | -------- | ------------------------------------------------------------------ |
 | `q`         | string  | —        | Case-insensitive match on title or description, max 80 chars        |
-| `category`  | string  | —        | Must be one of the categories above                                 |
+| `category`  | string  | —        | Built-in category or an approved member request (see Categories)    |
 | `country`   | string  | —        | ISO country code, e.g. `NL`                                         |
 | `city`      | string  | —        | Case-insensitive partial match                                      |
 | `minPrice`  | number  | —        | Minimum converted daily price                                       |
@@ -351,7 +352,7 @@ Requires authentication.
 | ------------------ | ------------------------------------------------------------------ |
 | `title`            | 4–100 characters                                                   |
 | `description`      | 20–2000 characters                                                 |
-| `category`         | Valid category                                                     |
+| `category`         | Built-in category or an approved member request                    |
 | `dailyPrice`       | Number > 0, max 100000                                             |
 | `currency`         | Supported currency code                                            |
 | `images`           | 1–6 absolute `http(s)` URLs or `/uploads/...` paths                |
@@ -451,6 +452,72 @@ Requires authentication and ownership. Replaces the listing's blackout dates.
 ```
 
 **Errors:** `400`, `401`, `403`, `404`, `409` accepted rental overlap.
+
+---
+
+## Categories
+
+The 14 built-in categories ship with the app. Members can request additional categories, which become available to every listing as soon as an admin approves them. `GET /categories` is the public source of truth for pickers and filters.
+
+Built-in values: `Skateboarding`, `Music`, `Photography`, `Camping & Outdoors`, `Sports`, `Gaming`, `Creative`, `Cycling`, `Water Sports`, `Snow Sports`, `Fitness`, `Tools & DIY`, `Party & Events`, `Kids & Family`.
+
+### GET `/categories`
+
+Public. Returns built-in categories followed by approved member requests, without duplicates.
+
+```json
+{
+  "categories": ["Skateboarding", "Music", "…", "Pottery & Ceramics"]
+}
+```
+
+### POST `/categories/requests`
+
+Requires authentication. Requests a new category. The request starts as `pending` and is reviewed in the admin console.
+
+**Body**
+
+```json
+{
+  "name": "Pottery & Ceramics",
+  "note": "Kilns, wheels and clay tools for weekend workshops."
+}
+```
+
+| Field  | Rules                          |
+| ------ | ------------------------------ |
+| `name` | 2–40 characters, unique        |
+| `note` | Optional, max 300 characters   |
+
+**Response `201`**
+
+```json
+{
+  "request": {
+    "id": "6b1705e05ad784925cd39aab",
+    "name": "Pottery & Ceramics",
+    "note": "Kilns, wheels and clay tools for weekend workshops.",
+    "status": "pending",
+    "requester": { "id": "…" },
+    "reviewer": null,
+    "resolutionNote": "",
+    "reviewedAt": null,
+    "createdAt": "2026-12-09T10:00:00.000Z"
+  }
+}
+```
+
+**Errors:** `400` validation, `401`, `409` the category already exists or is already awaiting review.
+
+### GET `/categories/requests/mine`
+
+Requires authentication. Returns up to 30 of the current member's requests, newest first.
+
+```json
+{ "requests": [ /* category request objects */ ] }
+```
+
+**Errors:** `401`.
 
 ---
 
@@ -1010,6 +1077,62 @@ Requires an admin session. Returns the transactional email outbox, newest first.
 `status` is `sent`, `failed` or `skipped`. `provider` is `console`, `resend` or `off`. Failed deliveries include the provider error message.
 
 **Errors:** `401`, `403` not an admin.
+
+### GET `/admin/category-requests`
+
+Requires an admin session. Returns member category requests, newest first.
+
+| Name    | Type    | Default   | Notes                                      |
+| ------- | ------- | --------- | ------------------------------------------ |
+| `status`| string  | `pending` | `pending`, `approved`, `rejected` or `all` |
+| `limit` | integer | `50`      | 1–100                                      |
+
+```json
+{
+  "requests": [
+    {
+      "id": "6b1705e05ad784925cd39aab",
+      "name": "Pottery & Ceramics",
+      "note": "Kilns, wheels and clay tools for weekend workshops.",
+      "status": "pending",
+      "requester": {
+        "id": "6b1701bd71fe74b49193d231",
+        "name": "Inês Ferreira",
+        "email": "ines@hobbyshare.eu",
+        "avatar": "…"
+      },
+      "reviewer": null,
+      "resolutionNote": "",
+      "reviewedAt": null,
+      "createdAt": "2026-12-08T10:00:00.000Z"
+    }
+  ]
+}
+```
+
+### PATCH `/admin/category-requests/:id`
+
+Requires an admin session. Approves or rejects a pending request.
+
+**Body**
+
+```json
+{ "status": "approved", "note": "Great fit for the Creative audience." }
+```
+
+- `status`: `approved` or `rejected`.
+- `note`: optional, max 300 characters.
+- Approving makes the category available in `GET /categories` and in listing create/update.
+- The requester receives an in-app notification and email.
+- Requests can only be reviewed once; repeat attempts return `409`.
+
+**Response `200`**
+
+```json
+{ "request": { /* category request object */ } }
+```
+
+**Errors:** `400`, `401`, `403` not an admin, `404`, `409` already reviewed or the category already exists.
 
 ---
 

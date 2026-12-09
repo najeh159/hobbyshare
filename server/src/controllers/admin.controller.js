@@ -1,10 +1,19 @@
 import mongoose from 'mongoose';
-import { Booking, EmailMessage, Listing, Report, Review, User } from '../models/index.js';
-import { REPORT_STATUSES } from '../constants.js';
+import {
+  Booking,
+  CategoryRequest,
+  EmailMessage,
+  Listing,
+  Report,
+  Review,
+  User,
+} from '../models/index.js';
+import { CATEGORIES, REPORT_STATUSES } from '../constants.js';
 import { ApiError } from '../utils/ApiError.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
+import { categoryKey } from '../utils/categories.js';
 import { createNotification } from '../utils/notify.js';
-import { serializeReport } from '../utils/serialize.js';
+import { serializeCategoryRequest, serializeReport } from '../utils/serialize.js';
 
 async function buildTargetSnapshot(report) {
   if (report.targetType === 'listing') {
@@ -61,6 +70,7 @@ export const getAdminStats = asyncHandler(async (req, res) => {
     newUsers,
     newBookings,
     revenue,
+    pendingCategoryRequests,
   ] = await Promise.all([
     User.countDocuments(),
     Listing.countDocuments(),
@@ -77,6 +87,7 @@ export const getAdminStats = asyncHandler(async (req, res) => {
       { $sort: { total: -1 } },
       { $limit: 1 },
     ]),
+    CategoryRequest.countDocuments({ status: 'pending' }),
   ]);
 
   res.json({
@@ -91,6 +102,7 @@ export const getAdminStats = asyncHandler(async (req, res) => {
       newUsers,
       newBookings,
       topRevenue: revenue[0] || null,
+      pendingCategoryRequests,
     },
   });
 });
@@ -250,4 +262,68 @@ export const listEmails = asyncHandler(async (req, res) => {
       createdAt: email.createdAt,
     })),
   });
+});
+
+export const listCategoryRequests = asyncHandler(async (req, res) => {
+  const requested = String(req.query.status || 'pending');
+  const status = ['pending', 'approved', 'rejected', 'all'].includes(requested)
+    ? requested
+    : 'pending';
+  const limit = Math.min(100, Math.max(1, Number.parseInt(req.query.limit, 10) || 50));
+
+  const requests = await CategoryRequest.find(status === 'all' ? {} : { status })
+    .sort({ createdAt: -1 })
+    .limit(limit)
+    .populate('requestedBy', 'name email avatar')
+    .populate('reviewedBy', 'name')
+    .lean();
+
+  res.json({ requests: requests.map(serializeCategoryRequest) });
+});
+
+export const reviewCategoryRequest = asyncHandler(async (req, res) => {
+  const { id } = req.params;
+  if (!mongoose.isValidObjectId(id)) {
+    throw new ApiError(404, 'This category request could not be found.');
+  }
+
+  const request = await CategoryRequest.findById(id);
+  if (!request) throw new ApiError(404, 'This category request could not be found.');
+  if (request.status !== 'pending') {
+    throw new ApiError(409, 'This category request was already reviewed.');
+  }
+
+  const { status, note } = req.body;
+
+  if (status === 'approved') {
+    const key = categoryKey(request.name);
+    const clashesWithBase = CATEGORIES.some((category) => categoryKey(category) === key);
+    const clashesWithApproved = await CategoryRequest.exists({
+      _id: { $ne: request._id },
+      nameKey: key,
+      status: 'approved',
+    });
+    if (clashesWithBase || clashesWithApproved) {
+      throw new ApiError(409, 'This category is already available. Reject the request instead.');
+    }
+  }
+
+  request.status = status;
+  request.reviewedBy = req.user._id;
+  request.reviewedAt = new Date();
+  request.resolutionNote = note || '';
+  await request.save();
+
+  await createNotification({
+    userId: request.requestedBy,
+    type: 'system',
+    title: status === 'approved' ? 'New category approved' : 'Category request declined',
+    body:
+      status === 'approved'
+        ? `“${request.name}” is now available when you list gear.`
+        : `Your request for “${request.name}” was declined${note ? `: ${note}` : '.'}`,
+    link: '/create-listing',
+  });
+
+  res.json({ request: serializeCategoryRequest(request) });
 });

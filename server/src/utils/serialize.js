@@ -175,3 +175,33 @@ export function serializeReport(doc) {
     reporter: reporter ? ownerSummary(reporter) : undefined,
   };
 }
+
+export function serializeCategoryRequest(doc) {
+  const r = doc?.toObject ? doc.toObject() : doc;
+  if (!r) return null;
+  const requester =
+    r.requestedBy && typeof r.requestedBy === 'object' ? r.requestedBy : null;
+  const reviewer =
+    r.reviewedBy && typeof r.reviewedBy === 'object' ? r.reviewedBy : null;
+
+  return {
+    id: String(r._id ?? r.id),
+    name: r.name,
+    note: r.note || '',
+    status: r.status,
+    requester: requester
+      ? {
+          id: String(requester._id ?? requester.id),
+          name: requester.name,
+          email: requester.email || '',
+          avatar: requester.avatar || '',
+        }
+      : { id: String(r.requestedBy || '') },
+    reviewer: reviewer
+      ? { id: String(reviewer._id ?? reviewer.id), name: reviewer.name }
+      : null,
+    resolutionNote: r.resolutionNote || '',
+    reviewedAt: r.reviewedAt || null,
+    createdAt: r.createdAt,
+  };
+}

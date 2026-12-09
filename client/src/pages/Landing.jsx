@@ -18,8 +18,9 @@ import CategoryIcon from '../components/ui/CategoryIcon.jsx';
 import ImageWithFallback from '../components/ui/ImageWithFallback.jsx';
 import Avatar from '../components/ui/Avatar.jsx';
 import { buttonClass } from '../components/ui/Button.jsx';
-import { BENEFITS, CATEGORIES, POPULAR_SEARCHES, TESTIMONIALS } from '../lib/constants.js';
+import { BENEFITS, POPULAR_SEARCHES, TESTIMONIALS } from '../lib/constants.js';
 import { api } from '../lib/api.js';
+import { useCategories } from '../context/CategoryContext.jsx';
 import { useCurrency } from '../context/CurrencyContext.jsx';
 
 const HERO_PHOTOS = {
@@ -47,6 +48,7 @@ const HOW_IT_WORKS = [
 
 export default function Landing() {
   const { currency } = useCurrency();
+  const { categories } = useCategories();
   const [featured, setFeatured] = useState([]);
   const [recent, setRecent] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -215,7 +217,7 @@ export default function Landing() {
         </div>
 
         <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-7">
-          {CATEGORIES.map((category) => (
+          {categories.map((category) => (
             <Link
               key={category.value}
               to={`/explore?category=${encodeURIComponent(category.value)}`}

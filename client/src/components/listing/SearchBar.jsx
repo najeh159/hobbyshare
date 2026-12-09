@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { MapPin, Search } from 'lucide-react';
-import { CATEGORIES } from '../../lib/constants.js';
+import { useCategories } from '../../context/CategoryContext.jsx';
 
 export default function SearchBar({ compact = false, initialQuery = '', initialCategory = '', initialCity = '' }) {
   const navigate = useNavigate();
+  const { categories } = useCategories();
   const [query, setQuery] = useState(initialQuery);
   const [category, setCategory] = useState(initialCategory);
   const [city, setCity] = useState(initialCity);
@@ -73,7 +74,7 @@ export default function SearchBar({ compact = false, initialQuery = '', initialC
           aria-label="Category"
         >
           <option value="">All gear</option>
-          {CATEGORIES.map((item) => (
+          {categories.map((item) => (
             <option key={item.value} value={item.value}>
               {item.value}
             </option>

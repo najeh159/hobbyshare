@@ -1,15 +1,15 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ImagePlus, Loader2, X } from 'lucide-react';
+import { ImagePlus, Loader2, Send, Sparkles, X } from 'lucide-react';
 import { Field, Input, Select, Textarea } from '../ui/Field.jsx';
 import Button from '../ui/Button.jsx';
 import ImageWithFallback from '../ui/ImageWithFallback.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
+import { useCategories } from '../../context/CategoryContext.jsx';
 import { useCurrency } from '../../context/CurrencyContext.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
 import { api } from '../../lib/api.js';
 import {
-  CATEGORIES,
   CONDITIONS,
   COUNTRIES,
   CURRENCIES,
@@ -34,6 +34,7 @@ const EMPTY_FORM = {
 export default function ListingForm({ listing = null, mode = 'create' }) {
   const { user } = useAuth();
   const { setCurrency } = useCurrency();
+  const { categories, refresh: refreshCategories } = useCategories();
   const { toast } = useToast();
   const navigate = useNavigate();
   const fileInputRef = useRef(null);
@@ -49,6 +50,11 @@ export default function ListingForm({ listing = null, mode = 'create' }) {
   const [errors, setErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
   const [dragging, setDragging] = useState(false);
+  const [categoryRequestOpen, setCategoryRequestOpen] = useState(false);
+  const [categoryRequest, setCategoryRequest] = useState({ name: '', note: '' });
+  const [categoryRequestError, setCategoryRequestError] = useState('');
+  const [categoryRequesting, setCategoryRequesting] = useState(false);
+  const [categoryRequestSent, setCategoryRequestSent] = useState(false);
 
   useEffect(() => {
     if (!listing) return;
@@ -205,6 +211,36 @@ export default function ListingForm({ listing = null, mode = 'create' }) {
     }
   }
 
+  function toggleCategoryRequest() {
+    setCategoryRequestOpen((open) => !open);
+    if (!categoryRequestOpen) refreshCategories();
+  }
+
+  async function submitCategoryRequest() {
+    if (categoryRequest.name.trim().length < 2) {
+      setCategoryRequestError('Give the category a name.');
+      return;
+    }
+
+    setCategoryRequesting(true);
+    setCategoryRequestError('');
+    try {
+      await api.post('/categories/requests', {
+        name: categoryRequest.name.trim(),
+        note: categoryRequest.note.trim(),
+      });
+      setCategoryRequest({ name: '', note: '' });
+      setCategoryRequestSent(true);
+      toast.success('Category request sent — an admin will review it.');
+      await refreshCategories();
+    } catch (requestError) {
+      setCategoryRequestError(requestError.message);
+      toast.error(requestError.message);
+    } finally {
+      setCategoryRequesting(false);
+    }
+  }
+
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
       <section className="card p-6 sm:p-8">
@@ -232,7 +268,7 @@ export default function ListingForm({ listing = null, mode = 'create' }) {
                 onChange={(event) => update('category', event.target.value)}
               >
                 <option value="">Choose a category</option>
-                {CATEGORIES.map((category) => (
+                {categories.map((category) => (
                   <option key={category.value} value={category.value}>
                     {category.value}
                   </option>
@@ -253,6 +289,83 @@ export default function ListingForm({ listing = null, mode = 'create' }) {
                 ))}
               </Select>
             </Field>
+          </div>
+
+          <div className="rounded-2xl border border-line bg-bone/40 p-4">
+            <button
+              type="button"
+              onClick={toggleCategoryRequest}
+              className="flex w-full items-center justify-between gap-3 text-left"
+              aria-expanded={categoryRequestOpen}
+            >
+              <span className="flex items-center gap-2 text-sm font-semibold">
+                <span className="grid h-7 w-7 place-items-center rounded-full bg-lime-soft text-ink">
+                  <Sparkles size={14} />
+                </span>
+                Can&apos;t find your category?
+              </span>
+              <span className="text-[11px] font-medium text-muted">
+                {categoryRequestOpen ? 'Close' : 'Request one'}
+              </span>
+            </button>
+
+            {categoryRequestOpen && (
+              <div className="mt-4 space-y-3 border-t border-line/70 pt-4">
+                <p className="text-[11px] leading-5 text-muted">
+                  Suggest a category and an admin will review it. Once approved it appears in every
+                  category picker, and we&apos;ll notify you by email.
+                </p>
+
+                <Field label="Category name" htmlFor="category-request-name">
+                  <Input
+                    id="category-request-name"
+                    value={categoryRequest.name}
+                    onChange={(event) => {
+                      setCategoryRequest((current) => ({ ...current, name: event.target.value }));
+                      setCategoryRequestError('');
+                    }}
+                    placeholder="e.g. Pottery & Ceramics"
+                    maxLength={40}
+                  />
+                </Field>
+
+                <Field
+                  label="What would you list?"
+                  htmlFor="category-request-note"
+                  hint="Optional — a short example helps the review."
+                >
+                  <Textarea
+                    id="category-request-note"
+                    value={categoryRequest.note}
+                    onChange={(event) =>
+                      setCategoryRequest((current) => ({ ...current, note: event.target.value }))
+                    }
+                    placeholder="A kiln, pottery wheel and clay tools for weekend workshops…"
+                    maxLength={300}
+                    rows={2}
+                  />
+                </Field>
+
+                {categoryRequestSent && !categoryRequestError && (
+                  <p className="text-xs font-medium text-ink">
+                    Request sent. You can keep creating your listing with an existing category.
+                  </p>
+                )}
+                {categoryRequestError && (
+                  <p className="text-xs font-medium text-danger">{categoryRequestError}</p>
+                )}
+
+                <Button
+                  type="button"
+                  size="sm"
+                  icon={Send}
+                  loading={categoryRequesting}
+                  onClick={submitCategoryRequest}
+                >
+                  Send request
+                </Button>
+              </div>
+            )}
           </div>
 
           <Field

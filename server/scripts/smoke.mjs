@@ -74,6 +74,20 @@ async function main() {
   }
 
   {
+    const { response, body } = await request('/categories');
+    check(response.ok && Array.isArray(body?.categories), 'GET /categories returns a list');
+    check(body.categories.length >= 14, 'expanded category catalogue is available');
+    check(
+      body.categories.includes('Cycling') && body.categories.includes('Snow Sports'),
+      'new built-in categories are present'
+    );
+    check(
+      new Set(body.categories).size === body.categories.length,
+      'category list has no duplicates'
+    );
+  }
+
+  {
     const today = new Date();
     const day = (offset) =>
       new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate() + offset))
@@ -158,6 +172,11 @@ async function main() {
   }
 
   {
+    const { response } = await request('/admin/category-requests');
+    check(response.status === 403, 'non-admins cannot review category requests');
+  }
+
+  {
     const login = await request('/auth/login', {
       method: 'POST',
       body: JSON.stringify({ email: 'admin@hobbyshare.eu', password: DEMO_PASSWORD }),
@@ -170,6 +189,28 @@ async function main() {
     check(
       body.emails.every((email) => email.subject && email.to && ['sent', 'failed', 'skipped'].includes(email.status)),
       'email outbox records include recipient, subject and status'
+    );
+  }
+
+  {
+    const stats = await request('/admin/stats');
+    check(
+      stats.response.ok && stats.body?.stats?.pendingCategoryRequests >= 1,
+      'admin stats count pending category requests'
+    );
+
+    const { response, body } = await request('/admin/category-requests?status=pending');
+    check(response.ok && Array.isArray(body?.requests), 'admin category request queue loads');
+    check(body.requests.length > 0, 'seeded category request is present');
+    check(
+      body.requests.every(
+        (item) =>
+          item.name &&
+          item.status === 'pending' &&
+          item.requester?.name &&
+          item.requester?.email
+      ),
+      'category requests include name, status and requester'
     );
   }
 
