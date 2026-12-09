@@ -733,7 +733,17 @@ The review targets the booking's owner (`targetUserId`) and is unique per bookin
 
 ## Notifications
 
-In-app notifications are created for booking events, new messages, new reviews, listing moderation and content reports. No email is sent.
+Notifications are created for booking events, new messages, new reviews, listing moderation, content reports and new accounts. Each notification is also mirrored as a transactional email unless the member has disabled `emailNotifications` in their profile.
+
+Email is best-effort: delivery happens asynchronously and a provider failure never fails the request that triggered it. Delivery is controlled server-side by `EMAIL_TRANSPORT`:
+
+| Value     | Behaviour                                                                      |
+| --------- | ------------------------------------------------------------------------------ |
+| `console` | Default. Logs the message locally and records it in the admin outbox. No key.   |
+| `resend`  | Delivers through the Resend HTTP API; requires `RESEND_API_KEY` and `EMAIL_FROM`.|
+| `off`     | Sends nothing and records the message with status `skipped`.                    |
+
+Every attempt is stored as an `EmailMessage` for the admin outbox. Messages use the status `sent`, `failed` or `skipped`.
 
 ### Notification object
 
@@ -950,7 +960,7 @@ Resolves or dismisses a report and optionally applies a moderation action.
 
 | Name | Type   | Notes                                 |
 | ---- | ------ | ------------------------------------- |
-| `q`  | string | Partial name, email or city, max 60 chars |
+| `q`  | string | Partial name or email, max 60 chars |
 
 Returns up to 50 members, newest first, with listing counts.
 
@@ -971,6 +981,36 @@ Returns up to 50 members, newest first, with listing counts.
 }
 ```
 
+### GET `/admin/emails`
+
+Requires an admin session. Returns the transactional email outbox, newest first.
+
+| Name    | Type    | Default | Notes |
+| ------- | ------- | ------- | ----- |
+| `limit` | integer | `50`    | 1–100 |
+
+```json
+{
+  "emails": [
+    {
+      "id": "6b1705e05ad784925cd39a99",
+      "to": "maya@example.com",
+      "recipientName": "Maya de Vries",
+      "subject": "New rental request — Fender Stratocaster Electric Guitar",
+      "type": "booking",
+      "status": "sent",
+      "provider": "console",
+      "error": "",
+      "createdAt": "2026-12-07T18:30:00.000Z"
+    }
+  ]
+}
+```
+
+`status` is `sent`, `failed` or `skipped`. `provider` is `console`, `resend` or `off`. Failed deliveries include the provider error message.
+
+**Errors:** `401`, `403` not an admin.
+
 ---
 
 ## Users
@@ -988,6 +1028,7 @@ Requires authentication. Updates the current user's profile.
   "avatar": "/uploads/hs-1700000000000-abc123.png",
   "phone": "+31 6 12345678",
   "preferredCurrency": "GBP",
+  "emailNotifications": true,
   "location": { "city": "Amsterdam", "countryCode": "NL" }
 }
 ```
@@ -997,6 +1038,7 @@ Requires authentication. Updates the current user's profile.
 - `avatar`: empty, an `/uploads/...` path, or an absolute `http(s)` URL.
 - `phone`: max 30 characters; empty string clears it. Normalised before storage.
 - `preferredCurrency`: supported currency code.
+- `emailNotifications`: boolean, defaults to `true`. When `false`, new notifications are still created in-app but no email is sent.
 - `location`: city and country code; the country name is resolved server-side.
 - Email and password cannot be changed through this endpoint.
 

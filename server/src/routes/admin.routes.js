@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import {
   getAdminStats,
+  listEmails,
   listReports,
   listUsers,
   updateReport,
@@ -16,5 +17,6 @@ router.get('/stats', getAdminStats);
 router.get('/reports', listReports);
 router.patch('/reports/:id', validateBody(reportUpdateSchema), updateReport);
 router.get('/users', listUsers);
+router.get('/emails', listEmails);
 
 export default router;

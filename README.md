@@ -1,6 +1,6 @@
 # HobbyShare
 
-A European peer-to-peer marketplace for renting hobby equipment. HobbyShare is a full-stack app built with **React + Vite**, **Express** and **MongoDB**. Owners list gear, renters request dates, and owners accept or decline every request. Saved gear, private rental messages, in-app notifications and a trust & safety console are included.
+A European peer-to-peer marketplace for renting hobby equipment. HobbyShare is a full-stack app built with **React + Vite**, **Express** and **MongoDB**. Owners list gear, renters request dates, and owners accept or decline every request. Saved gear, private rental messages, in-app and email notifications, and a trust & safety console are included.
 
 > **Your next hobby starts here.**
 
@@ -14,13 +14,13 @@ A European peer-to-peer marketplace for renting hobby equipment. HobbyShare is a
 - **Rental workflow** — pending → accepted / rejected / cancelled → completed. Owners approve requests, overlapping pending requests are automatically declined, and accepted dates are blocked for everyone else.
 - **Saved gear** — heart any listing, compare it later in the dashboard, and see how many members saved each item.
 - **Private messaging** — one thread per rental, available to the renter and owner, with unread counts and in-app notifications. No phone numbers required.
-- **Notifications** — a live bell and dedicated inbox for requests, messages, reviews, moderation and reports. Notifications are in-app only; no email provider is wired up.
+- **Notifications** — a live bell and dedicated inbox for requests, messages, reviews, moderation and reports, mirrored by transactional email. The default console transport keeps a demo outbox in the admin console; Resend delivery is one env variable away, and every member can opt out in profile settings.
 - **Owner controls** — pause and reactivate listings, block specific date ranges for trips or repairs, and see views and saves per listing.
 - **Dashboards** — manage listings, saved gear, messages, incoming requests, outgoing requests, active rentals, history, reviews and profile settings.
 - **Listing management** — create and edit listings with validated fields and up to six uploaded photos, previews and deletion protection while rentals are active.
 - **Profiles** — public member profile with listings, reviews, rating and completed-rental count; avatar upload and editable bio, location, phone and preferred currency.
 - **Reviews** — one review per completed rental, written by the renter about the owner.
-- **Trust & safety** — report listings, profiles and reviews; admins review a queue, hide or restore listings and remove reviews from a dedicated console.
+- **Trust & safety** — report listings, profiles and reviews; admins review a queue, hide or restore listings and remove reviews from a dedicated console that also shows the transactional email outbox.
 - **European by design** — 27 supported countries, EUR / GBP / CHF / SEK / NOK / DKK / PLN / CZK / HUF / RON display currencies, indicative FX conversion, international phone normalisation.
 - **Auth and hardening** — bcrypt password hashing, JWT in an `httpOnly` `SameSite=Lax` cookie, protected routes, login/register limits, write rate limiting and an origin check on mutations.
 - **Presentation** — responsive Tailwind layout, loading skeletons, empty states, error states, toasts, dialogs and accessible controls.
@@ -35,6 +35,7 @@ A European peer-to-peer marketplace for renting hobby equipment. HobbyShare is a
 | Backend    | Node.js 20+, Express 4, Mongoose 8, Zod, JWT, bcryptjs             |
 | Database   | MongoDB (local or Atlas)                                           |
 | Uploads    | Multer, stored in `server/uploads`                                 |
+| Email      | Console outbox (default) or Resend HTTP API                        |
 | Tooling    | npm workspaces, concurrently, nodemon                              |
 
 ---
@@ -85,7 +86,12 @@ JWT_SECRET=change-me-to-a-long-random-secret
 JWT_EXPIRES_IN=7d
 CLIENT_ORIGIN=http://localhost:5173
 UPLOAD_DIR=uploads
+EMAIL_TRANSPORT=console
+EMAIL_FROM=HobbyShare <notifications@hobbyshare.eu>
+APP_URL=http://localhost:5173
 ```
+
+`EMAIL_TRANSPORT` defaults to `console`, which logs emails locally and records them in the admin outbox — no provider key needed. To deliver real email, set `EMAIL_TRANSPORT=resend` and `RESEND_API_KEY`, or use `off` to disable delivery.
 
 Use a long random `JWT_SECRET` outside local development. For Atlas, replace `MONGODB_URI` with your cluster URI, for example:
 
@@ -105,7 +111,7 @@ This drops the `hobbyshare` database and recreates it with:
 - 28 listings in 7 categories, with view counts and blocked dates
 - 30 bookings covering every status
 - 14 reviews
-- 5 saved listings, rental message threads, notifications and one open report
+- 5 saved listings, rental message threads, notifications, a small email outbox and one open report
 
 Only run it against a development database — it is destructive.
 
@@ -220,10 +226,10 @@ The booking stores the listing owner's currency and the price at request time. D
 │   │   ├── config/           # Environment and MongoDB connection
 │   │   ├── controllers/      # Auth, users, listings, bookings, messages, moderation
 │   │   ├── middleware/       # Auth, validation, uploads, errors
-│   │   ├── models/           # User, Listing, Booking, Review, Favorite, Message, Report…
+│   │   ├── models/           # User, Listing, Booking, Review, Message, Report, EmailMessage…
 │   │   ├── routes/           # Express routers
 │   │   ├── seed/             # Demo data and destructive seed runner
-│   │   ├── utils/            # Dates, currency, locks, serialisation, phone
+│   │   ├── utils/            # Dates, currency, locks, email, serialisation, phone
 │   │   ├── validation/       # Zod request schemas
 │   │   ├── app.js
 │   │   └── index.js
@@ -239,7 +245,7 @@ The booking stores the listing owner's currency and the price at request time. D
 
 ### User
 
-`name`, `email` (unique), `passwordHash` (select: false), `avatar`, `location { city, country, countryCode }`, `bio`, `phone`, `preferredCurrency`, `role` (`user` or `admin`), `createdAt`.
+`name`, `email` (unique), `passwordHash` (select: false), `avatar`, `location { city, country, countryCode }`, `bio`, `phone`, `preferredCurrency`, `emailNotifications`, `role` (`user` or `admin`), `createdAt`.
 
 ### Listing
 
@@ -268,6 +274,10 @@ The booking stores the listing owner's currency and the price at request time. D
 ### Report
 
 `reporterId → User`, `targetType` (`listing`, `user`, `review`), `targetId`, `reason`, `details`, `status` (`open`, `resolved`, `dismissed`), `resolutionNote`, `resolvedBy → User`, `resolvedAt`, `createdAt`.
+
+### EmailMessage
+
+`userId → User`, `to`, `subject`, `text`, `html`, `type`, `status` (`sent`, `failed`, `skipped`), `provider`, `providerId`, `error`, `createdAt`. This is the delivery log behind the admin email outbox.
 
 ---
 
@@ -314,6 +324,7 @@ Base URL: `http://localhost:5000/api`
 | GET    | `/admin/reports`          | Moderation report queue                  |
 | PATCH  | `/admin/reports/:id`      | Resolve/dismiss a report and moderate    |
 | GET    | `/admin/users`            | Search members                           |
+| GET    | `/admin/emails`           | Recent transactional email outbox        |
 | PATCH  | `/users/me`               | Update own profile                       |
 | GET    | `/users/:id`              | Public profile, listings and reviews     |
 | POST   | `/uploads`                | Upload up to six images                  |
@@ -334,7 +345,11 @@ Authenticated requests use the `hs_token` cookie, set automatically by login and
 | `JWT_SECRET`    | `dev-only-secret-change-me`                 | JWT signing key — always override in production  |
 | `JWT_EXPIRES_IN`| `7d`                                        | Session token lifetime                           |
 | `CLIENT_ORIGIN` | `http://localhost:5173`                     | Allowed CORS origin                             |
+| `APP_URL`       | `CLIENT_ORIGIN`                             | Public app URL used in email links               |
 | `UPLOAD_DIR`    | `uploads`                                   | Upload directory, relative to `server/`          |
+| `EMAIL_TRANSPORT`| `console`                                  | `console`, `resend` or `off`                     |
+| `EMAIL_FROM`    | `HobbyShare <notifications@hobbyshare.eu>`  | Sender name and address                          |
+| `RESEND_API_KEY`| —                                           | Required when `EMAIL_TRANSPORT=resend`           |
 
 ### Client
 
@@ -386,11 +401,12 @@ Deliberately out of scope:
 
 Also note:
 
-- Notifications are in-app only. No transactional email or push provider is configured.
+- Email notifications mirror in-app events. The default transport logs to the console and the admin outbox; real delivery needs `EMAIL_TRANSPORT=resend` plus a verified sender and API key. Push notifications are not implemented.
+- Email is sent immediately from the API process. For high volume, replace this with a queue/worker so provider latency and retries are isolated from user requests.
 - FX rates are indicative and static.
 - Booking overlap protection uses a per-listing in-process lock, which is sufficient for a single API instance; a multi-instance deployment should use a database-level transaction or distributed lock.
 - Uploaded images are stored on the local filesystem.
-- Demo reviews, messages and testimonials are fictional.
+- Demo reviews, messages, emails and testimonials are fictional.
 - Email verification and password reset are not implemented.
 - Admin moderation is role-based inside the app; there is no separate staff SSO.
 

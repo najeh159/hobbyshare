@@ -44,6 +44,7 @@ const userSchema = new mongoose.Schema({
   bio: { type: String, default: '', maxlength: 500 },
   phone: { type: String, default: '' },
   preferredCurrency: { type: String, enum: CURRENCY_CODES, default: 'EUR' },
+  emailNotifications: { type: Boolean, default: true },
   createdAt: { type: Date, default: Date.now },
 });
 
@@ -183,3 +184,27 @@ reportSchema.index({ status: 1, createdAt: -1 });
 reportSchema.index({ reporterId: 1, targetType: 1, targetId: 1 });
 
 export const Report = mongoose.model('Report', reportSchema);
+
+const emailMessageSchema = new mongoose.Schema({
+  userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null, index: true },
+  to: { type: String, required: true, lowercase: true, trim: true },
+  subject: { type: String, required: true, trim: true, maxlength: 200 },
+  text: { type: String, default: '' },
+  html: { type: String, default: '' },
+  type: { type: String, default: 'notification', index: true },
+  status: {
+    type: String,
+    enum: ['sent', 'failed', 'skipped'],
+    default: 'sent',
+    index: true,
+  },
+  provider: { type: String, default: 'console', trim: true },
+  providerId: { type: String, default: '', trim: true },
+  error: { type: String, default: '', trim: true },
+  createdAt: { type: Date, default: Date.now, index: true },
+});
+
+emailMessageSchema.index({ createdAt: -1 });
+emailMessageSchema.index({ status: 1, createdAt: -1 });
+
+export const EmailMessage = mongoose.model('EmailMessage', emailMessageSchema);

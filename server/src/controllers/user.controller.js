@@ -79,6 +79,10 @@ export const updateMe = asyncHandler(async (req, res) => {
     updates.preferredCurrency = req.body.preferredCurrency;
   }
 
+  if (req.body.emailNotifications !== undefined) {
+    updates.emailNotifications = Boolean(req.body.emailNotifications);
+  }
+
   const user = await User.findByIdAndUpdate(req.user._id, { $set: updates }, {
     new: true,
     runValidators: true,

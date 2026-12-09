@@ -1,5 +1,5 @@
 import mongoose from 'mongoose';
-import { Booking, Listing, Report, Review, User } from '../models/index.js';
+import { Booking, EmailMessage, Listing, Report, Review, User } from '../models/index.js';
 import { REPORT_STATUSES } from '../constants.js';
 import { ApiError } from '../utils/ApiError.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
@@ -225,6 +225,29 @@ export const listUsers = asyncHandler(async (req, res) => {
       location: user.location || {},
       listingCount: countByOwner.get(String(user._id)) || 0,
       createdAt: user.createdAt,
+    })),
+  });
+});
+
+export const listEmails = asyncHandler(async (req, res) => {
+  const limit = Math.min(100, Math.max(1, Number.parseInt(req.query.limit, 10) || 50));
+  const emails = await EmailMessage.find()
+    .sort({ createdAt: -1 })
+    .limit(limit)
+    .populate('userId', 'name')
+    .lean();
+
+  res.json({
+    emails: emails.map((email) => ({
+      id: String(email._id),
+      to: email.to,
+      recipientName: email.userId?.name || '',
+      subject: email.subject,
+      type: email.type,
+      status: email.status,
+      provider: email.provider,
+      error: email.error || '',
+      createdAt: email.createdAt,
     })),
   });
 });

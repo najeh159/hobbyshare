@@ -117,6 +117,7 @@ async function main() {
   {
     const { response, body } = await request('/auth/me');
     check(response.ok && body?.user?.email === DEMO_EMAIL, 'GET /auth/me returns the session user');
+    check(body?.user?.emailNotifications === true, 'profile exposes the email notification preference');
   }
 
   {
@@ -149,6 +150,27 @@ async function main() {
   {
     const { response, body } = await request('/this-route-does-not-exist');
     check(response.status === 404 && body?.message, 'unknown API routes return a JSON 404');
+  }
+
+  {
+    const { response } = await request('/admin/emails');
+    check(response.status === 403, 'non-admins cannot read the email outbox');
+  }
+
+  {
+    const login = await request('/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({ email: 'admin@hobbyshare.eu', password: DEMO_PASSWORD }),
+    });
+    check(login.response.ok, 'admin can sign in');
+
+    const { response, body } = await request('/admin/emails?limit=5');
+    check(response.ok && Array.isArray(body?.emails), 'admin email outbox loads');
+    check(body.emails.length > 0, 'seeded email records are present');
+    check(
+      body.emails.every((email) => email.subject && email.to && ['sent', 'failed', 'skipped'].includes(email.status)),
+      'email outbox records include recipient, subject and status'
+    );
   }
 
   {

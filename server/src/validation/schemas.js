@@ -50,6 +50,7 @@ export const updateProfileSchema = z.object({
   avatar: z.string().trim().max(600).optional(),
   phone: z.string().trim().max(30).optional(),
   preferredCurrency: z.enum(CURRENCY_CODES).optional(),
+  emailNotifications: z.boolean().optional(),
   location: location.optional(),
 });
 

@@ -11,6 +11,7 @@ export function serializeSelf(user) {
     phone: u.phone || '',
     location: u.location || {},
     preferredCurrency: u.preferredCurrency || 'EUR',
+    emailNotifications: u.emailNotifications !== false,
     role: u.role || 'user',
     createdAt: u.createdAt,
   };

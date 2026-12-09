@@ -23,6 +23,7 @@ export default function ProfileSettings() {
     countryCode: '',
     phone: '',
     preferredCurrency: 'EUR',
+    emailNotifications: true,
   });
   const [errors, setErrors] = useState({});
   const [saving, setSaving] = useState(false);
@@ -37,6 +38,7 @@ export default function ProfileSettings() {
       countryCode: user.location?.countryCode || '',
       phone: user.phone || '',
       preferredCurrency: user.preferredCurrency || 'EUR',
+      emailNotifications: user.emailNotifications !== false,
     });
   }, [user?.id]);
 
@@ -96,6 +98,7 @@ export default function ProfileSettings() {
         bio: form.bio.trim(),
         phone: form.phone.trim(),
         preferredCurrency: form.preferredCurrency,
+        emailNotifications: form.emailNotifications,
         location: {
           city: form.city.trim(),
           countryCode: form.countryCode,
@@ -251,6 +254,33 @@ export default function ProfileSettings() {
               ))}
             </Select>
           </Field>
+
+          <div className="sm:col-span-2">
+            <div className="flex items-center justify-between gap-4 rounded-2xl border border-line bg-bone/40 px-4 py-3.5">
+              <div className="flex items-start gap-3">
+                <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-full bg-lime-soft text-ink">
+                  <Mail size={15} />
+                </span>
+                <div>
+                  <p className="text-sm font-semibold">Email notifications</p>
+                  <p className="mt-0.5 text-[11px] leading-5 text-muted">
+                    Requests, messages, reviews and moderation updates. No marketing email.
+                  </p>
+                </div>
+              </div>
+              <label className="relative inline-flex shrink-0 cursor-pointer items-center">
+                <input
+                  type="checkbox"
+                  checked={form.emailNotifications}
+                  onChange={(event) => update('emailNotifications', event.target.checked)}
+                  className="peer sr-only"
+                  aria-label="Send email notifications"
+                />
+                <span className="h-6 w-11 rounded-full bg-line transition peer-checked:bg-ink" />
+                <span className="pointer-events-none absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-surface shadow-sm transition peer-checked:translate-x-5" />
+              </label>
+            </div>
+          </div>
 
           <Field
             label="Short bio"

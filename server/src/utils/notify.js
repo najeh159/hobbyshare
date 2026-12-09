@@ -1,13 +1,48 @@
-import { Notification } from '../models/index.js';
+import { Notification, User } from '../models/index.js';
+import { renderNotificationEmail } from './emailTemplates.js';
+import { sendEmail } from './mailer.js';
+
+async function deliverNotificationEmail({ userId, type, title, body, link }) {
+  const user = await User.findById(userId).select('name email emailNotifications').lean();
+  if (!user?.email || user.emailNotifications === false) return;
+  const rendered = renderNotificationEmail({
+    recipientName: user.name,
+    title,
+    body,
+    link,
+  });
+  await sendEmail({
+    to: user.email,
+    userId,
+    type,
+    subject: rendered.subject,
+    text: rendered.text,
+    html: rendered.html,
+  });
+}
 
 /**
- * Creates an in-app notification. Notification failures must never break the
- * rental action that triggered them, so this helper is best-effort.
+ * Creates an in-app notification and, when the member allows it, a matching
+ * transactional email. Notification and email failures must never break the
+ * rental action that triggered them, so both paths are best-effort.
  */
-export async function createNotification({ userId, type = 'system', title, body = '', link = '' }) {
+export async function createNotification({
+  userId,
+  type = 'system',
+  title,
+  body = '',
+  link = '',
+  email = true,
+}) {
   if (!userId || !title) return null;
   try {
-    return await Notification.create({ userId, type, title, body, link });
+    const notification = await Notification.create({ userId, type, title, body, link });
+    if (email) {
+      deliverNotificationEmail({ userId, type, title, body, link }).catch((error) => {
+        console.error('[notify:email]', error.message);
+      });
+    }
+    return notification;
   } catch (error) {
     console.error('[notify]', error.message);
     return null;

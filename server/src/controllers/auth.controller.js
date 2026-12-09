@@ -7,6 +7,7 @@ import { ApiError } from '../utils/ApiError.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 import { serializeSelf } from '../utils/serialize.js';
 import { normalizePhone } from '../utils/phone.js';
+import { createNotification } from '../utils/notify.js';
 
 const COOKIE_MAX_AGE = 7 * 24 * 60 * 60 * 1000;
 
@@ -56,6 +57,13 @@ export const register = asyncHandler(async (req, res) => {
   });
 
   startSession(res, user);
+  await createNotification({
+    userId: user._id,
+    type: 'system',
+    title: 'Welcome to HobbyShare',
+    body: 'Save the gear you love, message owners and keep every request in one dashboard.',
+    link: '/explore',
+  });
   res.status(201).json({ user: serializeSelf(user) });
 });
 

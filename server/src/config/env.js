@@ -15,6 +15,10 @@ export const env = {
   jwtSecret: process.env.JWT_SECRET || 'dev-only-secret-change-me',
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '7d',
   clientOrigin: process.env.CLIENT_ORIGIN || 'http://localhost:5173',
+  appUrl: (process.env.APP_URL || process.env.CLIENT_ORIGIN || 'http://localhost:5173').replace(/\/$/, ''),
+  emailTransport: process.env.EMAIL_TRANSPORT || 'console',
+  emailFrom: process.env.EMAIL_FROM || 'HobbyShare <notifications@hobbyshare.eu>',
+  resendApiKey: process.env.RESEND_API_KEY || '',
   uploadDir: path.resolve(__dirname, '../..', process.env.UPLOAD_DIR || 'uploads'),
   clientDist: path.resolve(__dirname, '../../../client/dist'),
 };

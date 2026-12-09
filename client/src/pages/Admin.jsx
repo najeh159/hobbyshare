@@ -6,6 +6,7 @@ import {
   Eye,
   EyeOff,
   Flag,
+  Mail,
   Package,
   Search,
   ShieldAlert,
@@ -39,6 +40,7 @@ export default function Admin() {
   const [stats, setStats] = useState(null);
   const [reports, setReports] = useState([]);
   const [users, setUsers] = useState([]);
+  const [emails, setEmails] = useState([]);
   const [filter, setFilter] = useState('open');
   const [tab, setTab] = useState('reports');
   const [userQuery, setUserQuery] = useState('');
@@ -50,14 +52,16 @@ export default function Admin() {
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const [statsData, reportsData, usersData] = await Promise.all([
+      const [statsData, reportsData, usersData, emailsData] = await Promise.all([
         api.get('/admin/stats'),
         api.get(`/admin/reports?status=${filter}`),
         api.get('/admin/users'),
+        api.get('/admin/emails?limit=50'),
       ]);
       setStats(statsData.stats);
       setReports(reportsData.reports);
       setUsers(usersData.users);
+      setEmails(emailsData.emails);
       setError('');
     } catch (loadError) {
       setError(loadError.message);
@@ -192,6 +196,15 @@ export default function Admin() {
         >
           <Users size={15} /> Members
         </button>
+        <button
+          type="button"
+          onClick={() => setTab('emails')}
+          className={`flex flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold transition ${
+            tab === 'emails' ? 'bg-ink text-bone' : 'text-muted hover:bg-bone hover:text-ink'
+          }`}
+        >
+          <Mail size={15} /> Emails
+        </button>
       </div>
 
       {tab === 'reports' && (
@@ -292,6 +305,66 @@ export default function Admin() {
               ))
             )}
           </div>
+        </section>
+      )}
+
+      {tab === 'emails' && (
+        <section className="mt-6">
+          <div className="rounded-2xl border border-line bg-lime-soft/40 px-4 py-3 text-[11px] leading-5 text-ink/70">
+            Emails mirror in-app notifications and respect each member&apos;s email preference. The
+            default console transport logs locally; set <code>EMAIL_TRANSPORT=resend</code> and a
+            provider key to deliver for real.
+          </div>
+
+          {loading ? (
+            <div className="mt-4 space-y-3">
+              {[0, 1, 2].map((row) => (
+                <Skeleton key={row} className="h-20 rounded-3xl" />
+              ))}
+            </div>
+          ) : !emails.length ? (
+            <EmptyState
+              icon={Mail}
+              className="mt-6"
+              title="No emails yet"
+              description="Booking requests, messages, reviews and moderation updates appear here once sent."
+            />
+          ) : (
+            <div className="mt-4 overflow-hidden rounded-3xl border border-line bg-surface">
+              {emails.map((email) => (
+                <div
+                  key={email.id}
+                  className="border-b border-line/60 px-4 py-3.5 last:border-b-0"
+                >
+                  <div className="flex flex-wrap items-center gap-2">
+                    <p className="min-w-0 flex-1 truncate text-sm font-semibold">{email.subject}</p>
+                    <span
+                      className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                        email.status === 'sent'
+                          ? 'bg-lime-soft text-ink'
+                          : email.status === 'failed'
+                            ? 'bg-danger-soft text-danger'
+                            : 'bg-bone text-muted'
+                      }`}
+                    >
+                      {email.status}
+                    </span>
+                    <span className="rounded-full bg-bone px-2 py-0.5 text-[10px] text-muted">
+                      {email.type}
+                    </span>
+                    <span className="text-[11px] text-muted">
+                      {formatDate(email.createdAt, { short: true })}
+                    </span>
+                  </div>
+                  <p className="mt-1 truncate text-[11px] text-muted">
+                    To {email.recipientName ? `${email.recipientName} · ` : ''}
+                    {email.to} · via {email.provider}
+                  </p>
+                  {email.error && <p className="mt-1 text-[11px] text-danger">{email.error}</p>}
+                </div>
+              ))}
+            </div>
+          )}
         </section>
       )}
     </div>

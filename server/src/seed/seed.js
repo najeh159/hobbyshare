@@ -4,6 +4,7 @@ import { connectDB, disconnectDB } from '../config/db.js';
 import { findCountry, COUNTRIES } from '../constants.js';
 import {
   Booking,
+  EmailMessage,
   Favorite,
   Listing,
   Message,
@@ -14,6 +15,7 @@ import {
 } from '../models/index.js';
 import { addDays, daysInclusive, startOfTodayUTC } from '../utils/dates.js';
 import { roundMoney } from '../utils/currency.js';
+import { renderNotificationEmail } from '../utils/emailTemplates.js';
 import {
   adminCredentials,
   demoCredentials,
@@ -216,6 +218,64 @@ async function seed() {
   }
   await Notification.insertMany(notificationDocs);
 
+  const emailSamples = [
+    {
+      userId: maya._id,
+      to: maya.email,
+      type: 'system',
+      title: 'Welcome to HobbyShare',
+      body: 'Save the gear you love, message owners and keep every request in one dashboard.',
+      link: '/explore',
+      createdAt: stamp(4),
+    },
+  ];
+  if (pendingForMaya && pendingListing) {
+    emailSamples.push({
+      userId: maya._id,
+      to: maya.email,
+      type: 'booking',
+      title: 'New rental request',
+      body: `Someone wants to rent “${pendingListing.title}”. Review the dates and respond.`,
+      link: '/dashboard?tab=incoming',
+      createdAt: stamp(1),
+    });
+  }
+  if (acceptedBooking) {
+    const renter = users.find((user) => user._id.equals(acceptedBooking.renterId));
+    const acceptedListing = Object.values(listingsByKey).find((listing) =>
+      listing._id.equals(acceptedBooking.listingId)
+    );
+    if (renter && acceptedListing) {
+      emailSamples.push({
+        userId: renter._id,
+        to: renter.email,
+        type: 'booking',
+        title: 'Your rental was accepted',
+        body: `“${acceptedListing.title}” is confirmed. Message the owner to arrange handover.`,
+        link: '/dashboard?tab=active',
+        createdAt: stamp(2),
+      });
+    }
+  }
+  await EmailMessage.insertMany(
+    emailSamples.map((sample) => {
+      const rendered = renderNotificationEmail({
+        recipientName: users.find((user) => user._id.equals(sample.userId))?.name,
+        title: sample.title,
+        body: sample.body,
+        link: sample.link,
+      });
+      return {
+        ...sample,
+        subject: rendered.subject,
+        text: rendered.text,
+        html: rendered.html,
+        status: 'sent',
+        provider: 'console',
+      };
+    })
+  );
+
   const drone = listingsByKey.drone;
   if (drone) {
     await Report.create({
@@ -245,6 +305,7 @@ async function seed() {
   console.log(`  Bookings:      ${bookings.length}`);
   console.log(`  Reviews:       ${reviewDocs.length}`);
   console.log(`  Favorites:     ${favoriteDocs.length}`);
+  console.log(`  Emails:        ${emailSamples.length}`);
   console.log(`  Reports:       1`);
   console.log(`  Countries:     ${COUNTRIES.length}`);
   console.log('');
