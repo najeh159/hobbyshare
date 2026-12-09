@@ -162,6 +162,7 @@ Run these from the repository root:
 | `npm run dev:server`| Start only the API with nodemon                                    |
 | `npm run dev:client`| Start only the Vite frontend                                       |
 | `npm run seed`      | Drop the database and recreate demo users, listings and bookings   |
+| `npm run create-admin` | Create or promote an admin from `ADMIN_*` env vars (safe in production) |
 | `npm run build`     | Build the frontend into `client/dist`                              |
 | `npm start`         | Start the API and serve `client/dist` if it exists                 |
 | `npm run smoke`     | API smoke test script (`server/scripts/smoke.mjs`)                 |
@@ -174,6 +175,65 @@ npm start
 ```
 
 With `client/dist` present, Express serves the built SPA and its client-side routes from <http://localhost:5000>. Uploaded photos are served from `/uploads`.
+
+---
+
+## Deploy for free (Render + MongoDB Atlas)
+
+The included `render.yaml` deploys the API and the built client as one free Render web service backed by a free MongoDB Atlas cluster. Neither requires a credit card.
+
+### 1. Create the database (Atlas free tier)
+
+1. Sign up at <https://www.mongodb.com/cloud/atlas/register> and create an **M0 Free** cluster.
+2. **Database Access** → add a user with a strong password.
+3. **Network Access** → allow `0.0.0.0/0`. Render's free instances do not have fixed outbound IPs; a strong database password is what protects the cluster.
+4. **Connect → Drivers** → copy the `mongodb+srv://…` string and add the database name:
+
+   ```text
+   mongodb+srv://USER:PASSWORD@cluster0.xxxxx.mongodb.net/hobbyshare?retryWrites=true&w=majority
+   ```
+
+### 2. Push the code to GitHub
+
+```bash
+git remote add origin https://github.com/<you>/hobbyshare.git
+git push -u origin master
+```
+
+### 3. Deploy on Render
+
+1. Sign up at <https://render.com> (no card for the free plan).
+2. **New → Blueprint**, connect the repository, and apply it.
+3. When prompted, paste the Atlas connection string into `MONGODB_URI`. `JWT_SECRET` is generated automatically, and `NODE_ENV=production` enables secure cookies.
+4. Deploy. Render serves the site at `https://<service-name>.onrender.com` with HTTPS; no separate frontend host is needed.
+
+`CLIENT_ORIGIN` and `APP_URL` fall back to Render's `RENDER_EXTERNAL_URL`, so links in email point at the live site without extra configuration.
+
+### 4. Create your admin account
+
+Do **not** run `npm run seed` against the hosted database — it drops every collection. Create an admin instead:
+
+```bash
+MONGODB_URI="<atlas-uri>" ADMIN_EMAIL="you@example.com" ADMIN_PASSWORD="<strong-password>" npm run create-admin
+```
+
+On Windows PowerShell:
+
+```powershell
+$env:MONGODB_URI="<atlas-uri>"; $env:ADMIN_EMAIL="you@example.com"; $env:ADMIN_PASSWORD="<strong-password>"; npm run create-admin
+```
+
+Re-running it promotes an existing account; add `ADMIN_RESET_PASSWORD=1` to also reset its password. You can also run it from the Render **Shell** tab without passing `MONGODB_URI` again.
+
+### Free-tier limits to know
+
+| Limit | Effect | Workaround |
+| --- | --- | --- |
+| Free web service sleeps after ~15 min | First visit takes ~30–60 s to wake | Expected on free; upgrade to remove |
+| Ephemeral filesystem | Photos uploaded to `/uploads` disappear on redeploy/restart | Use external image URLs, or add object storage (Cloudinary/S3 free tier) |
+| Atlas M0: 512 MB, no backups | Small dataset, no automatic restore | Keep demo data small; export manually |
+| Email sending | `console` only records email in the admin outbox; Resend free tier needs a verified domain | Keep `console`, or verify a domain and set `EMAIL_TRANSPORT=resend` |
+| Single API instance | Booking overlap lock is in-process | Fine for one Render instance |
 
 ---
 
@@ -352,10 +412,10 @@ Authenticated requests use the `hs_token` cookie, set automatically by login and
 | `PORT`          | `5000`                                      | API port                                         |
 | `NODE_ENV`      | `development`                               | `production` enables secure cookies             |
 | `MONGODB_URI`   | `mongodb://127.0.0.1:27017/hobbyshare`      | MongoDB connection string                        |
-| `JWT_SECRET`    | `dev-only-secret-change-me`                 | JWT signing key — always override in production  |
+| `JWT_SECRET`    | `dev-only-secret-change-me`                 | Signing key; required and ≥32 chars in production |
 | `JWT_EXPIRES_IN`| `7d`                                        | Session token lifetime                           |
-| `CLIENT_ORIGIN` | `http://localhost:5173`                     | Allowed CORS origin                             |
-| `APP_URL`       | `CLIENT_ORIGIN`                             | Public app URL used in email links               |
+| `CLIENT_ORIGIN` | `RENDER_EXTERNAL_URL` or `http://localhost:5173` | Allowed CORS origin                        |
+| `APP_URL`       | `RENDER_EXTERNAL_URL`, else `CLIENT_ORIGIN` | Public app URL used in email links               |
 | `UPLOAD_DIR`    | `uploads`                                   | Upload directory, relative to `server/`          |
 | `EMAIL_TRANSPORT`| `console`                                  | `console`, `resend` or `off`                     |
 | `EMAIL_FROM`    | `HobbyShare <notifications@hobbyshare.eu>`  | Sender name and address                          |

@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: hobbyshare
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: MONGODB_URI
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRES_IN
+        value: 7d
+      - key: EMAIL_TRANSPORT
+        value: console
+      - key: EMAIL_FROM
+        value: HobbyShare <notifications@hobbyshare.eu>
