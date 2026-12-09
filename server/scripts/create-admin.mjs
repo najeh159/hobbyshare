@@ -2,9 +2,37 @@ import bcrypt from 'bcryptjs';
 import { connectDB, disconnectDB } from '../src/config/db.js';
 import { User } from '../src/models/index.js';
 
+const DEFAULT_DB_PARAMS = 'retryWrites=true&w=majority';
+
 function fail(message) {
   console.error(`[create-admin] ${message}`);
   process.exitCode = 1;
+}
+
+/**
+ * Accept either a complete ADMIN_MONGODB_URI, or the pieces of an Atlas URI
+ * (ADMIN_DB_HOST / ADMIN_DB_USER / ADMIN_DB_PASSWORD). Building the URI here
+ * means passwords containing "/" or "+" are percent-encoded automatically,
+ * instead of being mangled by the shell.
+ */
+function buildMongoUri() {
+  const direct = String(process.env.ADMIN_MONGODB_URI || '').trim();
+  if (direct) return direct;
+
+  const rawHost = String(process.env.ADMIN_DB_HOST || '').trim();
+  const user = String(process.env.ADMIN_DB_USER || '').trim();
+  const password = process.env.ADMIN_DB_PASSWORD;
+
+  if (!rawHost || !user || password === undefined) return '';
+
+  const host = rawHost.replace(/^mongodb(\+srv)?:\/\//, '').replace(/\/.*$/, '');
+  const scheme = String(process.env.ADMIN_DB_SCHEME || 'mongodb+srv').replace(/:\/\/$/, '');
+  const database = String(process.env.ADMIN_DB_NAME || 'hobbyshare').trim();
+  const params = String(process.env.ADMIN_DB_PARAMS || DEFAULT_DB_PARAMS).trim();
+
+  return `${scheme}://${encodeURIComponent(user)}:${encodeURIComponent(
+    password
+  )}@${host}/${database}?${params}`;
 }
 
 async function run() {
@@ -23,9 +51,17 @@ async function run() {
     return fail('ADMIN_RESET_PASSWORD=1 requires ADMIN_PASSWORD.');
   }
 
-  await connectDB();
+  const uri = buildMongoUri();
+  let connected = false;
+
+  if (!uri) {
+    console.log('[create-admin] No ADMIN_MONGODB_URI / ADMIN_DB_* set — using MONGODB_URI from server/.env.');
+  }
 
   try {
+    await connectDB(uri || undefined);
+    connected = true;
+
     const existing = await User.findOne({ email }).select('+passwordHash');
 
     if (existing) {
@@ -53,8 +89,13 @@ async function run() {
     });
 
     console.log(`[create-admin] Created admin account ${email}.`);
+  } catch (error) {
+    fail(`Could not complete the admin setup: ${error.message}`);
+    console.error(
+      '[create-admin] Check the database host, user and password, and that Atlas Network Access allows 0.0.0.0/0.'
+    );
   } finally {
-    await disconnectDB();
+    if (connected) await disconnectDB();
   }
 }
 

@@ -211,19 +211,25 @@ git push -u origin master
 
 ### 4. Create your admin account
 
-Do **not** run `npm run seed` against the hosted database — it drops every collection. Create an admin instead:
-
-```bash
-MONGODB_URI="<atlas-uri>" ADMIN_EMAIL="you@example.com" ADMIN_PASSWORD="<strong-password>" npm run create-admin
-```
-
-On Windows PowerShell:
+Do **not** run `npm run seed` against the hosted database — it drops every collection. Create an admin instead. Pass the database details as separate values so special characters in the password are encoded for you:
 
 ```powershell
-$env:MONGODB_URI="<atlas-uri>"; $env:ADMIN_EMAIL="you@example.com"; $env:ADMIN_PASSWORD="<strong-password>"; npm run create-admin
+$env:ADMIN_DB_HOST="<cluster>.xxxxx.mongodb.net"   # no scheme, no trailing slash
+$env:ADMIN_DB_USER="<db-user>"
+$env:ADMIN_DB_PASSWORD='<raw-password>'             # single quotes: no shell expansion
+$env:ADMIN_EMAIL="you@example.com"
+$env:ADMIN_PASSWORD="<strong-admin-password>"
+npm run create-admin
 ```
 
-Re-running it promotes an existing account; add `ADMIN_RESET_PASSWORD=1` to also reset its password. You can also run it from the Render **Shell** tab without passing `MONGODB_URI` again.
+A complete URI also works if you prefer:
+
+```powershell
+$env:ADMIN_MONGODB_URI='mongodb+srv://user:encoded-password@host/hobbyshare?retryWrites=true&w=majority'
+$env:ADMIN_EMAIL="you@example.com"; $env:ADMIN_PASSWORD="<strong-admin-password>"; npm run create-admin
+```
+
+Re-running it promotes an existing account; add `ADMIN_RESET_PASSWORD=1` to also reset its password. From the Render **Shell** tab you can omit the host/user/password, since `MONGODB_URI` is already configured there.
 
 ### Free-tier limits to know
 
