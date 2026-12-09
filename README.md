@@ -33,7 +33,7 @@ A European peer-to-peer marketplace for renting hobby equipment. HobbyShare is a
 | Layer      | Technology                                                        |
 | ---------- | ----------------------------------------------------------------- |
 | Frontend   | React 19, Vite 6, React Router 7, Tailwind CSS 3, Lucide icons     |
-| Backend    | Node.js 20+, Express 4, Mongoose 8, Zod, JWT, bcryptjs             |
+| Backend    | Node.js 20+, Express 4, Mongoose 9, Zod 4, JWT, bcryptjs           |
 | Database   | MongoDB (local or Atlas)                                           |
 | Uploads    | Multer, stored in `server/uploads`                                 |
 | Email      | Console outbox (default) or Resend HTTP API                        |
