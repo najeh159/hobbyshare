@@ -9,6 +9,9 @@ import { useToast } from '../context/ToastContext.jsx';
 
 const DEMO_EMAIL = 'demo@hobbyshare.eu';
 const DEMO_PASSWORD = 'password123';
+// The seeded demo accounts do not exist on a production deployment, so only
+// advertise them in development (or when explicitly opted in).
+const SHOW_DEMO = import.meta.env.DEV || import.meta.env.VITE_SHOW_DEMO === 'true';
 
 export default function Login() {
   const { user, loading, login } = useAuth();
@@ -131,28 +134,30 @@ export default function Login() {
         </Button>
       </form>
 
-      <div className="mt-6 rounded-2xl border border-dashed border-line bg-bone/60 p-4">
-        <div className="flex items-start gap-3">
-          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-lime-soft">
-            <Sparkles size={16} />
-          </span>
-          <div className="min-w-0 flex-1">
-            <p className="text-xs font-semibold">Try the demo account</p>
-            <p className="mt-1 break-all text-[11px] leading-5 text-muted">
-              {DEMO_EMAIL} · {DEMO_PASSWORD}
-            </p>
-            <Button
-              variant="outline"
-              size="sm"
-              className="mt-2.5"
-              loading={demoLoading}
-              onClick={handleDemoLogin}
-            >
-              Log in as Maya
-            </Button>
+      {SHOW_DEMO && (
+        <div className="mt-6 rounded-2xl border border-dashed border-line bg-bone/60 p-4">
+          <div className="flex items-start gap-3">
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-lime-soft">
+              <Sparkles size={16} />
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="text-xs font-semibold">Try the demo account</p>
+              <p className="mt-1 break-all text-[11px] leading-5 text-muted">
+                {DEMO_EMAIL} · {DEMO_PASSWORD}
+              </p>
+              <Button
+                variant="outline"
+                size="sm"
+                className="mt-2.5"
+                loading={demoLoading}
+                onClick={handleDemoLogin}
+              >
+                Log in as Maya
+              </Button>
+            </div>
           </div>
         </div>
-      </div>
+      )}
     </AuthLayout>
   );
 }
