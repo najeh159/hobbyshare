@@ -807,6 +807,7 @@ Email is best-effort: delivery happens asynchronously and a provider failure nev
 | Value     | Behaviour                                                                      |
 | --------- | ------------------------------------------------------------------------------ |
 | `console` | Default. Logs the message locally and records it in the admin outbox. No key.   |
+| `brevo`   | Delivers through the Brevo HTTP API; requires `BREVO_API_KEY` and a verified `EMAIL_FROM` sender. |
 | `resend`  | Delivers through the Resend HTTP API; requires `RESEND_API_KEY` and `EMAIL_FROM`.|
 | `off`     | Sends nothing and records the message with status `skipped`.                    |
 
@@ -1074,7 +1075,7 @@ Requires an admin session. Returns the transactional email outbox, newest first.
 }
 ```
 
-`status` is `sent`, `failed` or `skipped`. `provider` is `console`, `resend` or `off`. Failed deliveries include the provider error message.
+`status` is `sent`, `failed` or `skipped`. `provider` is `console`, `brevo`, `resend` or `off`. Failed deliveries include the provider error message.
 
 **Errors:** `401`, `403` not an admin.
 

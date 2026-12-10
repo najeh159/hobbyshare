@@ -36,7 +36,7 @@ A European peer-to-peer marketplace for renting hobby equipment. HobbyShare is a
 | Backend    | Node.js 20+, Express 4, Mongoose 9, Zod 4, JWT, bcryptjs           |
 | Database   | MongoDB (local or Atlas)                                           |
 | Uploads    | Multer, stored in `server/uploads`                                 |
-| Email      | Console outbox (default) or Resend HTTP API                        |
+| Email      | Console outbox (default), Brevo or Resend HTTP API                 |
 | Tooling    | npm workspaces, concurrently, nodemon                              |
 
 ---
@@ -92,7 +92,7 @@ EMAIL_FROM=HobbyShare <notifications@hobbyshare.eu>
 APP_URL=http://localhost:5173
 ```
 
-`EMAIL_TRANSPORT` defaults to `console`, which logs emails locally and records them in the admin outbox — no provider key needed. To deliver real email, set `EMAIL_TRANSPORT=resend` and `RESEND_API_KEY`, or use `off` to disable delivery.
+`EMAIL_TRANSPORT` defaults to `console`, which logs emails locally and records them in the admin outbox — no provider key needed. For real delivery use `EMAIL_TRANSPORT=brevo` with a `BREVO_API_KEY` and a verified sender address (free, no domain required), or `EMAIL_TRANSPORT=resend` with a verified domain. Use `off` to disable delivery.
 
 Use a long random `JWT_SECRET` outside local development. For Atlas, replace `MONGODB_URI` with your cluster URI, for example:
 
@@ -240,7 +240,7 @@ If the script reports `querySrv ECONNREFUSED`, your local DNS refuses SRV lookup
 | Free web service sleeps after ~15 min | First visit takes ~30–60 s to wake | Expected on free; upgrade to remove |
 | Ephemeral filesystem | Photos uploaded to `/uploads` disappear on redeploy/restart | Use external image URLs, or add object storage (Cloudinary/S3 free tier) |
 | Atlas M0: 512 MB, no backups | Small dataset, no automatic restore | Keep demo data small; export manually |
-| Email sending | `console` only records email in the admin outbox; Resend free tier needs a verified domain | Keep `console`, or verify a domain and set `EMAIL_TRANSPORT=resend` |
+| Email sending | `console` only records email in the admin outbox; Resend needs a verified domain | Use Brevo free with a verified sender, or verify a domain for Resend |
 | Single API instance | Booking overlap lock is in-process | Fine for one Render instance |
 
 ### Rotating the database password
@@ -252,6 +252,45 @@ If the script reports `querySrv ECONNREFUSED`, your local DNS refuses SRV lookup
    - Saving triggers a redeploy; the site is unavailable to logged-in users until it finishes.
 3. **Local** `server/.env` or shell: update `ADMIN_DB_PASSWORD` if you plan to run `npm run create-admin` again.
 4. Confirm the live site: `GET /api/health` returns `ok` and `/api/categories` returns the list.
+
+---
+
+## Email delivery
+
+Emails are sent from `createNotification`, so every booking request, message, review and moderation action mirrors in-app. Delivery is best-effort: a provider failure is recorded in the admin outbox and never fails the user action. Every message is stored in `EmailMessage` and members can opt out from profile settings.
+
+| `EMAIL_TRANSPORT` | Behaviour |
+| --- | --- |
+| `console` (default) | Logs the email and stores it in the outbox; nothing is delivered |
+| `brevo` | Delivers through the Brevo HTTP API; needs `BREVO_API_KEY` and a verified sender |
+| `resend` | Delivers through the Resend HTTP API; needs `RESEND_API_KEY` and a verified domain |
+| `off` | Records messages as `skipped` and sends nothing |
+
+### Free delivery with Brevo (no domain needed)
+
+1. Create a free account at <https://www.brevo.com> (300 emails/day; account activation may ask for a phone number).
+2. **Senders, Domains & Dedicated IPs → Senders → Add a sender**, enter an address you control and confirm the verification code.
+3. **SMTP & API → API Keys → Generate a new API key** and copy it.
+4. Set these in Render (or `server/.env`):
+
+   ```dotenv
+   EMAIL_TRANSPORT=brevo
+   BREVO_API_KEY=xkeysib-…
+   EMAIL_FROM=Your Name <your-verified@address>
+   ```
+
+5. Redeploy. Register a test account or use the helper:
+
+   ```bat
+   set EMAIL_TO=you@example.com
+   npm run test-email
+   ```
+
+   It prints the outbox status, provider id or provider error. The admin **Emails** tab shows the same record.
+
+Resend remains available if you own a domain: verify the domain, then set `EMAIL_TRANSPORT=resend` and `RESEND_API_KEY`. Without a verified domain Resend can only deliver to the account owner's address, which is why Brevo is the simpler free option.
+
+Deliverability tip: `EMAIL_FROM` must exactly match the verified sender. A Gmail address works but may land in spam; authenticating a domain (SPF/DKIM) is better once you have one.
 
 ---
 
@@ -439,9 +478,10 @@ Authenticated requests use the `hs_token` cookie, set automatically by login and
 | `CLIENT_ORIGIN` | `RENDER_EXTERNAL_URL` or `http://localhost:5173` | Allowed CORS origin                        |
 | `APP_URL`       | `RENDER_EXTERNAL_URL`, else `CLIENT_ORIGIN` | Public app URL used in email links               |
 | `UPLOAD_DIR`    | `uploads`                                   | Upload directory, relative to `server/`          |
-| `EMAIL_TRANSPORT`| `console`                                  | `console`, `resend` or `off`                     |
+| `EMAIL_TRANSPORT`| `console`                                  | `console`, `brevo`, `resend` or `off`            |
 | `EMAIL_FROM`    | `HobbyShare <notifications@hobbyshare.eu>`  | Sender name and address                          |
 | `RESEND_API_KEY`| —                                           | Required when `EMAIL_TRANSPORT=resend`           |
+| `BREVO_API_KEY` | —                                           | Required when `EMAIL_TRANSPORT=brevo`            |
 
 ### Client
 
@@ -493,7 +533,7 @@ Deliberately out of scope:
 
 Also note:
 
-- Email notifications mirror in-app events. The default transport logs to the console and the admin outbox; real delivery needs `EMAIL_TRANSPORT=resend` plus a verified sender and API key. Push notifications are not implemented.
+- Email notifications mirror in-app events. The default transport logs to the console and the admin outbox; real delivery needs `EMAIL_TRANSPORT=brevo` with a verified sender (free, no domain) or `EMAIL_TRANSPORT=resend` with a verified domain. Push notifications are not implemented.
 - Email is sent immediately from the API process. For high volume, replace this with a queue/worker so provider latency and retries are isolated from user requests.
 - FX rates are indicative and static.
 - Booking overlap protection uses a per-listing in-process lock, which is sufficient for a single API instance; a multi-instance deployment should use a database-level transaction or distributed lock.
