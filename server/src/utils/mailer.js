@@ -3,6 +3,7 @@ import { EmailMessage } from '../models/index.js';
 
 const RESEND_ENDPOINT = 'https://api.resend.com/emails';
 const BREVO_ENDPOINT = 'https://api.brevo.com/v3/smtp/email';
+const MAILJET_ENDPOINT = 'https://api.mailjet.com/v3.1/send';
 const REQUEST_TIMEOUT_MS = 10000;
 
 function transportName() {
@@ -28,14 +29,33 @@ async function postJson(url, headers, body) {
       body: JSON.stringify(body),
       signal: controller.signal,
     });
-    const payload = await response.json().catch(() => ({}));
-    if (!response.ok) {
-      throw new Error(payload?.message || `Email provider returned ${response.status}.`);
+    const text = await response.text().catch(() => '');
+    let data = {};
+    try {
+      data = text ? JSON.parse(text) : {};
+    } catch {
+      data = { message: text.slice(0, 300) };
     }
-    return payload;
+    if (!response.ok) {
+      throw new Error(providerErrorMessage(data, response.status));
+    }
+    return { data, headers: Object.fromEntries(response.headers.entries()) };
   } finally {
     clearTimeout(timeout);
   }
+}
+
+/** Providers all nest their error text differently; dig out the useful line. */
+function providerErrorMessage(data, status) {
+  return (
+    data?.message ||
+    data?.Message ||
+    data?.ErrorMessage ||
+    data?.Error?.Message ||
+    data?.errors?.[0]?.message ||
+    data?.Messages?.[0]?.Errors?.[0]?.ErrorMessage ||
+    `Email provider returned ${status}.`
+  );
 }
 
 async function deliverWithResend({ to, subject, text, html }) {
@@ -43,7 +63,7 @@ async function deliverWithResend({ to, subject, text, html }) {
     throw new Error('RESEND_API_KEY is not configured.');
   }
 
-  const payload = await postJson(
+  const { data } = await postJson(
     RESEND_ENDPOINT,
     { Authorization: `Bearer ${env.resendApiKey}` },
     {
@@ -55,7 +75,7 @@ async function deliverWithResend({ to, subject, text, html }) {
     }
   );
 
-  return { providerId: payload?.id || '' };
+  return { providerId: data?.id || '' };
 }
 
 async function deliverWithBrevo({ to, subject, text, html }) {
@@ -64,7 +84,7 @@ async function deliverWithBrevo({ to, subject, text, html }) {
   }
 
   const sender = parseSender(env.emailFrom);
-  const payload = await postJson(
+  const { data } = await postJson(
     BREVO_ENDPOINT,
     { 'api-key': env.brevoApiKey, accept: 'application/json' },
     {
@@ -76,7 +96,40 @@ async function deliverWithBrevo({ to, subject, text, html }) {
     }
   );
 
-  return { providerId: payload?.messageId || '' };
+  return { providerId: data?.messageId || '' };
+}
+
+async function deliverWithMailjet({ to, subject, text, html }) {
+  if (!env.mailjetApiKey || !env.mailjetApiSecret) {
+    throw new Error('MAILJET_API_KEY and MAILJET_API_SECRET are not configured.');
+  }
+
+  const sender = parseSender(env.emailFrom);
+  const basic = Buffer.from(`${env.mailjetApiKey}:${env.mailjetApiSecret}`).toString('base64');
+  const { data } = await postJson(
+    MAILJET_ENDPOINT,
+    { Authorization: `Basic ${basic}` },
+    {
+      Messages: [
+        {
+          From: { Email: sender.email, Name: sender.name },
+          To: [{ Email: to }],
+          Subject: subject,
+          TextPart: text || undefined,
+          HTMLPart: html || undefined,
+        },
+      ],
+      SandboxMode: false,
+    }
+  );
+
+  const result = data?.Messages?.[0];
+  if (result?.Status && result.Status !== 'success') {
+    const reason = result.Errors?.map((item) => item.ErrorMessage).filter(Boolean).join('; ');
+    throw new Error(reason || 'Mailjet rejected the message.');
+  }
+
+  return { providerId: result?.To?.[0]?.MessageID || '' };
 }
 
 /**
@@ -133,7 +186,16 @@ export async function sendEmail({ to, subject, text = '', html = '', userId = nu
       return record;
     }
 
-    throw new Error(`Unknown EMAIL_TRANSPORT "${transport}". Use console, resend, brevo or off.`);
+    if (transport === 'mailjet') {
+      const { providerId } = await deliverWithMailjet({ to, subject, text, html });
+      if (record) {
+        record.providerId = providerId;
+        await record.save().catch(() => {});
+      }
+      return record;
+    }
+
+    throw new Error(`Unknown EMAIL_TRANSPORT "${transport}". Use console, resend, brevo, mailjet or off.`);
   } catch (error) {
     const message = error.name === 'AbortError' ? 'Email provider timed out.' : error.message;
     console.error(`[email] Delivery failed → ${to}: ${message}`);

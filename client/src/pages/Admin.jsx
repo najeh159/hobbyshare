@@ -487,8 +487,8 @@ export default function Admin() {
         <section className="mt-6">
           <div className="rounded-2xl border border-line bg-lime-soft/40 px-4 py-3 text-[11px] leading-5 text-ink/70">
             Emails mirror in-app notifications and respect each member&apos;s email preference. The
-            default console transport logs locally; set <code>EMAIL_TRANSPORT=brevo</code> (or{' '}
-            <code>resend</code>) with a provider key to deliver for real.
+            default console transport logs locally; set <code>EMAIL_TRANSPORT=mailjet</code> (or{' '}
+            <code>brevo</code> / <code>resend</code>) with a provider key to deliver for real.
           </div>
 
           {loading ? (

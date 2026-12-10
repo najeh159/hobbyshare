@@ -61,6 +61,8 @@ export const env = {
   emailFrom: process.env.EMAIL_FROM || 'HobbyShare <notifications@hobbyshare.eu>',
   resendApiKey: process.env.RESEND_API_KEY || '',
   brevoApiKey: process.env.BREVO_API_KEY || '',
+  mailjetApiKey: process.env.MAILJET_API_KEY || '',
+  mailjetApiSecret: process.env.MAILJET_API_SECRET || '',
   uploadDir: path.resolve(__dirname, '../..', process.env.UPLOAD_DIR || 'uploads'),
   clientDist: path.resolve(__dirname, '../../../client/dist'),
 };
@@ -71,6 +73,11 @@ if (emailTransport === 'resend' && !env.resendApiKey) {
 }
 if (emailTransport === 'brevo' && !env.brevoApiKey) {
   console.warn('[email] EMAIL_TRANSPORT=brevo but BREVO_API_KEY is empty; deliveries will fail.');
+}
+if (emailTransport === 'mailjet' && (!env.mailjetApiKey || !env.mailjetApiSecret)) {
+  console.warn(
+    '[email] EMAIL_TRANSPORT=mailjet but MAILJET_API_KEY/MAILJET_API_SECRET are incomplete; deliveries will fail.'
+  );
 }
 
 export const AUTH_COOKIE = 'hs_token';

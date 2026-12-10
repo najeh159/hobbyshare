@@ -15,7 +15,7 @@ A European peer-to-peer marketplace for renting hobby equipment. HobbyShare is a
 - **Rental workflow** — pending → accepted / rejected / cancelled → completed. Owners approve requests, overlapping pending requests are automatically declined, and accepted dates are blocked for everyone else.
 - **Saved gear** — heart any listing, compare it later in the dashboard, and see how many members saved each item.
 - **Private messaging** — one thread per rental, available to the renter and owner, with unread counts and in-app notifications. No phone numbers required.
-- **Notifications** — a live bell and dedicated inbox for requests, messages, reviews, moderation and reports, mirrored by transactional email. The default console transport keeps a demo outbox in the admin console; Resend delivery is one env variable away, and every member can opt out in profile settings.
+- **Notifications** — a live bell and dedicated inbox for requests, messages, reviews, moderation and reports, mirrored by transactional email. The default console transport keeps a demo outbox in the admin console; real delivery is one HTTPS-API provider away (Mailjet, Brevo or Resend), and every member can opt out in profile settings.
 - **Owner controls** — pause and reactivate listings, block specific date ranges for trips or repairs, and see views and saves per listing.
 - **Dashboards** — manage listings, saved gear, messages, incoming requests, outgoing requests, active rentals, history, reviews and profile settings.
 - **Listing management** — create and edit listings with validated fields and up to six uploaded photos, previews and deletion protection while rentals are active.
@@ -36,7 +36,7 @@ A European peer-to-peer marketplace for renting hobby equipment. HobbyShare is a
 | Backend    | Node.js 20+, Express 4, Mongoose 9, Zod 4, JWT, bcryptjs           |
 | Database   | MongoDB (local or Atlas)                                           |
 | Uploads    | Multer, stored in `server/uploads`                                 |
-| Email      | Console outbox (default), Brevo or Resend HTTP API                 |
+| Email      | Console outbox (default), Mailjet/Brevo/Resend HTTPS API          |
 | Tooling    | npm workspaces, concurrently, nodemon                              |
 
 ---
@@ -92,7 +92,7 @@ EMAIL_FROM=HobbyShare <notifications@hobbyshare.eu>
 APP_URL=http://localhost:5173
 ```
 
-`EMAIL_TRANSPORT` defaults to `console`, which logs emails locally and records them in the admin outbox — no provider key needed. For real delivery use `EMAIL_TRANSPORT=brevo` with a `BREVO_API_KEY` and a verified sender address (free, no domain required), or `EMAIL_TRANSPORT=resend` with a verified domain. Use `off` to disable delivery.
+`EMAIL_TRANSPORT` defaults to `console`, which logs emails locally and records them in the admin outbox — no provider key needed. For real delivery use `EMAIL_TRANSPORT=mailjet` with an API key and secret (free, no domain required), `brevo` with a `BREVO_API_KEY`, or `resend` with a verified domain. Use `off` to disable delivery.
 
 Use a long random `JWT_SECRET` outside local development. For Atlas, replace `MONGODB_URI` with your cluster URI, for example:
 
@@ -240,7 +240,7 @@ If the script reports `querySrv ECONNREFUSED`, your local DNS refuses SRV lookup
 | Free web service sleeps after ~15 min | First visit takes ~30–60 s to wake | Expected on free; upgrade to remove |
 | Ephemeral filesystem | Photos uploaded to `/uploads` disappear on redeploy/restart | Use external image URLs, or add object storage (Cloudinary/S3 free tier) |
 | Atlas M0: 512 MB, no backups | Small dataset, no automatic restore | Keep demo data small; export manually |
-| Email sending | `console` only records email in the admin outbox; Resend needs a verified domain | Use Brevo free with a verified sender, or verify a domain for Resend |
+| Email sending | `console` only records email in the admin outbox; free Render services cannot use SMTP ports | Use a free HTTPS API provider (Mailjet) with a verified sender |
 | Single API instance | Booking overlap lock is in-process | Fine for one Render instance |
 
 ### Rotating the database password
@@ -262,24 +262,30 @@ Emails are sent from `createNotification`, so every booking request, message, re
 | `EMAIL_TRANSPORT` | Behaviour |
 | --- | --- |
 | `console` (default) | Logs the email and stores it in the outbox; nothing is delivered |
-| `brevo` | Delivers through the Brevo HTTP API; needs `BREVO_API_KEY` and a verified sender |
+| `mailjet` | Delivers through the Mailjet HTTP API; needs `MAILJET_API_KEY` + `MAILJET_API_SECRET` and a verified sender |
+| `brevo` | Delivers through the Brevo HTTP API; needs `BREVO_API_KEY` and a verified, activated sender |
 | `resend` | Delivers through the Resend HTTP API; needs `RESEND_API_KEY` and a verified domain |
 | `off` | Records messages as `skipped` and sends nothing |
 
-### Free delivery with Brevo (no domain needed)
+> **Why no SMTP / Gmail?** Render blocks outbound traffic on ports 25, 465 and 587 for free web services (since 26 Sep 2025). Gmail, Hostinger, Zoho and any other SMTP relay will time out there. Only HTTPS APIs on port 443 work on the free plan, which is what the transports above use.
 
-1. Create a free account at <https://www.brevo.com> (300 emails/day; account activation may ask for a phone number).
-2. **Senders, Domains & Dedicated IPs → Senders → Add a sender**, enter an address you control and confirm the verification code.
-3. **SMTP & API → API Keys → Generate a new API key** and copy it.
+### Free delivery with Mailjet (no domain needed)
+
+Free forever at 6,000 emails/month (200/day), verified sender address, HTTPS API.
+
+1. Create an account at <https://www.mailjet.com> and complete the short onboarding form.
+2. **Account → Sender addresses & domains → Add a sender address**, enter an address you control, then click the link in the verification email.
+3. **Account → API keys → Create a new key**. Copy both the **API key** and the **secret key**.
 4. Set these in Render (or `server/.env`):
 
    ```dotenv
-   EMAIL_TRANSPORT=brevo
-   BREVO_API_KEY=xkeysib-…
+   EMAIL_TRANSPORT=mailjet
+   MAILJET_API_KEY=…
+   MAILJET_API_SECRET=…
    EMAIL_FROM=Your Name <your-verified@address>
    ```
 
-5. Redeploy. Register a test account or use the helper:
+5. Redeploy, then test:
 
    ```bat
    set EMAIL_TO=you@example.com
@@ -288,9 +294,9 @@ Emails are sent from `createNotification`, so every booking request, message, re
 
    It prints the outbox status, provider id or provider error. The admin **Emails** tab shows the same record.
 
-Resend remains available if you own a domain: verify the domain, then set `EMAIL_TRANSPORT=resend` and `RESEND_API_KEY`. Without a verified domain Resend can only deliver to the account owner's address, which is why Brevo is the simpler free option.
+Brevo (`brevo` + `BREVO_API_KEY`) and Resend (`resend` + `RESEND_API_KEY`, verified domain) are also wired in. Resend without a verified domain can only deliver to the account owner's address.
 
-Deliverability tip: `EMAIL_FROM` must exactly match the verified sender. A Gmail address works but may land in spam; authenticating a domain (SPF/DKIM) is better once you have one.
+Deliverability tip: `EMAIL_FROM` must exactly match the verified sender, or the provider rejects the message. A Gmail address works but may land in spam; authenticating a domain (SPF/DKIM) is better once you have one.
 
 ---
 
@@ -478,8 +484,10 @@ Authenticated requests use the `hs_token` cookie, set automatically by login and
 | `CLIENT_ORIGIN` | `RENDER_EXTERNAL_URL` or `http://localhost:5173` | Allowed CORS origin                        |
 | `APP_URL`       | `RENDER_EXTERNAL_URL`, else `CLIENT_ORIGIN` | Public app URL used in email links               |
 | `UPLOAD_DIR`    | `uploads`                                   | Upload directory, relative to `server/`          |
-| `EMAIL_TRANSPORT`| `console`                                  | `console`, `brevo`, `resend` or `off`            |
+| `EMAIL_TRANSPORT`| `console`                                  | `console`, `mailjet`, `brevo`, `resend` or `off` |
 | `EMAIL_FROM`    | `HobbyShare <notifications@hobbyshare.eu>`  | Sender name and address                          |
+| `MAILJET_API_KEY`| —                                          | Required when `EMAIL_TRANSPORT=mailjet`          |
+| `MAILJET_API_SECRET`| —                                       | Required when `EMAIL_TRANSPORT=mailjet`          |
 | `RESEND_API_KEY`| —                                           | Required when `EMAIL_TRANSPORT=resend`           |
 | `BREVO_API_KEY` | —                                           | Required when `EMAIL_TRANSPORT=brevo`            |
 
@@ -533,7 +541,7 @@ Deliberately out of scope:
 
 Also note:
 
-- Email notifications mirror in-app events. The default transport logs to the console and the admin outbox; real delivery needs `EMAIL_TRANSPORT=brevo` with a verified sender (free, no domain) or `EMAIL_TRANSPORT=resend` with a verified domain. Push notifications are not implemented.
+- Email notifications mirror in-app events. The default transport logs to the console and the admin outbox; real delivery needs a free HTTPS API provider — `EMAIL_TRANSPORT=mailjet` with a verified sender is the simplest. Push notifications are not implemented.
 - Email is sent immediately from the API process. For high volume, replace this with a queue/worker so provider latency and retries are isolated from user requests.
 - FX rates are indicative and static.
 - Booking overlap protection uses a per-listing in-process lock, which is sufficient for a single API instance; a multi-instance deployment should use a database-level transaction or distributed lock.
