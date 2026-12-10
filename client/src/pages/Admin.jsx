@@ -574,8 +574,9 @@ export default function Admin() {
           <div className="flex flex-col gap-3 rounded-2xl border border-line bg-lime-soft/40 px-4 py-3 text-[11px] leading-5 text-ink/70 sm:flex-row sm:items-center sm:justify-between">
             <p>
               Emails mirror in-app notifications and respect each member&apos;s email preference. The
-              default console transport logs locally; set <code>EMAIL_TRANSPORT=mailjet</code> (or{' '}
-              <code>brevo</code> / <code>resend</code>) with a provider key to deliver for real.
+              default console transport logs locally; set <code>EMAIL_TRANSPORT=gmail</code> (or{' '}
+              <code>mailjet</code> / <code>brevo</code> / <code>resend</code>) with the matching keys
+              to deliver for real. Gmail sends as your own address without a domain.
             </p>
             <Button
               variant="dark"

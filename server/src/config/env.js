@@ -63,6 +63,9 @@ export const env = {
   brevoApiKey: process.env.BREVO_API_KEY || '',
   mailjetApiKey: process.env.MAILJET_API_KEY || '',
   mailjetApiSecret: process.env.MAILJET_API_SECRET || '',
+  gmailClientId: process.env.GMAIL_CLIENT_ID || '',
+  gmailClientSecret: process.env.GMAIL_CLIENT_SECRET || '',
+  gmailRefreshToken: (process.env.GMAIL_REFRESH_TOKEN || '').trim(),
   uploadDir: path.resolve(__dirname, '../..', process.env.UPLOAD_DIR || 'uploads'),
   clientDist: path.resolve(__dirname, '../../../client/dist'),
 };
@@ -77,6 +80,14 @@ if (emailTransport === 'brevo' && !env.brevoApiKey) {
 if (emailTransport === 'mailjet' && (!env.mailjetApiKey || !env.mailjetApiSecret)) {
   console.warn(
     '[email] EMAIL_TRANSPORT=mailjet but MAILJET_API_KEY/MAILJET_API_SECRET are incomplete; deliveries will fail.'
+  );
+}
+if (
+  emailTransport === 'gmail' &&
+  (!env.gmailClientId || !env.gmailClientSecret || !env.gmailRefreshToken)
+) {
+  console.warn(
+    '[email] EMAIL_TRANSPORT=gmail but GMAIL_CLIENT_ID/GMAIL_CLIENT_SECRET/GMAIL_REFRESH_TOKEN are incomplete; deliveries will fail. Run `npm run gmail-auth` to create the refresh token.'
   );
 }
 

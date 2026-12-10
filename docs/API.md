@@ -807,12 +807,13 @@ Email is best-effort: delivery happens asynchronously and a provider failure nev
 | Value     | Behaviour                                                                      |
 | --------- | ------------------------------------------------------------------------------ |
 | `console` | Default. Logs the message locally and records it in the admin outbox. No key.   |
-| `mailjet` | Delivers through the Mailjet HTTPS API; requires `MAILJET_API_KEY`, `MAILJET_API_SECRET` and a verified `EMAIL_FROM` sender. |
+| `gmail`   | Sends through the Gmail API as `EMAIL_FROM`; requires `GMAIL_CLIENT_ID`, `GMAIL_CLIENT_SECRET` and `GMAIL_REFRESH_TOKEN` (created by `npm run gmail-auth`). |
+| `mailjet` | Delivers through the Mailjet HTTPS API; requires `MAILJET_API_KEY`, `MAILJET_API_SECRET` and a verified `EMAIL_FROM` sender/domain. |
 | `brevo`   | Delivers through the Brevo HTTPS API; requires `BREVO_API_KEY` and a verified `EMAIL_FROM` sender. |
 | `resend`  | Delivers through the Resend HTTPS API; requires `RESEND_API_KEY` and `EMAIL_FROM`.|
 | `off`     | Sends nothing and records the message with status `skipped`.                    |
 
-SMTP transports are intentionally omitted: free Render web services cannot reach ports 25, 465 or 587.
+SMTP transports are intentionally omitted: free Render web services cannot reach ports 25, 465 or 587. The Gmail API is HTTP-based and works there; it sends from the authenticated Gmail account, so `EMAIL_FROM` must match it (or a configured alias).
 
 Every attempt is stored as an `EmailMessage` for the admin outbox. Messages use the status `sent`, `failed` or `skipped`.
 
@@ -1150,7 +1151,7 @@ Requires an admin session. Returns the transactional email outbox, newest first.
 }
 ```
 
-`status` is `sent`, `failed` or `skipped`. `provider` is `console`, `mailjet`, `brevo`, `resend` or `off`. Failed deliveries include the provider error message.
+`status` is `sent`, `failed` or `skipped`. `provider` is `console`, `gmail`, `mailjet`, `brevo`, `resend` or `off`. Failed deliveries include the provider error message; `providerId` carries the Gmail/Mailjet/Brevo message id when the provider returns one.
 
 **Errors:** `401`, `403` not an admin.
 

@@ -23,10 +23,16 @@ services:
         generateValue: true
       - key: JWT_EXPIRES_IN
         value: 7d
-      # console (default), brevo, resend or off — set in the dashboard.
+      # console (default), gmail, mailjet, brevo, resend or off — set in the dashboard.
       - key: EMAIL_TRANSPORT
         sync: false
       - key: EMAIL_FROM
+        sync: false
+      - key: GMAIL_CLIENT_ID
+        sync: false
+      - key: GMAIL_CLIENT_SECRET
+        sync: false
+      - key: GMAIL_REFRESH_TOKEN
         sync: false
       - key: BREVO_API_KEY
         sync: false

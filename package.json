@@ -17,6 +17,7 @@
     "create-admin": "npm run create-admin -w server",
     "make-owner": "npm run create-admin -w server -- --owner",
     "test-email": "npm run test-email -w server",
+    "gmail-auth": "npm run gmail-auth -w server",
     "smoke": "node server/scripts/smoke.mjs"
   },
   "devDependencies": {

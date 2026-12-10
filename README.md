@@ -15,7 +15,7 @@ A European peer-to-peer marketplace for renting hobby equipment. HobbyShare is a
 - **Rental workflow** — pending → accepted / rejected / cancelled → completed. Owners approve requests, overlapping pending requests are automatically declined, and accepted dates are blocked for everyone else.
 - **Saved gear** — heart any listing, compare it later in the dashboard, and see how many members saved each item.
 - **Private messaging** — one thread per rental, available to the renter and owner, with unread counts and in-app notifications. No phone numbers required.
-- **Notifications** — a live bell and dedicated inbox for requests, messages, reviews, moderation and reports, mirrored by transactional email. The default console transport keeps a demo outbox in the admin console; real delivery is one HTTPS-API provider away (Mailjet, Brevo or Resend), and every member can opt out in profile settings.
+- **Notifications** — a live bell and dedicated inbox for requests, messages, reviews, moderation and reports, mirrored by transactional email. The default console transport keeps a demo outbox in the admin console; real delivery works through the free Gmail API as your own address, or through Mailjet/Brevo/Resend, and every member can opt out in profile settings.
 - **Owner controls** — pause and reactivate listings, block specific date ranges for trips or repairs, and see views and saves per listing.
 - **Dashboards** — manage listings, saved gear, messages, incoming requests, outgoing requests, active rentals, history, reviews and profile settings.
 - **Listing management** — create and edit listings with validated fields and up to six uploaded photos, previews and deletion protection while rentals are active.
@@ -36,7 +36,7 @@ A European peer-to-peer marketplace for renting hobby equipment. HobbyShare is a
 | Backend    | Node.js 20+, Express 4, Mongoose 9, Zod 4, JWT, bcryptjs           |
 | Database   | MongoDB (local or Atlas)                                           |
 | Uploads    | Multer, stored in `server/uploads`                                 |
-| Email      | Console outbox (default), Mailjet/Brevo/Resend HTTPS API          |
+| Email      | Console outbox (default), Gmail API (own address), Mailjet/Brevo/Resend HTTPS API |
 | Tooling    | npm workspaces, concurrently, nodemon                              |
 
 ---
@@ -92,7 +92,7 @@ EMAIL_FROM=HobbyShare <notifications@hobbyshare.eu>
 APP_URL=http://localhost:5173
 ```
 
-`EMAIL_TRANSPORT` defaults to `console`, which logs emails locally and records them in the admin outbox — no provider key needed. For real delivery use `EMAIL_TRANSPORT=mailjet` with an API key and secret (free, no domain required), `brevo` with a `BREVO_API_KEY`, or `resend` with a verified domain. Use `off` to disable delivery.
+`EMAIL_TRANSPORT` defaults to `console`, which logs emails locally and records them in the admin outbox — no provider key needed. For real delivery from your own Gmail address use `EMAIL_TRANSPORT=gmail` (free, no domain, see [Email delivery](#email-delivery)), or use `mailjet` with an API key and secret, `brevo` with a `BREVO_API_KEY`, or `resend` with a verified domain. Use `off` to disable delivery.
 
 Use a long random `JWT_SECRET` outside local development. For Atlas, replace `MONGODB_URI` with your cluster URI, for example:
 
@@ -165,6 +165,7 @@ Run these from the repository root:
 | `npm run create-admin` | Create or promote an admin from `ADMIN_*` env vars (safe in production) |
 | `npm run make-owner` | Promote an existing account to the single owner role            |
 | `npm run test-email` | Send one test email through the configured provider            |
+| `npm run gmail-auth` | Create a Gmail API refresh token for `EMAIL_TRANSPORT=gmail`   |
 | `npm run build`     | Build the frontend into `client/dist`                              |
 | `npm start`         | Start the API and serve `client/dist` if it exists                 |
 | `npm run smoke`     | API smoke test script (`server/scripts/smoke.mjs`)                 |
@@ -265,7 +266,7 @@ Day-to-day, open **Admin → Admins**: type a member's email to grant access, th
 | Free web service sleeps after ~15 min | First visit takes ~30–60 s to wake | Expected on free; upgrade to remove |
 | Ephemeral filesystem | Photos uploaded to `/uploads` disappear on redeploy/restart | Use external image URLs, or add object storage (Cloudinary/S3 free tier) |
 | Atlas M0: 512 MB, no backups | Small dataset, no automatic restore | Keep demo data small; export manually |
-| Email sending | `console` only records email in the admin outbox; free Render services cannot use SMTP ports | Use a free HTTPS API provider (Mailjet) with a verified sender |
+| Email sending | `console` only records email in the admin outbox; free Render services cannot use SMTP ports | Use the Gmail API (free, your own address) or another HTTPS API provider |
 | Single API instance | Booking overlap lock is in-process | Fine for one Render instance |
 
 ### Rotating the database password
@@ -287,19 +288,65 @@ Emails are sent from `createNotification`, so every booking request, message, re
 | `EMAIL_TRANSPORT` | Behaviour |
 | --- | --- |
 | `console` (default) | Logs the email and stores it in the outbox; nothing is delivered |
+| `gmail` | Sends through the Gmail API as your own address; needs `GMAIL_CLIENT_ID`, `GMAIL_CLIENT_SECRET` and `GMAIL_REFRESH_TOKEN` |
 | `mailjet` | Delivers through the Mailjet HTTP API; needs `MAILJET_API_KEY` + `MAILJET_API_SECRET` and a verified sender |
 | `brevo` | Delivers through the Brevo HTTP API; needs `BREVO_API_KEY` and a verified, activated sender |
 | `resend` | Delivers through the Resend HTTP API; needs `RESEND_API_KEY` and a verified domain |
 | `off` | Records messages as `skipped` and sends nothing |
 
-> **Why no SMTP / Gmail?** Render blocks outbound traffic on ports 25, 465 and 587 for free web services (since 26 Sep 2025). Gmail, Hostinger, Zoho and any other SMTP relay will time out there. Only HTTPS APIs on port 443 work on the free plan, which is what the transports above use.
+> **Why no SMTP?** Render blocks outbound traffic on ports 25, 465 and 587 for free web services (since 26 Sep 2025). Any SMTP relay times out there — including Gmail's. Only HTTPS APIs on port 443 work on the free plan, which is what the transports above use. The Gmail *API* is not SMTP: it runs on 443 and sends as your real mailbox.
 
-### Free delivery with Mailjet (no domain needed)
+### Free delivery with your own Gmail (no domain needed)
 
-Free forever at 6,000 emails/month (200/day), verified sender address, HTTPS API.
+The Gmail API sends through Google itself, so SPF/DKIM are Google's own and the mail arrives as normal Gmail — unlike a third-party relay claiming to be `@gmail.com`. It is free and needs no domain, but it needs a one-time Google Cloud setup (about 10 minutes).
+
+1. <https://console.cloud.google.com> → project selector → **New project** → name it `hobbyshare-mail` → **Create**, then select it.
+2. **APIs & Services → Library** → search **Gmail API** → **Enable**.
+3. **APIs & Services → OAuth consent screen** (a.k.a. *Google Auth Platform*):
+   - User type **External** → **Create**.
+   - App name `HobbyShare`; user support email and developer contact = your address → **Save and continue**.
+   - **Data access → Add or remove scopes** → tick `https://www.googleapis.com/auth/gmail.send` → **Update** → **Save and continue**.
+   - **Test users → Add users** → your Gmail → **Save**.
+   - Click **Publish app → Confirm**. If you leave the app in *Testing*, Google deletes the refresh token after 7 days and email stops. Unverified apps still show a one-time consent warning and are capped at 100 Google accounts, which is irrelevant for a single owner.
+4. **APIs & Services → Credentials → Create credentials → OAuth client ID** → application type **Desktop app** → **Create**. Copy the **Client ID** and **Client secret**.
+5. On your machine, in the project root:
+
+   ```bash
+   npm run gmail-auth
+   ```
+
+   Paste the client ID and secret when asked. The browser opens Google's consent screen; pick the sending account, and if Google warns the app is unverified choose **Advanced → Go to HobbyShare (unsafe)** and allow sending. The script prints these four lines:
+
+   ```dotenv
+   EMAIL_TRANSPORT=gmail
+   GMAIL_CLIENT_ID=…
+   GMAIL_CLIENT_SECRET=…
+   GMAIL_REFRESH_TOKEN=…
+   ```
+
+6. Render → your service → **Environment**: set those four values plus `EMAIL_FROM` to the same Gmail address, then **Save changes**:
+
+   ```dotenv
+   EMAIL_FROM=HobbyShare <you@gmail.com>
+   ```
+
+   For local development put the same lines in `server/.env`.
+7. Open **Admin → Emails → Send test email**. The toast reports `sent` with the real provider message id, and the mail lands in the Gmail inbox.
+
+Notes:
+
+- Consumer Gmail accounts can send to roughly 500 recipients per day — far above this app's volume. Google Cloud's Gmail API quota is separate and generous.
+- `EMAIL_FROM` must be the account you approved (or an alias configured under Gmail → *Send mail as*). Anything else fails with *You may not send from that address*.
+- `invalid_grant` in the outbox means the refresh token was revoked (password change, manual revoke, or a Testing-mode app). Run `npm run gmail-auth` again and update `GMAIL_REFRESH_TOKEN`. The token does not expire otherwise.
+- The refresh token lets its holder send mail as you: keep it in Render's environment, never commit it.
+- No app password or 2-Step Verification is involved; that is only needed for SMTP, which Render cannot reach.
+
+### Free delivery with Mailjet (requires a domain)
+
+Free forever at 6,000 emails/month (200/day), HTTPS API. Mailjet no longer accepts free mailbox domains (`gmail.com`, `hotmail.com`, `yahoo.com`, …) as sender addresses — use the Gmail transport above, or a domain you own here.
 
 1. Create an account at <https://www.mailjet.com> and complete the short onboarding form.
-2. **Account → Sender addresses & domains → Add a sender address**, enter an address you control, then click the link in the verification email.
+2. **Account → Sender addresses & domains**: either validate a **domain you own** (add the SPF/DKIM records Mailjet shows), or add a sender address on that domain.
 3. **Account → API keys → Create a new key**. Copy both the **API key** and the **secret key**.
 4. Set these in Render (or `server/.env`):
 
@@ -323,7 +370,7 @@ Free forever at 6,000 emails/month (200/day), verified sender address, HTTPS API
 
 Brevo (`brevo` + `BREVO_API_KEY`) and Resend (`resend` + `RESEND_API_KEY`, verified domain) are also wired in. Resend without a verified domain can only deliver to the account owner's address.
 
-Deliverability tip: `EMAIL_FROM` must exactly match the verified sender, or the provider rejects the message. A Gmail address works but may land in spam; authenticating a domain (SPF/DKIM) is better once you have one.
+Deliverability tip: `EMAIL_FROM` must exactly match the verified sender/domain, or the provider rejects the message. Authenticating a domain (SPF/DKIM) is what keeps mail out of spam.
 
 ---
 
@@ -511,8 +558,11 @@ Authenticated requests use the `hs_token` cookie, set automatically by login and
 | `CLIENT_ORIGIN` | `RENDER_EXTERNAL_URL` or `http://localhost:5173` | Allowed CORS origin                        |
 | `APP_URL`       | `RENDER_EXTERNAL_URL`, else `CLIENT_ORIGIN` | Public app URL used in email links               |
 | `UPLOAD_DIR`    | `uploads`                                   | Upload directory, relative to `server/`          |
-| `EMAIL_TRANSPORT`| `console`                                  | `console`, `mailjet`, `brevo`, `resend` or `off` |
+| `EMAIL_TRANSPORT`| `console`                                  | `console`, `gmail`, `mailjet`, `brevo`, `resend` or `off` |
 | `EMAIL_FROM`    | `HobbyShare <notifications@hobbyshare.eu>`  | Sender name and address                          |
+| `GMAIL_CLIENT_ID`| —                                          | Required when `EMAIL_TRANSPORT=gmail`            |
+| `GMAIL_CLIENT_SECRET`| —                                      | Required when `EMAIL_TRANSPORT=gmail`            |
+| `GMAIL_REFRESH_TOKEN`| —                                      | Required when `EMAIL_TRANSPORT=gmail`; made by `npm run gmail-auth` |
 | `MAILJET_API_KEY`| —                                          | Required when `EMAIL_TRANSPORT=mailjet`          |
 | `MAILJET_API_SECRET`| —                                       | Required when `EMAIL_TRANSPORT=mailjet`          |
 | `RESEND_API_KEY`| —                                           | Required when `EMAIL_TRANSPORT=resend`           |
@@ -568,7 +618,7 @@ Deliberately out of scope:
 
 Also note:
 
-- Email notifications mirror in-app events. The default transport logs to the console and the admin outbox; real delivery needs a free HTTPS API provider — `EMAIL_TRANSPORT=mailjet` with a verified sender is the simplest. Push notifications are not implemented.
+- Email notifications mirror in-app events. The default transport logs to the console and the admin outbox; real delivery uses the free Gmail API as your own address (`EMAIL_TRANSPORT=gmail`), or another HTTPS API provider. Push notifications are not implemented.
 - Email is sent immediately from the API process. For high volume, replace this with a queue/worker so provider latency and retries are isolated from user requests.
 - FX rates are indicative and static.
 - Booking overlap protection uses a per-listing in-process lock, which is sufficient for a single API instance; a multi-instance deployment should use a database-level transaction or distributed lock.
