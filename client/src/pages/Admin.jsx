@@ -632,6 +632,7 @@ export default function Admin() {
                   <p className="mt-1 truncate text-[11px] text-muted">
                     To {email.recipientName ? `${email.recipientName} · ` : ''}
                     {email.to} · via {email.provider}
+                    {email.providerId ? ` · id ${email.providerId.slice(0, 10)}…` : ''}
                   </p>
                   {email.error && <p className="mt-1 text-[11px] text-danger">{email.error}</p>}
                 </div>

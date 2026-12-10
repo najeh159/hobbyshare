@@ -264,6 +264,7 @@ export const listEmails = asyncHandler(async (req, res) => {
       type: email.type,
       status: email.status,
       provider: email.provider,
+      providerId: email.providerId || '',
       error: email.error || '',
       createdAt: email.createdAt,
     })),
