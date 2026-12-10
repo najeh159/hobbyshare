@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   CalendarCheck2,
   Check,
+  Crown,
   Eye,
   EyeOff,
   Flag,
@@ -14,6 +15,7 @@ import {
   Sparkles,
   Star,
   Trash2,
+  UserPlus,
   Users,
   X,
 } from 'lucide-react';
@@ -42,6 +44,23 @@ const CATEGORY_FILTERS = [
   { value: 'all', label: 'All' },
 ];
 
+const TABS = [
+  { key: 'reports', label: 'Reports', icon: Flag },
+  { key: 'members', label: 'Members', icon: Users },
+  { key: 'categories', label: 'Categories', icon: Sparkles },
+  { key: 'emails', label: 'Emails', icon: Mail },
+];
+
+const ADMIN_TAB = { key: 'admins', label: 'Admins', icon: Crown };
+
+const PERMISSION_LABELS = {
+  stats: 'Overview numbers',
+  reports: 'Reports & moderation',
+  members: 'Members directory',
+  categories: 'Category requests',
+  emails: 'Email outbox',
+};
+
 export default function Admin() {
   const { user } = useAuth();
   const { refresh: refreshCategories } = useCategories();
@@ -52,43 +71,60 @@ export default function Admin() {
   const [users, setUsers] = useState([]);
   const [emails, setEmails] = useState([]);
   const [categoryRequests, setCategoryRequests] = useState([]);
+  const [admins, setAdmins] = useState([]);
   const [filter, setFilter] = useState('open');
   const [categoryFilter, setCategoryFilter] = useState('pending');
-  const [tab, setTab] = useState('reports');
+  const [tab, setTab] = useState('');
   const [userQuery, setUserQuery] = useState('');
+  const [adminEmail, setAdminEmail] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState('');
   const [reloadKey, setReloadKey] = useState(0);
 
+  const isOwner = user?.role === 'owner';
+  const isStaff = user?.role === 'admin' || isOwner;
+
+  const can = useCallback(
+    (key) => isOwner || (user?.role === 'admin' && user.adminPermissions?.[key] !== false),
+    [isOwner, user]
+  );
+
+  const visibleTabs = useMemo(
+    () => (isStaff ? TABS.filter((item) => can(item.key)) : []).concat(isOwner ? [ADMIN_TAB] : []),
+    [can, isOwner, isStaff]
+  );
+  const activeTab = visibleTabs.some((item) => item.key === tab) ? tab : visibleTabs[0]?.key;
+
   const load = useCallback(async () => {
     setLoading(true);
-    try {
-      const [statsData, reportsData, usersData, emailsData, categoriesData] = await Promise.all([
-        api.get('/admin/stats'),
-        api.get(`/admin/reports?status=${filter}`),
-        api.get('/admin/users'),
-        api.get('/admin/emails?limit=50'),
-        api.get('/admin/category-requests?status=all&limit=100'),
-      ]);
-      setStats(statsData.stats);
-      setReports(reportsData.reports);
-      setUsers(usersData.users);
-      setEmails(emailsData.emails);
-      setCategoryRequests(categoriesData.requests);
-      setError('');
-    } catch (loadError) {
-      setError(loadError.message);
-    } finally {
-      setLoading(false);
+    const jobs = [];
+    if (can('stats')) jobs.push(api.get('/admin/stats').then((data) => setStats(data.stats)));
+    if (can('reports')) {
+      jobs.push(api.get(`/admin/reports?status=${filter}`).then((data) => setReports(data.reports)));
     }
-  }, [filter]);
+    if (can('members')) jobs.push(api.get('/admin/users').then((data) => setUsers(data.users)));
+    if (can('emails')) jobs.push(api.get('/admin/emails?limit=50').then((data) => setEmails(data.emails)));
+    if (can('categories')) {
+      jobs.push(
+        api
+          .get('/admin/category-requests?status=all&limit=100')
+          .then((data) => setCategoryRequests(data.requests))
+      );
+    }
+    if (isOwner) jobs.push(api.get('/admin/admins').then((data) => setAdmins(data.admins)));
+
+    const results = await Promise.allSettled(jobs);
+    const failure = results.find((result) => result.status === 'rejected');
+    setError(failure ? failure.reason?.message || 'Could not load the console.' : '');
+    setLoading(false);
+  }, [can, filter, isOwner]);
 
   useEffect(() => {
     load();
   }, [load, reloadKey]);
 
-  if (user && user.role !== 'admin') {
+  if (user && !isStaff) {
     return (
       <div className="container-page py-16">
         <EmptyState
@@ -143,6 +179,50 @@ export default function Admin() {
     }
   }
 
+  async function addAdmin(event) {
+    event.preventDefault();
+    if (!adminEmail.trim()) return;
+    setBusy('admin:add');
+    try {
+      const data = await api.post('/admin/admins', { email: adminEmail.trim() });
+      setAdmins((current) => [...current.filter((item) => item.id !== data.admin.id), data.admin]);
+      setAdminEmail('');
+      toast.success(`${data.admin.name} can now open the admin console.`);
+    } catch (actionError) {
+      toast.error(actionError.message);
+    } finally {
+      setBusy('');
+    }
+  }
+
+  async function togglePermission(admin, key) {
+    const next = { ...admin.permissions, [key]: !admin.permissions[key] };
+    setBusy(`admin:${admin.id}:${key}`);
+    try {
+      const data = await api.patch(`/admin/admins/${admin.id}`, { permissions: next });
+      setAdmins((current) => current.map((item) => (item.id === data.admin.id ? data.admin : item)));
+      toast.success(`${admin.name}: ${PERMISSION_LABELS[key]} ${next[key] ? 'on' : 'off'}.`);
+    } catch (actionError) {
+      toast.error(actionError.message);
+    } finally {
+      setBusy('');
+    }
+  }
+
+  async function removeAdmin(admin) {
+    setBusy(`admin:${admin.id}:remove`);
+    try {
+      await api.delete(`/admin/admins/${admin.id}`);
+      setAdmins((current) => current.filter((item) => item.id !== admin.id));
+      toast.success(`${admin.name} is back to a member account.`);
+      await load();
+    } catch (actionError) {
+      toast.error(actionError.message);
+    } finally {
+      setBusy('');
+    }
+  }
+
   const filteredUsers = users.filter((item) => {
     if (!userQuery.trim()) return true;
     const needle = userQuery.trim().toLowerCase();
@@ -184,84 +264,72 @@ export default function Admin() {
         </div>
       )}
 
-      <div className="mt-7 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {loading && !stats
-          ? [0, 1, 2, 3].map((row) => <Skeleton key={row} className="h-24 rounded-2xl" />)
-          : stats && (
-              <>
-                <StatCard icon={Users} label="Members" value={stats.users} note={`+${stats.newUsers} this week`} />
-                <StatCard
-                  icon={Package}
-                  label="Live listings"
-                  value={stats.activeListings}
-                  note={`${stats.listings} total`}
-                />
-                <StatCard
-                  icon={CalendarCheck2}
-                  label="Active rentals"
-                  value={stats.activeBookings}
-                  note={`${stats.bookings} all time`}
-                />
-                <StatCard
-                  icon={Flag}
-                  label="Open reports"
-                  value={stats.openReports}
-                  note={stats.openReports ? 'Needs attention' : 'All clear'}
-                  highlight={stats.openReports > 0}
-                />
-              </>
-            )}
-      </div>
+      {can('stats') && (
+        <div className="mt-7 grid grid-cols-2 gap-3 lg:grid-cols-4">
+          {loading && !stats
+            ? [0, 1, 2, 3].map((row) => <Skeleton key={row} className="h-24 rounded-2xl" />)
+            : stats && (
+                <>
+                  <StatCard icon={Users} label="Members" value={stats.users} note={`+${stats.newUsers} this week`} />
+                  <StatCard
+                    icon={Package}
+                    label="Live listings"
+                    value={stats.activeListings}
+                    note={`${stats.listings} total`}
+                  />
+                  <StatCard
+                    icon={CalendarCheck2}
+                    label="Active rentals"
+                    value={stats.activeBookings}
+                    note={`${stats.bookings} all time`}
+                  />
+                  <StatCard
+                    icon={Flag}
+                    label="Open reports"
+                    value={stats.openReports}
+                    note={stats.openReports ? 'Needs attention' : 'All clear'}
+                    highlight={stats.openReports > 0}
+                  />
+                </>
+              )}
+        </div>
+      )}
 
-      <div className="mt-7 flex gap-1 rounded-2xl border border-line bg-surface p-1.5">
-        <button
-          type="button"
-          onClick={() => setTab('reports')}
-          className={`flex flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold transition ${
-            tab === 'reports' ? 'bg-ink text-bone' : 'text-muted hover:bg-bone hover:text-ink'
-          }`}
-        >
-          <Flag size={15} /> Reports
-        </button>
-        <button
-          type="button"
-          onClick={() => setTab('users')}
-          className={`flex flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold transition ${
-            tab === 'users' ? 'bg-ink text-bone' : 'text-muted hover:bg-bone hover:text-ink'
-          }`}
-        >
-          <Users size={15} /> Members
-        </button>
-        <button
-          type="button"
-          onClick={() => setTab('categories')}
-          className={`flex flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold transition ${
-            tab === 'categories' ? 'bg-ink text-bone' : 'text-muted hover:bg-bone hover:text-ink'
-          }`}
-        >
-          <Sparkles size={15} /> Categories
-          {stats?.pendingCategoryRequests > 0 && (
-            <span
-              className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold ${
-                tab === 'categories' ? 'bg-lime text-ink' : 'bg-danger-soft text-danger'
+      <div className="mt-7 flex flex-wrap gap-1 rounded-2xl border border-line bg-surface p-1.5">
+        {visibleTabs.map((item) => {
+          const Icon = item.icon;
+          const isActive = activeTab === item.key;
+          return (
+            <button
+              key={item.key}
+              type="button"
+              onClick={() => setTab(item.key)}
+              className={`flex flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold transition ${
+                isActive ? 'bg-ink text-bone' : 'text-muted hover:bg-bone hover:text-ink'
               }`}
             >
-              {stats.pendingCategoryRequests}
-            </span>
-          )}
-        </button>
-        <button
-          type="button"
-          onClick={() => setTab('emails')}
-          className={`flex flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold transition ${
-            tab === 'emails' ? 'bg-ink text-bone' : 'text-muted hover:bg-bone hover:text-ink'
-          }`}
-        >
-          <Mail size={15} /> Emails
-        </button>
+              <Icon size={15} /> {item.label}
+              {item.key === 'categories' && stats?.pendingCategoryRequests > 0 && (
+                <span
+                  className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold ${
+                    isActive ? 'bg-lime text-ink' : 'bg-danger-soft text-danger'
+                  }`}
+                >
+                  {stats.pendingCategoryRequests}
+                </span>
+              )}
+            </button>
+          );
+        })}
       </div>
 
-      {tab === 'reports' && (
+      {isStaff && !visibleTabs.length && (
+        <div className="mt-6 rounded-2xl border border-line bg-surface px-4 py-6 text-center text-sm text-muted">
+          Your admin account has no console sections enabled. Ask the owner to grant access.
+        </div>
+      )}
+
+      {activeTab === 'reports' && (
         <section className="mt-6">
           <div className="no-scrollbar flex gap-2 overflow-x-auto pb-1">
             {FILTERS.map((item) => (
@@ -308,7 +376,7 @@ export default function Admin() {
         </section>
       )}
 
-      {tab === 'users' && (
+      {activeTab === 'members' && (
         <section className="mt-6">
           <div className="relative max-w-md">
             <Search size={15} className="absolute left-4 top-1/2 -translate-y-1/2 text-muted" />
@@ -338,9 +406,9 @@ export default function Admin() {
                       >
                         {member.name}
                       </Link>
-                      {member.role === 'admin' && (
+                      {(member.role === 'admin' || member.role === 'owner') && (
                         <span className="rounded-full bg-ink px-2 py-0.5 text-[10px] font-semibold text-lime">
-                          Admin
+                          {member.role === 'owner' ? 'Owner' : 'Admin'}
                         </span>
                       )}
                     </div>
@@ -362,7 +430,7 @@ export default function Admin() {
         </section>
       )}
 
-      {tab === 'categories' && (
+      {activeTab === 'categories' && (
         <section className="mt-6">
           <div className="rounded-2xl border border-line bg-lime-soft/40 px-4 py-3 text-[11px] leading-5 text-ink/70">
             Members can request a missing category from the listing form. Approving one adds it to
@@ -483,7 +551,7 @@ export default function Admin() {
         </section>
       )}
 
-      {tab === 'emails' && (
+      {activeTab === 'emails' && (
         <section className="mt-6">
           <div className="rounded-2xl border border-line bg-lime-soft/40 px-4 py-3 text-[11px] leading-5 text-ink/70">
             Emails mirror in-app notifications and respect each member&apos;s email preference. The
@@ -540,6 +608,96 @@ export default function Admin() {
               ))}
             </div>
           )}
+        </section>
+      )}
+
+      {activeTab === 'admins' && isOwner && (
+        <section className="mt-6">
+          <div className="rounded-2xl border border-line bg-lime-soft/40 px-4 py-3 text-[11px] leading-5 text-ink/70">
+            You are the owner. Only you can add or remove admins and change which console sections
+            they can use. Admins can never promote themselves or touch this tab.
+          </div>
+
+          <form onSubmit={addAdmin} className="mt-4 flex flex-col gap-2 sm:flex-row">
+            <input
+              type="email"
+              value={adminEmail}
+              onChange={(event) => setAdminEmail(event.target.value)}
+              placeholder="member@example.com — must already have an account"
+              className="input-base flex-1"
+            />
+            <Button type="submit" variant="dark" disabled={busy === 'admin:add' || !adminEmail.trim()}>
+              <UserPlus size={15} />
+              {busy === 'admin:add' ? 'Adding…' : 'Add admin'}
+            </Button>
+          </form>
+
+          <div className="mt-4 space-y-3">
+            {admins.map((admin) => {
+              const isOwnerRow = admin.role === 'owner';
+              return (
+                <div key={admin.id} className="rounded-3xl border border-line bg-surface p-4">
+                  <div className="flex flex-wrap items-center gap-3">
+                    <Avatar name={admin.name} src={admin.avatar} size="sm" />
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <p className="truncate text-sm font-semibold">{admin.name}</p>
+                        <span
+                          className={`flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                            isOwnerRow ? 'bg-ink text-lime' : 'bg-bone text-ink'
+                          }`}
+                        >
+                          {isOwnerRow && <Crown size={10} />}
+                          {isOwnerRow ? 'Owner' : 'Admin'}
+                        </span>
+                      </div>
+                      <p className="truncate text-[11px] text-muted">{admin.email}</p>
+                    </div>
+                    {!isOwnerRow && (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        disabled={busy === `admin:${admin.id}:remove`}
+                        onClick={() => removeAdmin(admin)}
+                      >
+                        <Trash2 size={13} />
+                        Remove
+                      </Button>
+                    )}
+                  </div>
+
+                  {isOwnerRow ? (
+                    <p className="mt-3 text-[11px] text-muted">
+                      Full access to every section. This account cannot be removed or restricted.
+                    </p>
+                  ) : (
+                    <div className="mt-3 flex flex-wrap gap-1.5">
+                      {Object.entries(PERMISSION_LABELS).map(([key, label]) => {
+                        const enabled = admin.permissions?.[key] !== false;
+                        const rowBusy = busy === `admin:${admin.id}:${key}`;
+                        return (
+                          <button
+                            key={key}
+                            type="button"
+                            disabled={rowBusy}
+                            onClick={() => togglePermission(admin, key)}
+                            className={`flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium transition ${
+                              enabled
+                                ? 'border-ink/20 bg-lime-soft text-ink'
+                                : 'border-line bg-bone text-muted line-through'
+                            }`}
+                          >
+                            {enabled ? <Check size={11} /> : <X size={11} />}
+                            {label}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
         </section>
       )}
     </div>

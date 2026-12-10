@@ -936,7 +936,78 @@ Requires authentication. Returns the caller's 30 most recent reports.
 
 ## Admin
 
-All `/admin` routes require authentication **and** `role: "admin"`. Non-admins receive `403`.
+All `/admin` routes require authentication, a staff role (`admin` or `owner`), and — for regular admins — the matching section permission. Non-staff receive `403`.
+
+| Role | Meaning |
+| --- | --- |
+| `user` | Normal member |
+| `admin` | Staff account with a subset of the sections below, granted by the owner |
+| `owner` | Single account that manages admins. Always has every permission and cannot be demoted |
+
+Permission keys: `stats`, `reports`, `members`, `categories`, `emails`. A missing key counts as allowed; set it to `false` to revoke.
+
+| Route | Permission |
+| --- | --- |
+| `GET /admin/stats` | `stats` |
+| `GET /admin/reports`, `PATCH /admin/reports/:id` | `reports` |
+| `GET /admin/users` | `members` |
+| `GET /admin/emails` | `emails` |
+| `GET /admin/category-requests`, `PATCH /admin/category-requests/:id` | `categories` |
+| `GET/POST/PATCH/DELETE /admin/admins` | owner only |
+
+### GET `/admin/admins`
+
+Owner only. Returns the owner plus every admin.
+
+```json
+{
+  "admins": [
+    {
+      "id": "68b1…",
+      "name": "Robin Meijer",
+      "email": "robin@example.com",
+      "role": "admin",
+      "permissions": {
+        "stats": true,
+        "reports": true,
+        "members": false,
+        "categories": true,
+        "emails": false
+      },
+      "grantedAt": "2026-12-10T10:00:00.000Z",
+      "grantedBy": { "id": "68a0…", "name": "Najeh" }
+    }
+  ]
+}
+```
+
+### POST `/admin/admins`
+
+Owner only. Promotes an existing member (they must already have an account) and notifies them in-app and by email.
+
+```json
+{ "email": "robin@example.com", "permissions": { "reports": true } }
+```
+
+Omitted permission keys default to `true`. **Errors:** `400` already owner, `401`, `403` not the owner, `404` no member with that email.
+
+### PATCH `/admin/admins/:id`
+
+Owner only. Partial permission update; keys you omit keep their current value.
+
+```json
+{ "permissions": { "emails": false } }
+```
+
+**Errors:** `400` target is the owner or not an admin, `401`, `403`, `404`.
+
+### DELETE `/admin/admins/:id`
+
+Owner only. Demotes the admin back to `user` and notifies them. The owner account cannot be removed (`400`).
+
+```json
+{ "removed": true, "userId": "68b1…" }
+```
 
 ### GET `/admin/stats`
 

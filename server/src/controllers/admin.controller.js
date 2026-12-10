@@ -8,7 +8,12 @@ import {
   Review,
   User,
 } from '../models/index.js';
-import { CATEGORIES, REPORT_STATUSES } from '../constants.js';
+import {
+  ADMIN_PERMISSION_KEYS,
+  CATEGORIES,
+  REPORT_STATUSES,
+  defaultAdminPermissions,
+} from '../constants.js';
 import { ApiError } from '../utils/ApiError.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 import { categoryKey } from '../utils/categories.js';
@@ -326,4 +331,125 @@ export const reviewCategoryRequest = asyncHandler(async (req, res) => {
   });
 
   res.json({ request: serializeCategoryRequest(request) });
+});
+
+/* -------------------------------------------------------------------------- */
+/* Admin management (owner only)                                              */
+/* -------------------------------------------------------------------------- */
+
+function serializeAdminRow(doc) {
+  const grantedBy =
+    doc.adminGrantedBy && typeof doc.adminGrantedBy === 'object' && doc.adminGrantedBy.name
+      ? doc.adminGrantedBy
+      : null;
+  const raw = doc.adminPermissions?.toObject
+    ? doc.adminPermissions.toObject()
+    : doc.adminPermissions;
+  return {
+    id: String(doc._id ?? doc.id),
+    name: doc.name,
+    email: doc.email,
+    avatar: doc.avatar || '',
+    role: doc.role,
+    permissions: { ...defaultAdminPermissions(), ...(raw || {}) },
+    grantedAt: doc.adminGrantedAt || null,
+    grantedBy: grantedBy ? { id: String(grantedBy._id), name: grantedBy.name } : null,
+    createdAt: doc.createdAt,
+  };
+}
+
+export const listAdmins = asyncHandler(async (req, res) => {
+  const admins = await User.find({ role: { $in: ['admin', 'owner'] } })
+    .select('name email avatar role adminPermissions adminGrantedAt adminGrantedBy createdAt')
+    .populate('adminGrantedBy', 'name')
+    .sort({ role: -1, createdAt: 1 })
+    .lean();
+
+  res.json({ admins: admins.map(serializeAdminRow) });
+});
+
+export const addAdmin = asyncHandler(async (req, res) => {
+  const email = String(req.body.email || '').trim().toLowerCase();
+  const target = await User.findOne({ email });
+  if (!target) {
+    throw new ApiError(
+      404,
+      'No member uses that email address. Ask them to register a normal account first.'
+    );
+  }
+  if (target.role === 'owner') {
+    throw new ApiError(400, 'That account already owns this marketplace.');
+  }
+  if (String(target._id) === String(req.user._id)) {
+    throw new ApiError(400, 'You already have full access.');
+  }
+
+  target.role = 'admin';
+  target.adminPermissions = { ...defaultAdminPermissions(), ...(req.body.permissions || {}) };
+  target.adminGrantedAt = new Date();
+  target.adminGrantedBy = req.user._id;
+  await target.save();
+
+  await createNotification({
+    userId: target._id,
+    type: 'system',
+    title: 'You now have admin access',
+    body: 'The marketplace owner added you to the moderation team. Open the admin console to see your sections.',
+    link: '/admin',
+  }).catch(() => {});
+
+  res.status(201).json({ admin: serializeAdminRow(target.toObject()) });
+});
+
+export const updateAdminPermissions = asyncHandler(async (req, res) => {
+  const { id } = req.params;
+  if (!mongoose.isValidObjectId(id)) throw new ApiError(404, 'Admin not found.');
+
+  const target = await User.findById(id);
+  if (!target) throw new ApiError(404, 'Admin not found.');
+  if (target.role === 'owner') {
+    throw new ApiError(400, 'The owner account always has full access.');
+  }
+  if (target.role !== 'admin') throw new ApiError(400, 'That account is not an admin.');
+
+  const current = target.adminPermissions?.toObject
+    ? target.adminPermissions.toObject()
+    : target.adminPermissions || {};
+  const requested = req.body.permissions || {};
+  const next = { ...defaultAdminPermissions(), ...current };
+  for (const key of ADMIN_PERMISSION_KEYS) {
+    if (typeof requested[key] === 'boolean') next[key] = requested[key];
+  }
+  target.adminPermissions = next;
+  await target.save();
+
+  res.json({ admin: serializeAdminRow(target.toObject()) });
+});
+
+export const removeAdmin = asyncHandler(async (req, res) => {
+  const { id } = req.params;
+  if (!mongoose.isValidObjectId(id)) throw new ApiError(404, 'Admin not found.');
+
+  const target = await User.findById(id);
+  if (!target) throw new ApiError(404, 'Admin not found.');
+  if (target.role === 'owner') {
+    throw new ApiError(400, 'The owner account cannot be removed.');
+  }
+  if (target.role !== 'admin') throw new ApiError(400, 'That account is not an admin.');
+
+  target.role = 'user';
+  target.adminPermissions = defaultAdminPermissions();
+  target.adminGrantedAt = null;
+  target.adminGrantedBy = null;
+  await target.save();
+
+  await createNotification({
+    userId: target._id,
+    type: 'system',
+    title: 'Your admin access was removed',
+    body: 'You can keep using HobbyShare as a normal member.',
+    link: '/explore',
+  }).catch(() => {});
+
+  res.json({ removed: true, userId: String(target._id) });
 });

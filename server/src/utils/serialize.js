@@ -1,3 +1,10 @@
+import { defaultAdminPermissions } from '../constants.js';
+
+function adminPermissionMap(u) {
+  const raw = u?.adminPermissions?.toObject ? u.adminPermissions.toObject() : u?.adminPermissions;
+  return { ...defaultAdminPermissions(), ...(raw || {}) };
+}
+
 /** Serializes a Mongoose user document or lean object for the current user. */
 export function serializeSelf(user) {
   const u = user?.toObject ? user.toObject() : user;
@@ -13,6 +20,8 @@ export function serializeSelf(user) {
     preferredCurrency: u.preferredCurrency || 'EUR',
     emailNotifications: u.emailNotifications !== false,
     role: u.role || 'user',
+    adminPermissions: adminPermissionMap(u),
+    adminGrantedAt: u.adminGrantedAt || null,
     createdAt: u.createdAt,
   };
 }

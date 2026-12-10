@@ -30,12 +30,43 @@ export const requireAuth = asyncHandler(async (req, res, next) => {
   next();
 });
 
+export function isStaff(user) {
+  return user?.role === 'admin' || user?.role === 'owner';
+}
+
+export function hasPermission(user, key) {
+  if (!user) return false;
+  if (user.role === 'owner') return true;
+  if (user.role !== 'admin') return false;
+  return user.adminPermissions?.[key] !== false;
+}
+
 export function requireAdmin(req, res, next) {
   if (!req.user) return next(new ApiError(401, 'Please log in to continue.'));
-  if (req.user.role !== 'admin') {
+  if (!isStaff(req.user)) {
     return next(new ApiError(403, 'You do not have access to this area.'));
   }
   return next();
+}
+
+/** Only the owner account may manage admins or change their permissions. */
+export function requireOwner(req, res, next) {
+  if (!req.user) return next(new ApiError(401, 'Please log in to continue.'));
+  if (req.user.role !== 'owner') {
+    return next(new ApiError(403, 'Only the HobbyShare owner can manage admin accounts.'));
+  }
+  return next();
+}
+
+/** Guards a single admin section with a permission key (`reports`, `members`, …). */
+export function requirePermission(key) {
+  return function permissionGuard(req, res, next) {
+    if (!req.user) return next(new ApiError(401, 'Please log in to continue.'));
+    if (!hasPermission(req.user, key)) {
+      return next(new ApiError(403, 'Your admin account does not have access to this section.'));
+    }
+    return next();
+  };
 }
 
 export const optionalAuth = asyncHandler(async (req, res, next) => {

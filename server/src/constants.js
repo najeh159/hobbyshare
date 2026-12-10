@@ -88,6 +88,23 @@ export const REPORT_REASONS = [
 
 export const REPORT_STATUSES = ['open', 'resolved', 'dismissed'];
 
+/** `owner` is the single account that manages admins. `admin` is staff with scoped permissions. */
+export const ROLES = ['user', 'admin', 'owner'];
+
+export const ADMIN_PERMISSION_KEYS = ['stats', 'reports', 'members', 'categories', 'emails'];
+
+export const ADMIN_PERMISSION_LABELS = {
+  stats: 'Overview numbers',
+  reports: 'Report queue and moderation actions',
+  members: 'Member directory',
+  categories: 'Category requests',
+  emails: 'Email outbox',
+};
+
+export function defaultAdminPermissions() {
+  return Object.fromEntries(ADMIN_PERMISSION_KEYS.map((key) => [key, true]));
+}
+
 export function findCountry(code) {
   if (!code) return null;
   return COUNTRIES.find((c) => c.code === String(code).toUpperCase()) || null;

@@ -53,7 +53,9 @@ export const createReport = asyncHandler(async (req, res) => {
     details,
   });
 
-  const admins = await User.find({ role: 'admin' }).select('_id').lean();
+  const admins = await User.find({ role: { $in: ['admin', 'owner'] } })
+    .select('_id')
+    .lean();
   await createNotifications(
     admins.map((admin) => ({
       userId: admin._id,

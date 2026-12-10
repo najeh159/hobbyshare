@@ -155,7 +155,7 @@ export default function Navbar() {
                     >
                       <Bell size={16} /> Notifications
                     </Link>
-                    {user.role === 'admin' && (
+                    {(user.role === 'admin' || user.role === 'owner') && (
                       <Link
                         to="/admin"
                         className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm transition hover:bg-bone"
@@ -264,7 +264,7 @@ export default function Navbar() {
                 >
                   <Bell size={18} /> Notifications
                 </Link>
-                {user.role === 'admin' && (
+                {(user.role === 'admin' || user.role === 'owner') && (
                   <Link
                     to="/admin"
                     className="flex items-center gap-3 rounded-2xl px-3 py-3 text-[15px] font-medium transition hover:bg-white"

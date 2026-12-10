@@ -321,7 +321,7 @@ export const getListing = asyncHandler(async (req, res) => {
   if (!listing) throw new ApiError(404, 'This listing could not be found.');
 
   const isOwner = req.user && listing.ownerId.equals(req.user._id);
-  const isAdmin = req.user?.role === 'admin';
+  const isAdmin = req.user?.role === 'admin' || req.user?.role === 'owner';
   if (listing.hidden && !isOwner && !isAdmin) {
     throw new ApiError(404, 'This listing could not be found.');
   }

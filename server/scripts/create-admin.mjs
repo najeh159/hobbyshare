@@ -82,6 +82,8 @@ async function run() {
   const password = String(process.env.ADMIN_PASSWORD || '');
   const name = String(process.env.ADMIN_NAME || '').trim();
   const resetPassword = process.env.ADMIN_RESET_PASSWORD === '1';
+  const wantsOwner = process.argv.includes('--owner') || process.env.ADMIN_ROLE === 'owner';
+  const role = wantsOwner ? 'owner' : 'admin';
 
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return fail('Set ADMIN_EMAIL to a valid email address.');
@@ -108,11 +110,12 @@ async function run() {
     const existing = await User.findOne({ email }).select('+passwordHash');
 
     if (existing) {
-      existing.role = 'admin';
+      existing.role = role;
       if (name) existing.name = name;
+      if (!existing.adminGrantedAt) existing.adminGrantedAt = new Date();
       if (resetPassword) existing.passwordHash = await bcrypt.hash(password, 10);
       await existing.save();
-      console.log(`[create-admin] Promoted existing account ${email} to admin.`);
+      console.log(`[create-admin] Promoted existing account ${email} to ${role}.`);
       if (!resetPassword) {
         console.log('[create-admin] Password unchanged. Set ADMIN_RESET_PASSWORD=1 to reset it.');
       }
@@ -127,11 +130,12 @@ async function run() {
       name: name || 'HobbyShare Admin',
       email,
       passwordHash: await bcrypt.hash(password, 10),
-      role: 'admin',
+      role,
+      adminGrantedAt: new Date(),
       emailNotifications: false,
     });
 
-    console.log(`[create-admin] Created admin account ${email}.`);
+    console.log(`[create-admin] Created ${role} account ${email}.`);
   } catch (error) {
     fail(`Could not complete the admin setup: ${error.message}`);
     console.error(

@@ -163,6 +163,8 @@ Run these from the repository root:
 | `npm run dev:client`| Start only the Vite frontend                                       |
 | `npm run seed`      | Drop the database and recreate demo users, listings and bookings   |
 | `npm run create-admin` | Create or promote an admin from `ADMIN_*` env vars (safe in production) |
+| `npm run make-owner` | Promote an existing account to the single owner role            |
+| `npm run test-email` | Send one test email through the configured provider            |
 | `npm run build`     | Build the frontend into `client/dist`                              |
 | `npm start`         | Start the API and serve `client/dist` if it exists                 |
 | `npm run smoke`     | API smoke test script (`server/scripts/smoke.mjs`)                 |
@@ -232,6 +234,29 @@ $env:ADMIN_EMAIL="you@example.com"; $env:ADMIN_PASSWORD="<strong-admin-password>
 Re-running it promotes an existing account; add `ADMIN_RESET_PASSWORD=1` to also reset its password. From the Render **Shell** tab you can omit the host/user/password, since `MONGODB_URI` is already configured there.
 
 If the script reports `querySrv ECONNREFUSED`, your local DNS refuses SRV lookups from Node. The script retries with public DNS automatically; to pin specific resolvers instead, set `ADMIN_DNS_SERVERS="1.1.1.1,8.8.8.8"`.
+
+### Owner and admin roles
+
+HobbyShare has three roles:
+
+| Role | What they can do |
+| --- | --- |
+| `user` | Normal member: list gear, book, message, review |
+| `admin` | Staff account with the console sections the owner granted (`stats`, `reports`, `members`, `categories`, `emails`) |
+| `owner` | Full access **plus** the Admins tab: add admins, revoke permissions, remove admins. The owner cannot be demoted or restricted |
+
+The owner is the only account that can manage admins. Admins never see the Admins tab and the API rejects them with `403`, even if they craft the request themselves.
+
+Turn your account into the owner from the CLI (promotes the existing member, password unchanged):
+
+```powershell
+$env:ADMIN_EMAIL="you@example.com"
+npm run make-owner
+```
+
+Or set it directly in Atlas — see [`docs/ATLAS-OWNER.md`](docs/ATLAS-OWNER.md).
+
+Day-to-day, open **Admin → Admins**: type a member's email to grant access, then click the permission chips to switch sections on or off. **Remove** turns the account back into a normal member.
 
 ### Free-tier limits to know
 
@@ -369,7 +394,7 @@ The booking stores the listing owner's currency and the price at request time. D
 
 ### User
 
-`name`, `email` (unique), `passwordHash` (select: false), `avatar`, `location { city, country, countryCode }`, `bio`, `phone`, `preferredCurrency`, `emailNotifications`, `role` (`user` or `admin`), `createdAt`.
+`name`, `email` (unique), `passwordHash` (select: false), `avatar`, `location { city, country, countryCode }`, `bio`, `phone`, `preferredCurrency`, `emailNotifications`, `role` (`user`, `admin` or `owner`), `adminPermissions { stats, reports, members, categories, emails }`, `adminGrantedAt`, `adminGrantedBy`, `createdAt`.
 
 ### Listing
 
@@ -548,7 +573,7 @@ Also note:
 - Uploaded images are stored on the local filesystem.
 - Demo reviews, messages, emails and testimonials are fictional.
 - Email verification and password reset are not implemented.
-- Admin moderation is role-based inside the app; there is no separate staff SSO.
+- Admin moderation is role-based inside the app (owner → admins → members); there is no separate staff SSO.
 
 ---
 

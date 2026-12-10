@@ -136,3 +136,22 @@ export const reportUpdateSchema = z.object({
   note: z.string().trim().max(400).optional().default(''),
   action: z.enum(['none', 'hide_listing', 'restore_listing', 'remove_review']).optional().default('none'),
 });
+
+const adminPermissionsSchema = z
+  .object({
+    stats: z.boolean().optional(),
+    reports: z.boolean().optional(),
+    members: z.boolean().optional(),
+    categories: z.boolean().optional(),
+    emails: z.boolean().optional(),
+  })
+  .partial();
+
+export const adminGrantSchema = z.object({
+  email: z.string().trim().toLowerCase().email('Enter the member’s email address.'),
+  permissions: adminPermissionsSchema.optional(),
+});
+
+export const adminUpdateSchema = z.object({
+  permissions: adminPermissionsSchema,
+});

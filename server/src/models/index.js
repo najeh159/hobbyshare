@@ -7,6 +7,7 @@ import {
   REPORT_REASONS,
   REPORT_STATUSES,
   REPORT_TARGET_TYPES,
+  ROLES,
 } from '../constants.js';
 
 const locationSchema = new mongoose.Schema(
@@ -38,7 +39,16 @@ const userSchema = new mongoose.Schema({
     index: true,
   },
   passwordHash: { type: String, required: true, select: false },
-  role: { type: String, enum: ['user', 'admin'], default: 'user', index: true },
+  role: { type: String, enum: ROLES, default: 'user', index: true },
+  adminPermissions: {
+    stats: { type: Boolean, default: true },
+    reports: { type: Boolean, default: true },
+    members: { type: Boolean, default: true },
+    categories: { type: Boolean, default: true },
+    emails: { type: Boolean, default: true },
+  },
+  adminGrantedAt: { type: Date, default: null },
+  adminGrantedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
   avatar: { type: String, default: '' },
   location: { type: locationSchema, default: () => ({}) },
   bio: { type: String, default: '', maxlength: 500 },
