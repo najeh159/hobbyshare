@@ -209,6 +209,24 @@ export default function Admin() {
     }
   }
 
+  async function testEmail() {
+    setBusy('email:test');
+    try {
+      const data = await api.post('/admin/emails/test');
+      const result = data.email || {};
+      if (result.status === 'sent') {
+        toast.success(`Test email sent to ${result.to} via ${result.provider}.`);
+      } else {
+        toast.error(result.error || `Delivery ${result.status || 'failed'}.`);
+      }
+      await load();
+    } catch (error) {
+      toast.error(error.message);
+    } finally {
+      setBusy('');
+    }
+  }
+
   async function removeAdmin(admin) {
     setBusy(`admin:${admin.id}:remove`);
     try {
@@ -553,10 +571,22 @@ export default function Admin() {
 
       {activeTab === 'emails' && (
         <section className="mt-6">
-          <div className="rounded-2xl border border-line bg-lime-soft/40 px-4 py-3 text-[11px] leading-5 text-ink/70">
-            Emails mirror in-app notifications and respect each member&apos;s email preference. The
-            default console transport logs locally; set <code>EMAIL_TRANSPORT=mailjet</code> (or{' '}
-            <code>brevo</code> / <code>resend</code>) with a provider key to deliver for real.
+          <div className="flex flex-col gap-3 rounded-2xl border border-line bg-lime-soft/40 px-4 py-3 text-[11px] leading-5 text-ink/70 sm:flex-row sm:items-center sm:justify-between">
+            <p>
+              Emails mirror in-app notifications and respect each member&apos;s email preference. The
+              default console transport logs locally; set <code>EMAIL_TRANSPORT=mailjet</code> (or{' '}
+              <code>brevo</code> / <code>resend</code>) with a provider key to deliver for real.
+            </p>
+            <Button
+              variant="dark"
+              size="sm"
+              className="shrink-0"
+              disabled={busy === 'email:test'}
+              onClick={testEmail}
+            >
+              <Mail size={14} />
+              {busy === 'email:test' ? 'Sending…' : 'Send test email'}
+            </Button>
           </div>
 
           {loading ? (

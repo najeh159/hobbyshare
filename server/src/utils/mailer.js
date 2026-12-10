@@ -10,12 +10,25 @@ function transportName() {
   return String(env.emailTransport || 'console').trim().toLowerCase();
 }
 
-function parseSender(value) {
+export function parseSender(value) {
   const raw = String(value || '').trim();
-  const match = /^(.*?)\s*<([^>]+)>$/.exec(raw);
-  if (match) {
-    return { name: match[1].replace(/^"|"$/g, '').trim() || 'HobbyShare', email: match[2].trim() };
+  if (!raw) return { name: 'HobbyShare', email: '' };
+
+  // "Name <address@example.com>" (quotes around the name are allowed).
+  const bracket = /^(.*?)<\s*([^<>]+)\s*>\s*$/.exec(raw);
+  if (bracket) {
+    const name = bracket[1].trim().replace(/^["']+|["']+$/g, '').trim();
+    return { name: name || 'HobbyShare', email: bracket[2].trim() };
   }
+
+  // Tolerate "Name address@example.com" and stray quotes, which providers reject.
+  const address = /([^\s<>"',;]+@[^\s<>"',;]+\.[^\s<>"',;]+)/.exec(raw);
+  if (address) {
+    const email = address[1].trim();
+    const name = raw.replace(address[1], '').replace(/["'<>]/g, ' ').replace(/\s+/g, ' ').trim();
+    return { name: name || 'HobbyShare', email };
+  }
+
   return { name: 'HobbyShare', email: raw };
 }
 

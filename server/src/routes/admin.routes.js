@@ -9,6 +9,7 @@ import {
   listUsers,
   removeAdmin,
   reviewCategoryRequest,
+  sendTestEmail,
   updateAdminPermissions,
   updateReport,
 } from '../controllers/admin.controller.js';
@@ -31,6 +32,7 @@ router.get('/reports', requirePermission('reports'), listReports);
 router.patch('/reports/:id', requirePermission('reports'), validateBody(reportUpdateSchema), updateReport);
 router.get('/users', requirePermission('members'), listUsers);
 router.get('/emails', requirePermission('emails'), listEmails);
+router.post('/emails/test', requirePermission('emails'), sendTestEmail);
 router.get('/category-requests', requirePermission('categories'), listCategoryRequests);
 router.patch(
   '/category-requests/:id',

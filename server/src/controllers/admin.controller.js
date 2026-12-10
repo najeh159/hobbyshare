@@ -18,6 +18,7 @@ import { ApiError } from '../utils/ApiError.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 import { categoryKey } from '../utils/categories.js';
 import { createNotification } from '../utils/notify.js';
+import { sendEmail } from '../utils/mailer.js';
 import { serializeCategoryRequest, serializeReport } from '../utils/serialize.js';
 
 async function buildTargetSnapshot(report) {
@@ -357,6 +358,26 @@ function serializeAdminRow(doc) {
     createdAt: doc.createdAt,
   };
 }
+
+export const sendTestEmail = asyncHandler(async (req, res) => {
+  const record = await sendEmail({
+    to: req.user.email,
+    userId: req.user._id,
+    type: 'system',
+    subject: 'HobbyShare test email',
+    text: 'If you can read this, HobbyShare email delivery is configured correctly.',
+    html: '<p>If you can read this, <strong>HobbyShare email delivery</strong> is configured correctly.</p>',
+  });
+
+  res.json({
+    email: {
+      to: req.user.email,
+      status: record?.status || 'unknown',
+      provider: record?.provider || '',
+      error: record?.error || '',
+    },
+  });
+});
 
 export const listAdmins = asyncHandler(async (req, res) => {
   const admins = await User.find({ role: { $in: ['admin', 'owner'] } })

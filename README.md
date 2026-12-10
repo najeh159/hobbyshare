@@ -317,7 +317,9 @@ Free forever at 6,000 emails/month (200/day), verified sender address, HTTPS API
    npm run test-email
    ```
 
-   It prints the outbox status, provider id or provider error. The admin **Emails** tab shows the same record.
+   It prints the outbox status, provider id or provider error. The admin **Emails** tab shows the same record and has a **Send test email** button.
+
+   `EMAIL_FROM` accepts `Name <address>` or a bare `address`; a missing pair of angle brackets is fixed automatically. The address itself must be the one you verified with the provider.
 
 Brevo (`brevo` + `BREVO_API_KEY`) and Resend (`resend` + `RESEND_API_KEY`, verified domain) are also wired in. Resend without a verified domain can only deliver to the account owner's address.
 

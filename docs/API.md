@@ -952,6 +952,7 @@ Permission keys: `stats`, `reports`, `members`, `categories`, `emails`. A missin
 | `GET /admin/reports`, `PATCH /admin/reports/:id` | `reports` |
 | `GET /admin/users` | `members` |
 | `GET /admin/emails` | `emails` |
+| `POST /admin/emails/test` | `emails` — sends one message to the signed-in staff account |
 | `GET /admin/category-requests`, `PATCH /admin/category-requests/:id` | `categories` |
 | `GET/POST/PATCH/DELETE /admin/admins` | owner only |
 
