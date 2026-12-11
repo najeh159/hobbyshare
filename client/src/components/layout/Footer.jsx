@@ -1,25 +1,12 @@
-import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, Globe2, Mail } from 'lucide-react';
+import { Globe2, Mail } from 'lucide-react';
 import Logo from '../ui/Logo.jsx';
 import CurrencySelect from '../ui/CurrencySelect.jsx';
-import { useToast } from '../../context/ToastContext.jsx';
 import { useCategories } from '../../context/CategoryContext.jsx';
+import { CONTACT_EMAIL } from '../../lib/constants.js';
 
 export default function Footer() {
-  const { toast } = useToast();
   const { categories } = useCategories();
-  const [email, setEmail] = useState('');
-
-  function handleSubscribe(event) {
-    event.preventDefault();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      toast.error('Enter a valid email address.');
-      return;
-    }
-    toast.success('You are on the list — this newsletter is a demo.');
-    setEmail('');
-  }
 
   return (
     <footer className="border-t border-line bg-bone">
@@ -32,30 +19,20 @@ export default function Footer() {
               earn its keep. Built for Europe, one weekend at a time.
             </p>
 
-            <form onSubmit={handleSubscribe} className="mt-6 max-w-sm">
-              <label htmlFor="newsletter" className="text-xs font-semibold uppercase tracking-[0.16em] text-muted">
-                Product updates
-              </label>
-              <div className="mt-2 flex items-center gap-2 rounded-full border border-line bg-surface p-1.5 pl-4">
-                <Mail size={16} className="shrink-0 text-muted" />
-                <input
-                  id="newsletter"
-                  type="email"
-                  value={email}
-                  onChange={(event) => setEmail(event.target.value)}
-                  placeholder="you@example.com"
-                  className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-muted/60"
-                />
-                <button
-                  type="submit"
-                  className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-ink text-bone transition hover:bg-ink/90"
-                  aria-label="Subscribe (demo)"
-                >
-                  <ArrowUpRight size={16} />
-                </button>
-              </div>
-              <p className="mt-2 text-[11px] text-muted">Demo form — no emails are stored or sent.</p>
-            </form>
+            <div className="mt-6 max-w-sm rounded-2xl border border-line bg-surface p-4">
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted">
+                Need a hand?
+              </p>
+              <a
+                href={`mailto:${CONTACT_EMAIL}`}
+                className="mt-2 inline-flex items-center gap-2 text-sm font-medium text-ink hover:underline"
+              >
+                <Mail size={15} /> {CONTACT_EMAIL}
+              </a>
+              <p className="mt-2 text-[11px] leading-5 text-muted">
+                Account help, moderation appeals and privacy requests.
+              </p>
+            </div>
           </div>
 
           <div>
@@ -136,15 +113,17 @@ export default function Footer() {
             </span>
           </div>
           <div className="flex items-center gap-4">
-            <span className="rounded-full bg-lime-soft px-2.5 py-1 font-medium text-ink">Demo build</span>
+            <span className="rounded-full bg-lime-soft px-2.5 py-1 font-medium text-ink">
+              Peer-to-peer
+            </span>
             <CurrencySelect />
           </div>
         </div>
 
         <p className="mt-4 max-w-3xl text-[11px] leading-5 text-muted/80">
-          This is a demonstration marketplace. Listings, reviews and users are seeded sample content;
-          checkout is simulated and no payments are processed. Currency conversions use indicative
-          static rates.
+          Rentals are agreed directly between members. HobbyShare does not process payments, hold
+          deposits or provide insurance. Currency conversions use indicative rates; the agreed listing
+          currency is binding.
         </p>
       </div>
     </footer>

@@ -8,14 +8,14 @@ A European peer-to-peer marketplace for renting hobby equipment. HobbyShare is a
 
 ## Features
 
-- **Discovery** — landing page with search, categories, featured and recent listings, how-it-works, benefits and demo testimonials.
+- **Discovery** — landing page with search, categories, featured and recent listings, how-it-works, benefits and clear trust signals.
 - **Explore** — full-text search, category, country, city, daily-price and available-date filters, sorting by newest or price, currency conversion and pagination. A “This weekend” shortcut and date-aware results only show gear that is free for the whole window.
 - **Listing detail** — photo gallery, owner profile and rating, condition, availability window, blocked-date calendar, date picker, automatic inclusive-day total, view/save counts, reporting and similar items.
 - **Categories** — 14 built-in categories across sport, music, outdoors, making and family life. Owners can request a missing category from the listing form, and admins approve or decline it from the console with an email update.
 - **Rental workflow** — pending → accepted / rejected / cancelled → completed. Owners approve requests, overlapping pending requests are automatically declined, and accepted dates are blocked for everyone else.
 - **Saved gear** — heart any listing, compare it later in the dashboard, and see how many members saved each item.
 - **Private messaging** — one thread per rental, available to the renter and owner, with unread counts and in-app notifications. No phone numbers required.
-- **Notifications** — a live bell and dedicated inbox for requests, messages, reviews, moderation and reports, mirrored by transactional email. The default console transport keeps a demo outbox in the admin console; real delivery works through the free Gmail API as your own address, or through Mailjet/Brevo/Resend, and every member can opt out in profile settings.
+- **Notifications** — a live bell and dedicated inbox for requests, messages, reviews, moderation and reports, mirrored by transactional email. The default console transport keeps a local outbox in the admin console; real delivery works through the free Gmail API as your own address, or through Mailjet/Brevo/Resend, and every member can opt out in profile settings.
 - **Owner controls** — pause and reactivate listings, block specific date ranges for trips or repairs, and see views and saves per listing.
 - **Dashboards** — manage listings, saved gear, messages, incoming requests, outgoing requests, active rentals, history, reviews and profile settings.
 - **Listing management** — create and edit listings with validated fields and up to six uploaded photos, previews and deletion protection while rentals are active.
@@ -623,12 +623,13 @@ Also note:
 - FX rates are indicative and static.
 - Booking overlap protection uses a per-listing in-process lock, which is sufficient for a single API instance; a multi-instance deployment should use a database-level transaction or distributed lock.
 - Uploaded images are stored on the local filesystem.
-- Demo reviews, messages, emails and testimonials are fictional.
+- Seed users, listings, messages and reviews are fictional sample data.
 - Email verification and password reset are not implemented.
+- Public legal pages live at `/terms`, `/privacy` and `/cookies`; their content is maintained in `client/src/pages/Legal.jsx` and the operator contact is `CONTACT_EMAIL` in `client/src/lib/constants.js`.
 - Admin moderation is role-based inside the app (owner → admins → members); there is no separate staff SSO.
 
 ---
 
 ## License
 
-Demo project for educational and portfolio use. Photography is loaded from Unsplash and avatars from randomuser.me under their respective terms.
+HobbyShare is an independent peer-to-peer marketplace project. Photography is loaded from Unsplash and avatars from randomuser.me under their respective terms.

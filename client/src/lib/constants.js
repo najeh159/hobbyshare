@@ -1,3 +1,5 @@
+export const CONTACT_EMAIL = 'najehzayoud581@gmail.com';
+
 export const CATEGORIES = [
   { value: 'Skateboarding', icon: 'footprints', blurb: 'Cruise the city' },
   { value: 'Music', icon: 'guitar', blurb: 'Play something new' },
@@ -88,33 +90,6 @@ export const REPORT_REASONS = [
 export const LISTING_STATUSES = ['active', 'paused'];
 
 export const POPULAR_SEARCHES = ['Camera', 'Longboard', 'Guitar', 'Camping', 'PS5'];
-
-export const TESTIMONIALS = [
-  {
-    quote:
-      'I rented a film camera for a weekend in Vienna. Pickup took two minutes and the photos came out beautifully.',
-    name: 'Sofie Lindberg',
-    location: 'Copenhagen, Denmark',
-    avatar: 'https://randomuser.me/api/portraits/women/50.jpg',
-    item: 'Olympus OM-1',
-  },
-  {
-    quote:
-      'We borrowed a tent and camping kitchen for a week in Portugal. It cost less than buying gear we would use once.',
-    name: 'Tomás Almeida',
-    location: 'Porto, Portugal',
-    avatar: 'https://randomuser.me/api/portraits/men/54.jpg',
-    item: 'MSR tent + camp kitchen',
-  },
-  {
-    quote:
-      'I listed my spare synth and it paid for itself in a month. The request flow is refreshingly simple.',
-    name: 'Léa Dubois',
-    location: 'Lyon, France',
-    avatar: 'https://randomuser.me/api/portraits/women/26.jpg',
-    item: 'Roland synth',
-  },
-];
 
 export const BENEFITS = {
   renters: [

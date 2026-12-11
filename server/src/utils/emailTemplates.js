@@ -24,11 +24,15 @@ export function renderNotificationEmail({ recipientName = '', title, body = '', 
   const greeting = firstName ? `Hi ${firstName},` : 'Hi,';
   const url = absoluteAppUrl(link || '/notifications');
   const settingsUrl = absoluteAppUrl('/dashboard?tab=settings');
+  const privacyUrl = absoluteAppUrl('/privacy');
+  const termsUrl = absoluteAppUrl('/terms');
   const safeTitle = escapeHtml(title);
   const safeBody = escapeHtml(body);
   const safeUrl = escapeHtml(url);
   const safeGreeting = escapeHtml(greeting);
   const safeSettingsUrl = escapeHtml(settingsUrl);
+  const safePrivacyUrl = escapeHtml(privacyUrl);
+  const safeTermsUrl = escapeHtml(termsUrl);
 
   const text = [
     greeting,
@@ -81,7 +85,9 @@ export function renderNotificationEmail({ recipientName = '', title, body = '', 
                     <a href="${safeSettingsUrl}" style="color:#4b4842;">Turn them off</a> in profile settings.
                   </p>
                   <p style="margin:8px 0 0;font-size:11px;line-height:18px;color:#8a857b;">
-                    HobbyShare is a demonstration marketplace. No payments are processed.
+                    <a href="${safePrivacyUrl}" style="color:#6f6b63;">Privacy policy</a>
+                    ·
+                    <a href="${safeTermsUrl}" style="color:#6f6b63;">Terms of service</a>
                   </p>
                 </div>
               </td>

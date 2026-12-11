@@ -45,7 +45,7 @@ export default function Signup() {
     if (form.password.length < 8) nextErrors.password = 'Use at least 8 characters.';
     if (form.city.trim().length < 2) nextErrors.city = 'Enter your city.';
     if (!form.countryCode) nextErrors.countryCode = 'Choose your country.';
-    if (!form.agree) nextErrors.agree = 'Please accept the terms to continue.';
+    if (!form.agree) nextErrors.agree = 'You must be 18 or older and accept the policies to continue.';
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length) return;
 
@@ -81,8 +81,6 @@ export default function Signup() {
       title="Start borrowing. Or start earning."
       subtitle="Create a free account to rent gear nearby, publish your own listings and manage every request in one place."
       image="https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=1000&q=80"
-      quote="We borrowed a kayak for a weekend in the archipelago. It cost a fraction of buying one — and the owner shared the best routes."
-      author="Oliver Bennett · London"
       footer={
         <>
           Already have an account?{' '}
@@ -199,13 +197,17 @@ export default function Signup() {
             className="mt-0.5 h-4 w-4 shrink-0 rounded border-line accent-ink"
           />
           <span>
-            I agree to the{' '}
+            I am 18 or older and I agree to the{' '}
             <Link to="/terms" className="font-medium text-ink underline underline-offset-2">
               terms of service
-            </Link>{' '}
-            and{' '}
+            </Link>
+            ,{' '}
             <Link to="/privacy" className="font-medium text-ink underline underline-offset-2">
               privacy policy
+            </Link>{' '}
+            and{' '}
+            <Link to="/cookies" className="font-medium text-ink underline underline-offset-2">
+              cookie policy
             </Link>
             .
           </span>
@@ -218,8 +220,8 @@ export default function Signup() {
 
         <p className="flex items-start gap-1.5 text-[11px] leading-4 text-muted">
           <Info size={13} className="mt-0.5 shrink-0" />
-          This is a demo marketplace. Use sample data only — do not upload sensitive personal
-          information.
+          HobbyShare is for adults. Never share passwords, card details or identity documents in
+          listings or messages.
         </p>
       </form>
     </AuthLayout>

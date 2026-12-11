@@ -1,9 +1,15 @@
 import { Link } from 'react-router-dom';
-import { ArrowLeft, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, Check, ShieldCheck } from 'lucide-react';
 import { buttonClass } from '../ui/Button.jsx';
 import ImageWithFallback from '../ui/ImageWithFallback.jsx';
 
-export default function AuthLayout({ eyebrow, title, subtitle, children, footer, image, quote, author }) {
+const POINTS = [
+  'Browse gear from people nearby',
+  'Request dates and message in one place',
+  'Reviews only after a completed rental',
+];
+
+export default function AuthLayout({ eyebrow, title, subtitle, children, footer, image }) {
   return (
     <div className="container-page py-8 lg:py-14">
       <div className="mx-auto max-w-5xl overflow-hidden rounded-4xl border border-line bg-surface shadow-soft">
@@ -34,16 +40,17 @@ export default function AuthLayout({ eyebrow, title, subtitle, children, footer,
             <div className="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/25 to-ink/5" />
             <div className="absolute inset-x-0 bottom-0 p-9 text-bone">
               <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-2.5 py-1 text-[10px] font-medium backdrop-blur">
-                Demo community story
+                Peer-to-peer rental
               </span>
-              <blockquote className="mt-4 font-display text-xl font-medium leading-snug">
-                “{quote}”
-              </blockquote>
-              <p className="mt-3 text-xs text-bone/70">{author}</p>
-              <Link
-                to="/explore"
-                className={buttonClass('primary', 'sm', 'mt-6')}
-              >
+              <ul className="mt-5 space-y-3">
+                {POINTS.map((point) => (
+                  <li key={point} className="flex items-start gap-2.5 text-sm leading-6 text-bone/90">
+                    <Check size={15} className="mt-1 shrink-0 text-lime" />
+                    {point}
+                  </li>
+                ))}
+              </ul>
+              <Link to="/explore" className={buttonClass('primary', 'sm', 'mt-6')}>
                 Browse the marketplace
               </Link>
             </div>

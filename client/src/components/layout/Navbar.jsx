@@ -297,8 +297,8 @@ export default function Navbar() {
             </div>
 
             <p className="mt-8 text-xs leading-5 text-muted">
-              HobbyShare is a demo peer-to-peer rental marketplace for Europe. Prices are converted at
-              indicative rates.
+              HobbyShare is a peer-to-peer rental marketplace for Europe. Prices are converted at
+              indicative rates; payment is arranged directly between members.
             </p>
           </div>
         </div>

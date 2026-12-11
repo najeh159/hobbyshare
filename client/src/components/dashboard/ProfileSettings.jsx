@@ -194,7 +194,11 @@ export default function ProfileSettings() {
             />
           </Field>
 
-          <Field label="Email" htmlFor="settings-email" hint="Email cannot be changed in this demo.">
+          <Field
+            label="Email"
+            htmlFor="settings-email"
+            hint="Contact us if you need to change your account email."
+          >
             <Input id="settings-email" value={user.email} disabled />
           </Field>
 

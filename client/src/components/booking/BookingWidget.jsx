@@ -239,8 +239,8 @@ export default function BookingWidget({
 
             <p className="mt-3 flex items-start gap-1.5 text-[11px] leading-4 text-muted">
               <Info size={13} className="mt-0.5 shrink-0" />
-              You won’t be charged. Checkout is simulated; the owner accepts your request before a
-              rental is confirmed.
+              You won’t be charged by HobbyShare. The owner accepts your request first; payment and
+              handover are arranged directly with them.
             </p>
           </>
         )}
@@ -255,7 +255,7 @@ export default function BookingWidget({
         open={confirmOpen}
         onClose={() => setConfirmOpen(false)}
         title="Review your request"
-        description="Simulated checkout — no payment details required."
+        description="No payment is taken here. Check the dates and send your request to the owner."
         footer={
           <>
             <Button variant="ghost" onClick={() => setConfirmOpen(false)}>
@@ -309,8 +309,9 @@ export default function BookingWidget({
         </dl>
 
         <p className="mt-4 rounded-xl bg-lime-soft/70 px-3 py-2 text-[11px] leading-5 text-ink/80">
-          This is a demo checkout. No card is charged. The owner will accept or decline your request,
-          and you’ll see the status update in your dashboard.
+          HobbyShare does not process payments. The owner will accept or decline your request, then
+          you arrange payment, any deposit and the handover directly. The total shown is the rental
+          price for the selected dates.
         </p>
       </Modal>
 

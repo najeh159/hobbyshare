@@ -5,20 +5,17 @@ import {
   ArrowUpRight,
   CalendarDays,
   Check,
-  MessageSquareQuote,
   Search,
   ShieldCheck,
   Sparkles,
-  Star,
 } from 'lucide-react';
 import SearchBar from '../components/listing/SearchBar.jsx';
 import ListingCard from '../components/listing/ListingCard.jsx';
 import ListingGrid from '../components/listing/ListingGrid.jsx';
 import CategoryIcon from '../components/ui/CategoryIcon.jsx';
 import ImageWithFallback from '../components/ui/ImageWithFallback.jsx';
-import Avatar from '../components/ui/Avatar.jsx';
 import { buttonClass } from '../components/ui/Button.jsx';
-import { BENEFITS, POPULAR_SEARCHES, TESTIMONIALS } from '../lib/constants.js';
+import { BENEFITS, POPULAR_SEARCHES } from '../lib/constants.js';
 import { api } from '../lib/api.js';
 import { useCategories } from '../context/CategoryContext.jsx';
 import { useCurrency } from '../context/CurrencyContext.jsx';
@@ -171,14 +168,12 @@ export default function Landing() {
             </div>
 
             <div className="absolute bottom-10 right-0 flex items-center gap-2.5 rounded-2xl border border-line/70 bg-white/95 px-3.5 py-2.5 shadow-lift backdrop-blur">
-              <Avatar name="Alba Ruiz" src="https://randomuser.me/api/portraits/women/32.jpg" size="sm" />
+              <span className="grid h-9 w-9 place-items-center rounded-xl bg-lime-soft text-ink">
+                <ShieldCheck size={16} />
+              </span>
               <div>
-                <span className="flex gap-0.5">
-                  {[1, 2, 3, 4, 5].map((star) => (
-                    <Star key={star} size={10} className="fill-ink text-ink" />
-                  ))}
-                </span>
-                <p className="mt-0.5 text-[10px] font-medium text-muted">“Exactly as described.”</p>
+                <p className="text-[10px] uppercase tracking-[0.12em] text-muted">Owner-approved</p>
+                <p className="mt-0.5 text-[11px] font-medium text-ink">Dates held once accepted</p>
               </div>
             </div>
           </div>
@@ -395,39 +390,39 @@ export default function Landing() {
       <section className="container-page pb-16 lg:pb-24">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <div className="flex items-center gap-2">
-              <span className="eyebrow">Community notes</span>
-              <span className="rounded-full bg-lime-soft px-2 py-0.5 text-[10px] font-semibold text-ink">
-                Demo content
-              </span>
-            </div>
+            <span className="eyebrow">How it holds together</span>
             <h2 className="mt-2 font-display text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">
-              Good gear, good stories.
+              Built for real handovers.
             </h2>
           </div>
           <p className="max-w-sm text-xs leading-5 text-muted">
-            These example reviews illustrate the experience. Real member reviews appear on profiles
-            after completed rentals.
+            The marketplace rules that protect both sides of a rental.
           </p>
         </div>
 
         <div className="mt-8 grid gap-4 md:grid-cols-3">
-          {TESTIMONIALS.map((testimonial) => (
-            <figure key={testimonial.name} className="flex flex-col rounded-3xl border border-line bg-surface p-6">
-              <MessageSquareQuote size={22} className="text-lime-dark" />
-              <blockquote className="mt-4 flex-1 text-sm leading-6 text-ink/80">
-                “{testimonial.quote}”
-              </blockquote>
-              <figcaption className="mt-6 flex items-center gap-3 border-t border-line/70 pt-4">
-                <Avatar name={testimonial.name} src={testimonial.avatar} size="sm" />
-                <div>
-                  <p className="text-sm font-semibold">{testimonial.name}</p>
-                  <p className="text-[11px] text-muted">
-                    {testimonial.location} · {testimonial.item}
-                  </p>
-                </div>
-              </figcaption>
-            </figure>
+          {[
+            {
+              icon: Search,
+              title: 'Local by design',
+              body: 'Filter by city and country, inspect the item at handover and agree the practical details directly with the owner.',
+            },
+            {
+              icon: CalendarDays,
+              title: 'Dates that hold',
+              body: 'Every rental day counts, accepted bookings block the calendar, and overlapping requests are declined automatically.',
+            },
+            {
+              icon: ShieldCheck,
+              title: 'Accountable by default',
+              body: 'Reviews open only after a completed rental, and reported content is reviewed by a person with a reason and an appeal.',
+            },
+          ].map((card) => (
+            <div key={card.title} className="flex flex-col rounded-3xl border border-line bg-surface p-6">
+              <card.icon size={22} className="text-lime-dark" />
+              <h3 className="mt-4 font-display text-lg font-semibold">{card.title}</h3>
+              <p className="mt-2 flex-1 text-sm leading-6 text-ink/75">{card.body}</p>
+            </div>
           ))}
         </div>
       </section>

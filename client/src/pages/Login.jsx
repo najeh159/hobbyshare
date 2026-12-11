@@ -72,8 +72,6 @@ export default function Login() {
       title="Good to see you again."
       subtitle="Log in to manage your listings, rental requests and dates."
       image="https://images.unsplash.com/photo-1510915361894-db8b60106cb1?auto=format&fit=crop&w=1000&q=80"
-      quote="I rented a camera for a weekend and shot my first photo series. I would never have bought one for just two days."
-      author="Maya de Vries · Amsterdam"
       footer={
         <>
           New to HobbyShare?{' '}
