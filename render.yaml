@@ -46,4 +46,4 @@ services:
       - key: VITE_ADSENSE_CLIENT
         value: ca-pub-8757774175989690
       - key: VITE_ADSENSE_SLOT
-        sync: false
+        value: "4511357859"
