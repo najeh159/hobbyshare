@@ -42,3 +42,8 @@ services:
         sync: false
       - key: RESEND_API_KEY
         sync: false
+      # Optional: Google AdSense listing-detail ad (both required).
+      - key: VITE_ADSENSE_CLIENT
+        sync: false
+      - key: VITE_ADSENSE_SLOT
+        sync: false

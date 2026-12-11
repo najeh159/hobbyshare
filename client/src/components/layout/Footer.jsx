@@ -1,12 +1,18 @@
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Globe2, Mail } from 'lucide-react';
 import Logo from '../ui/Logo.jsx';
 import CurrencySelect from '../ui/CurrencySelect.jsx';
 import { useCategories } from '../../context/CategoryContext.jsx';
+import { adsConfigured, loadAdPrivacySettings } from '../../lib/ads.js';
 import { CONTACT_EMAIL } from '../../lib/constants.js';
 
 export default function Footer() {
   const { categories } = useCategories();
+  const navigate = useNavigate();
+
+  const handlePrivacySettings = async () => {
+    if (!(await loadAdPrivacySettings())) navigate('/cookies');
+  };
 
   return (
     <footer className="border-t border-line bg-bone">
@@ -100,6 +106,17 @@ export default function Footer() {
                   Cookie policy
                 </Link>
               </li>
+              {adsConfigured && (
+                <li>
+                  <button
+                    type="button"
+                    onClick={handlePrivacySettings}
+                    className="text-ink/80 transition hover:text-ink"
+                  >
+                    Privacy settings
+                  </button>
+                </li>
+              )}
             </ul>
           </div>
         </div>

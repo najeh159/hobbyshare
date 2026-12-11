@@ -142,6 +142,7 @@ const CONTENT = {
         heading: '13. Availability and changes to the service',
         paragraphs: [
           'HobbyShare is free and provided on an “as available” basis. We do not guarantee uninterrupted or error-free operation, that a listing will be available, or that a member will respond. Maintenance, third-party outages and technical limits may cause downtime.',
+          'Some pages may show third-party advertisements, including Google AdSense. Advertisements are selected and served by the provider, not by us, and we do not endorse the advertised products or services. Ads do not influence listing order, reviews or moderation decisions. Where advertising is enabled, Google’s certified consent message lets you accept or reject advertising cookies, and you can change that choice later through “Privacy settings” in the footer.',
           'We may change, suspend or discontinue features and may set reasonable technical limits. Where practicable, we give notice of material changes that affect active bookings.',
         ],
       },
@@ -210,7 +211,7 @@ const CONTENT = {
     title: 'Privacy policy',
     updated: UPDATED,
     intro:
-      'This policy explains what personal data HobbyShare collects, why we use it, who we share it with, how long we keep it and the rights you have under the EU General Data Protection Regulation (GDPR). We keep the service deliberately simple and do not sell your data or use it for advertising.',
+      'This policy explains what personal data HobbyShare collects, why we use it, who we share it with, how long we keep it and the rights you have under the EU General Data Protection Regulation (GDPR). We keep the service simple, do not sell your data, and show third-party ads only where advertising is enabled and subject to your consent choices.',
     sections: [
       {
         heading: '1. Who is responsible for your data',
@@ -231,6 +232,7 @@ const CONTENT = {
           'Reports and moderation: the reported listing, profile or review, the reason and description you provide, evidence, resolution notes and the decision.',
           'Email delivery: recipient address and name, subject, delivery status, email provider, provider message id, error details and timestamps.',
           'Technical and security data: IP address, browser and user-agent information, requested pages, timestamps, error events and security events in server logs.',
+          'Advertising data (only where advertising is enabled and subject to your consent choices): Google may process your IP address, device and browser information, approximate location, the page you are viewing and your interactions with an ad. See section 4 and the cookie policy.',
           'Communications with us: emails, support requests, complaints and appeals, including any attachments you send.',
         ],
         paragraphsAfter: [
@@ -247,11 +249,12 @@ const CONTENT = {
           'To operate, maintain and troubleshoot the service, secure it, prevent fraud and abuse, enforce our terms and moderate content — our legitimate interests (Article 6(1)(f)).',
           'To comply with legal obligations, respond to authorities and courts, and keep required records — legal obligation (Article 6(1)(c)).',
           'To establish, exercise or defend legal claims — our legitimate interests.',
-          'To understand aggregate usage and improve the service — our legitimate interests, using aggregated information rather than advertising profiles.',
+          'To understand aggregate usage and improve the service — our legitimate interests, using aggregated information rather than internal advertising profiles.',
+          'To show third-party advertisements on listing pages when advertising is enabled and subject to your consent choices — your consent (Article 6(1)(a)), collected through Google’s certified consent message for EEA and UK visitors.',
           'To provide optional features or send marketing where the law requires consent — your consent (Article 6(1)(a)), which you can withdraw at any time.',
         ],
         paragraphsAfter: [
-          'We do not sell personal data, run advertising, build advertising profiles or make automated decisions that have legal or similarly significant effects on you. Where we rely on legitimate interests, we balance those interests against your rights and you can object as explained in section 8.',
+          'We do not sell personal data, build advertising profiles or make automated decisions that have legal or similarly significant effects on you. Third-party ads are served by Google only in line with your consent choices; we do not send your name, email address or phone number to Google for advertising. Where we rely on legitimate interests, we balance those interests against your rights and you can object as explained in section 8.',
           'We do not use your data for unrelated purposes without a legal basis. If we want to use data for a new purpose, we will tell you first and, where required, ask for consent.',
         ],
       },
@@ -264,12 +267,13 @@ const CONTENT = {
           'Hosting: Render hosts the website and API, processes requests and keeps server logs. Render is based in the United States and acts under a data processing agreement with appropriate safeguards.',
           'Database: MongoDB Atlas stores account, listing, booking and message data under a data processing agreement, with access restricted to authorised administrators.',
           'Email delivery: Google’s Gmail API sends notification emails and processes the recipient address, name and message content under Google Cloud’s data processing terms. Google may process data outside the EEA.',
+          'Advertising: where advertising is enabled, Google AdSense (Google Ireland Limited and Google LLC) serves ads on listing pages and may process your IP address, device and browser information, approximate location, the page URL and your interactions with ads under Google’s terms. For EEA and UK visitors, Google’s certified consent message collects your advertising consent before advertising cookies are used. We do not pass your name, email address or phone number to Google for advertising.',
           'Professional advisers, auditors and insurers where necessary, under confidentiality obligations.',
           'Authorities, courts and regulators where required by law, or where necessary to protect our rights, safety or the rights of others.',
           'A successor in a merger, acquisition or transfer of the service, subject to this policy and prior notice.',
         ],
         paragraphsAfter: [
-          'We do not sell or rent personal data, and we do not share it with advertising networks or data brokers. Our providers act on our instructions and must protect the data they process.',
+          'We do not sell or rent personal data and do not share it with data brokers. The only advertising provider is Google AdSense, and it receives data only in line with your consent choices. Our other providers act on our instructions and must protect the data they process.',
           'Some pages load images from Unsplash and illustrative avatars from randomuser.me. Those providers receive your IP address and user-agent information and apply their own privacy policies. We do not control them.',
         ],
       },
@@ -294,6 +298,7 @@ const CONTENT = {
         ],
         paragraphsAfter: [
           'When a retention period ends, we delete or anonymise the data. Deletion from backups may take a little longer, and we may keep data where there is a legal hold or an active dispute.',
+          'Advertising data processed by Google is retained under Google’s own retention policies. Your advertising consent choice is managed by Google’s consent tooling and can be changed at any time.',
         ],
       },
       {
@@ -314,7 +319,7 @@ const CONTENT = {
           'restrict processing while a dispute is being checked;',
           'data portability: receive a structured, machine-readable copy of the data you provided, or have it transmitted where technically feasible;',
           'object to processing based on our legitimate interests, including direct marketing (we do not send marketing emails);',
-          'withdraw consent at any time, without affecting processing that already took place;',
+          'withdraw consent at any time, without affecting processing that already took place; where advertising is enabled, you can withdraw advertising consent through “Privacy settings” in the footer or Google’s consent message;',
           'not be subject to a decision based solely on automated processing that has legal or similarly significant effects (we do not make such decisions);',
           'lodge a complaint with a supervisory authority.',
         ],
@@ -332,7 +337,7 @@ const CONTENT = {
       {
         heading: '10. Cookies and local storage',
         paragraphs: [
-          'We use one essential cookie to keep you signed in and browser local storage for your display currency. We do not use analytics, advertising or third-party tracking cookies. The cookie policy explains what is stored, for how long and how to remove it.',
+          'We use one essential cookie to keep you signed in and browser local storage for your display currency. Where advertising is enabled, Google AdSense may set advertising cookies on listing pages, subject to the choices you make in Google’s certified consent message. The cookie policy explains what is stored and how to change your choice.',
         ],
       },
       {
@@ -355,42 +360,45 @@ const CONTENT = {
     title: 'Cookie policy',
     updated: UPDATED,
     intro:
-      'HobbyShare keeps cookies to an absolute minimum. We use one essential cookie to keep you signed in and one local-storage value for your display currency. There are no advertising cookies, cross-site trackers or third-party analytics.',
+      'HobbyShare keeps cookies to a minimum. We use one essential first-party cookie to keep you signed in and local storage for your currency. Where advertising is enabled, Google AdSense may set advertising cookies on listing pages, subject to your consent choices.',
     sections: [
       {
         heading: '1. What cookies and local storage are',
         paragraphs: [
-          'Cookies are small files that a website stores in your browser. Local storage is similar, but it keeps data in your browser without sending it with every request. We use both only to run HobbyShare.',
+          'Cookies are small files that a website stores in your browser. Local storage is similar, but it keeps data in your browser without sending it with every request. We use both to run HobbyShare and, where advertising is enabled, to show ads in line with your consent choices.',
         ],
       },
       {
         heading: '2. The essential cookie we use',
-        paragraphs: ['We set a single cookie:'],
+        paragraphs: ['HobbyShare sets a single first-party cookie:'],
         bullets: [
-          'hs_token — a signed session token that keeps you logged in. It is httpOnly (not readable by JavaScript), SameSite=Lax, Secure on HTTPS, and expires after 7 days or when you log out. It is set by HobbyShare and is strictly necessary to provide the service.',
+          'hs_token — a signed session token that keeps you logged in. It is httpOnly (not readable by JavaScript), SameSite=Lax, Secure on HTTPS, and expires after 7 days or when you log out. It is strictly necessary to provide the service.',
         ],
         paragraphsAfter: [
-          'Because this cookie is strictly necessary, it is set without a consent banner. If you block it, you cannot log in or use your account.',
+          'Because this cookie is strictly necessary, it is set without asking for consent. If you block it, you cannot log in or use your account.',
         ],
       },
       {
         heading: '3. Local storage',
-        paragraphs: ['We store one preference on your device:'],
+        paragraphs: ['We store this preference on your device:'],
         bullets: [
           'hs_currency — your chosen display currency. The app reads it to show prices in that currency. It stays on your device until you clear it and is not shared with third parties.',
         ],
         paragraphsAfter: [
-          'This preference is stored because you asked for it by choosing a currency. No other local-storage keys are used.',
+          'This preference is stored because you chose a display currency. No other local-storage keys are used.',
         ],
       },
       {
-        heading: '4. No tracking or advertising',
+        heading: '4. Advertising cookies and consent',
         paragraphs: [
-          'We do not use Google Analytics, advertising pixels, social plugins, affiliate trackers, browser fingerprinting or cross-site tracking. We do not sell data. Server logs containing IP address, user agent and timestamps are used for security and troubleshooting as described in the privacy policy, not to build a profile of you.',
+          'On listing detail pages, where advertising is enabled, we load Google AdSense. For visitors in the EEA and UK, Google shows a certified consent message before using advertising cookies or personalized advertising. Google may process your IP address, device and browser information, approximate location, the page URL and your interactions with ads to serve and measure them. We do not control Google’s cookies.',
+          'You can accept, reject or customise advertising cookies in Google’s consent message. Your choice is remembered by Google’s consent tooling. To change it later, use “Privacy settings” in the footer where available, or the privacy settings link in Google’s message. If you do not consent, Google does not use advertising cookies or personalized advertising for you; ads may be limited or not shown.',
+          'Google and its partners may use advertising cookies to show ads based on your visits to this and other websites. You can also opt out of personalized advertising in Google Ads Settings at adssettings.google.com, or manage cookies in your browser. Opting out may make ads non-personalized rather than removing them.',
+          'We do not use Google Analytics, social plugins, affiliate trackers or browser fingerprinting.',
         ],
       },
       {
-        heading: '5. Third-party content',
+        heading: '5. Other third-party content',
         paragraphs: [
           'Some pages load photos from Unsplash and illustrative avatars from randomuser.me. Those requests go to the providers’ servers, which receive your IP address and user-agent information and may set their own cookies under their policies. We do not control those cookies. If you prefer, block third-party images in your browser; the rest of the site still works.',
         ],
@@ -399,13 +407,13 @@ const CONTENT = {
         heading: '6. Managing cookies and local storage',
         paragraphs: [
           'You can view, delete and block cookies and clear local storage in your browser settings. Clearing hs_token logs you out. Clearing hs_currency resets your display currency to EUR. Blocking the essential cookie prevents login.',
-          'Because we do not use non-essential cookies, there is no tracking to opt out of. If we ever introduce analytics or advertising cookies, we will ask for consent first and update this policy.',
+          'Use “Privacy settings” in the footer (shown when advertising is enabled) or the privacy settings link in Google’s consent message to change your advertising choice at any time. To remove cookies Google may already have set, clear them in your browser or use Google Ads Settings.',
         ],
       },
       {
         heading: '7. Changes and contact',
         paragraphs: [
-          `We will update this policy if our use of cookies changes, and we will notify you of material changes. Questions about cookies or privacy: ${CONTACT_EMAIL}.`,
+          `We will update this policy if our use of cookies changes, and we will notify you of material changes and ask for consent again where required. Questions about cookies or privacy: ${CONTACT_EMAIL}.`,
         ],
       },
     ],

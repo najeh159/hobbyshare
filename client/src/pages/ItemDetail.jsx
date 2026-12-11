@@ -26,6 +26,7 @@ import CategoryIcon from '../components/ui/CategoryIcon.jsx';
 import BookingWidget from '../components/booking/BookingWidget.jsx';
 import AvailabilityCalendar from '../components/booking/AvailabilityCalendar.jsx';
 import ListingCard from '../components/listing/ListingCard.jsx';
+import AdSlot from '../components/ads/AdSlot.jsx';
 import FavoriteButton from '../components/ui/FavoriteButton.jsx';
 import ReportModal from '../components/reports/ReportModal.jsx';
 import { api } from '../lib/api.js';
@@ -386,6 +387,9 @@ export default function ItemDetail() {
               </div>
             </section>
           )}
+
+          {/* One consented, below-the-fold ad unit. Never placed near booking. */}
+          <AdSlot className="mt-10" />
 
           {/* Similar */}
           {similar.length > 0 && (

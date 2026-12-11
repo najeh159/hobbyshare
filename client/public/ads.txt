@@ -1,0 +1,6 @@
+# AdSense ads.txt
+#
+# After Google approves the site, replace the comment below with the exact line
+# shown in AdSense → Sites → ads.txt:
+#
+# google.com, pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0

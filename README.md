@@ -374,6 +374,37 @@ Deliverability tip: `EMAIL_FROM` must exactly match the verified sender/domain, 
 
 ---
 
+## Advertising (optional)
+
+HobbyShare shows **one responsive Google AdSense unit** on the listing detail page, after the owner card and before “More in [category]”. It is below the fold and nowhere near the booking controls. There are no ads on login, signup, dashboard, admin, booking, legal, notification or error pages.
+
+Ads use **Google’s certified consent message**:
+
+- The AdSense script is loaded on listing detail pages, and when someone opens **Privacy settings**, and only when both env values are valid.
+- For EEA and UK visitors, configure the consent message in **AdSense → Privacy & messaging**. Google shows it before using advertising cookies or personalized advertising.
+- **Privacy settings** in the footer reopens Google’s consent revocation message (or links to the cookie policy when the message is not loaded yet).
+
+A hand-built cookie banner is not a Google-certified CMP, so this project deliberately uses Google’s own free consent tooling rather than pretending a custom banner is enough.
+
+### Enable it
+
+1. Apply for AdSense and add `hobbyshare.onrender.com` as a site. Approval often fails for marketplaces with mostly user-generated, thin listing pages; publishing a few original guides first improves the odds. A custom domain is also stronger than a shared `*.onrender.com` subdomain.
+2. Create a **Display ad unit** in AdSense and copy its slot ID.
+3. Set both values locally in `client/.env`, and in Render → Environment:
+
+   ```dotenv
+   VITE_ADSENSE_CLIENT=ca-pub-XXXXXXXXXXXXXXXX
+   VITE_ADSENSE_SLOT=1234567890
+   ```
+
+4. Replace the placeholder comment in `client/public/ads.txt` with the exact `google.com, pub-…, DIRECT, …` line from AdSense.
+5. Configure the EEA/UK consent message in **AdSense → Privacy & messaging**. Do not enable ads for European traffic without it.
+6. Redeploy. The ad renders only when both env values are valid; Google handles consent before ad cookies.
+
+Revenue is modest at low traffic: roughly €1–€4 per 1,000 pageviews for this niche. Ads supplement the marketplace; they do not replace booking fees or featured listings.
+
+---
+
 ## How the rental flow works
 
 ```
@@ -576,6 +607,13 @@ The client calls `/api` by default and relies on the Vite dev proxy. To point at
 VITE_API_URL=http://localhost:5000/api
 ```
 
+Optional AdSense values (both required for the listing-detail unit):
+
+```dotenv
+VITE_ADSENSE_CLIENT=ca-pub-XXXXXXXXXXXXXXXX
+VITE_ADSENSE_SLOT=1234567890
+```
+
 When using a different origin, set `CLIENT_ORIGIN` on the server to the frontend origin so credentialed CORS requests are allowed.
 
 ---
@@ -626,6 +664,7 @@ Also note:
 - Seed users, listings, messages and reviews are fictional sample data.
 - Email verification and password reset are not implemented.
 - Public legal pages live at `/terms`, `/privacy` and `/cookies`; their content is maintained in `client/src/pages/Legal.jsx` and the operator contact is `CONTACT_EMAIL` in `client/src/lib/constants.js`.
+- AdSense is optional and uses Google’s certified consent message. The single unit is on item detail; see **Advertising** above for setup and approval caveats.
 - Admin moderation is role-based inside the app (owner → admins → members); there is no separate staff SSO.
 
 ---
