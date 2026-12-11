@@ -44,6 +44,6 @@ services:
         sync: false
       # Optional: Google AdSense listing-detail ad (both required).
       - key: VITE_ADSENSE_CLIENT
-        sync: false
+        value: ca-pub-8757774175989690
       - key: VITE_ADSENSE_SLOT
         sync: false
