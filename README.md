@@ -298,24 +298,21 @@ Emails are sent from `createNotification`, so every booking request, message, re
 
 ### Free delivery with your own Gmail (no domain needed)
 
-The Gmail API sends through Google itself, so SPF/DKIM are Google's own and the mail arrives as normal Gmail — unlike a third-party relay claiming to be `@gmail.com`. It is free and needs no domain, but it needs a one-time Google Cloud setup (about 10 minutes).
+The Gmail API sends through Google itself, so SPF/DKIM are Google's own and the mail arrives as normal Gmail — unlike a third-party relay claiming to be `@gmail.com`. It is free, needs no domain, and the whole setup takes about five minutes.
 
-1. <https://console.cloud.google.com> → project selector → **New project** → name it `hobbyshare-mail` → **Create**, then select it.
-2. **APIs & Services → Library** → search **Gmail API** → **Enable**.
-3. **APIs & Services → OAuth consent screen** (a.k.a. *Google Auth Platform*):
-   - User type **External** → **Create**.
-   - App name `HobbyShare`; user support email and developer contact = your address → **Save and continue**.
-   - **Data access → Add or remove scopes** → tick `https://www.googleapis.com/auth/gmail.send` → **Update** → **Save and continue**.
-   - **Test users → Add users** → your Gmail → **Save**.
-   - Click **Publish app → Confirm**. If you leave the app in *Testing*, Google deletes the refresh token after 7 days and email stops. Unverified apps still show a one-time consent warning and are capped at 100 Google accounts, which is irrelevant for a single owner.
-4. **APIs & Services → Credentials → Create credentials → OAuth client ID** → application type **Desktop app** → **Create**. Copy the **Client ID** and **Client secret**.
+Use a **Personal mode** project: it is exempt from OAuth verification, the unverified-app warning, the 100-user cap and the 7-day test-token expiry. Personal mode is a one-time choice, so an existing External project cannot be converted — create a new one.
+
+1. Open the **[Personal mode onboarding page](https://console.cloud.google.com/auth/overview/personal)**. It creates a project (default name `personal-mode-app`).
+2. Application type **Desktop app**, tick the Terms of Service box → **Continue**. Copy the **Client ID** and **Client secret** from the dialog; the secret is not shown again.
+3. **APIs & Services → Library** → search **Gmail API** → **Enable** (the onboarding does not enable it for you).
+4. **Google Auth Platform → Data access → Add or remove scopes** → add `https://www.googleapis.com/auth/gmail.send`.
 5. On your machine, in the project root:
 
    ```bash
    npm run gmail-auth
    ```
 
-   Paste the client ID and secret when asked. The browser opens Google's consent screen; pick the sending account, and if Google warns the app is unverified choose **Advanced → Go to HobbyShare (unsafe)** and allow sending. The script prints these four lines:
+   Paste the client ID and secret when asked. The browser opens Google's consent screen; approve sending with the account that created the project. The script prints these four lines:
 
    ```dotenv
    EMAIL_TRANSPORT=gmail
@@ -335,11 +332,14 @@ The Gmail API sends through Google itself, so SPF/DKIM are Google's own and the 
 
 Notes:
 
+- Personal mode only authorises the Google account that created the project. Signing in with any other account returns `client_user_mismatch`.
 - Consumer Gmail accounts can send to roughly 500 recipients per day — far above this app's volume. Google Cloud's Gmail API quota is separate and generous.
 - `EMAIL_FROM` must be the account you approved (or an alias configured under Gmail → *Send mail as*). Anything else fails with *You may not send from that address*.
-- `invalid_grant` in the outbox means the refresh token was revoked (password change, manual revoke, or a Testing-mode app). Run `npm run gmail-auth` again and update `GMAIL_REFRESH_TOKEN`. The token does not expire otherwise.
+- `invalid_grant` in the outbox means the refresh token was revoked (password change, manual revoke). Run `npm run gmail-auth` again and update `GMAIL_REFRESH_TOKEN`. The token does not expire otherwise.
+- `deleted_client` means the OAuth client was removed in the console: create another **Desktop app** client and rerun the helper.
 - The refresh token lets its holder send mail as you: keep it in Render's environment, never commit it.
 - No app password or 2-Step Verification is involved; that is only needed for SMTP, which Render cannot reach.
+- Ignore Google's *brand verification* / *Verification Center* entirely. It checks Search Console ownership and will never accept `*.onrender.com`; Personal mode does not require it. If you already started a verification request, click **Cancel**.
 
 ### Free delivery with Mailjet (requires a domain)
 
