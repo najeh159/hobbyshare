@@ -10,7 +10,8 @@
     "seed": "node src/seed/seed.js",
     "create-admin": "node scripts/create-admin.mjs",
     "test-email": "node scripts/test-email.mjs",
-    "gmail-auth": "node scripts/gmail-auth.mjs"
+    "gmail-auth": "node scripts/gmail-auth.mjs",
+    "geocode": "node scripts/geocode-listings.mjs"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",

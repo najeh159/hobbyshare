@@ -148,10 +148,15 @@ The user's `preferredCurrency` is derived from the country's currency.
     "phone": "+31612345678",
     "location": { "city": "Amsterdam", "country": "Netherlands", "countryCode": "NL" },
     "preferredCurrency": "EUR",
+    "emailVerified": false,
+    "emailVerifiedAt": null,
     "createdAt": "2026-12-07T19:00:00.000Z"
-  }
+  },
+  "verificationSent": true
 }
 ```
+
+A verification email is sent from the same request. Registration is **non-blocking**: the account and session work immediately, and verification only unlocks the verified-email badge.
 
 **Errors:** `400` validation, `409` email already registered, `429` rate limited.
 
@@ -176,6 +181,8 @@ The user's `preferredCurrency` is derived from the country's currency.
     "phone": "+31612345678",
     "location": { "city": "Amsterdam", "country": "Netherlands", "countryCode": "NL" },
     "preferredCurrency": "EUR",
+    "emailVerified": true,
+    "emailVerifiedAt": "2026-12-07T19:02:11.000Z",
     "createdAt": "2025-10-13T19:00:00.000Z"
   }
 }
@@ -197,6 +204,67 @@ Requires authentication. Returns the current user in the same shape as login.
 
 **Errors:** `401`.
 
+### POST `/auth/verify-email`
+
+Consume an email-verification token. Public.
+
+```json
+{ "token": "3f1c…" }
+```
+
+**Response `200`**
+
+```json
+{ "message": "Email verified. Welcome aboard.", "user": null }
+```
+
+If a valid session cookie is present, the updated user is returned instead of `null`.
+Tokens are random 32-byte values, stored only as SHA-256 hashes, single-use and valid for 24 hours.
+
+**Errors:** `400` invalid or expired token, `429` rate limited.
+
+### POST `/auth/resend-verification`
+
+Requires authentication. Sends a fresh verification link to the current user's address if it is not verified yet. Always returns `200` so it cannot be used to probe accounts.
+
+```json
+{ "message": "If your email still needs verification, a new link is on its way." }
+```
+
+### POST `/auth/forgot-password`
+
+Public. Request a password-reset link.
+
+```json
+{ "email": "maya@example.com" }
+```
+
+**Response `200`** — identical whether or not the address exists:
+
+```json
+{ "message": "If an account exists for that email, a reset link is on its way." }
+```
+
+Reset tokens are single-use, stored hashed and valid for one hour.
+
+**Errors:** `400` validation, `429` rate limited.
+
+### POST `/auth/reset-password`
+
+Public. Set a new password with a reset token. The token cannot be reused, and `sessionValidAfter` is updated so every previously issued session cookie stops working.
+
+```json
+{ "token": "9ab2…", "password": "newpassword456" }
+```
+
+**Response `200`**
+
+```json
+{ "message": "Password updated. You can log in with your new password." }
+```
+
+**Errors:** `400` invalid, expired or reused token; `429` rate limited.
+
 ---
 
 ## Listings
@@ -211,6 +279,7 @@ Requires authentication. Returns the current user in the same shape as login.
     "id": "6b1701bd71fe74b49193d231",
     "name": "Daan Bakker",
     "avatar": "https://randomuser.me/api/portraits/men/52.jpg",
+    "emailVerified": true,
     "location": { "city": "Utrecht", "country": "Netherlands", "countryCode": "NL" }
   },
   "title": "Meta Quest 3 VR Headset",
@@ -219,7 +288,12 @@ Requires authentication. Returns the current user in the same shape as login.
   "dailyPrice": 29,
   "currency": "EUR",
   "images": ["https://images.unsplash.com/photo-…"],
-  "location": { "city": "Utrecht", "country": "Netherlands", "countryCode": "NL" },
+  "location": {
+    "city": "Utrecht",
+    "country": "Netherlands",
+    "countryCode": "NL",
+    "coordinates": { "lat": 52.0907, "lng": 5.1214 }
+  },
   "condition": "Like new",
   "availability": { "from": "2026-11-23", "to": "2027-07-05" },
   "blockedRanges": [
@@ -265,7 +339,8 @@ Public. Search, filter, sort and paginate listings.
 | `from`      | date    | —        | `YYYY-MM-DD` start of the requested rental window                    |
 | `to`        | date    | —        | `YYYY-MM-DD` end of the requested window (inclusive)                 |
 | `page`      | integer | `1`      | 1-based page number                                                 |
-| `limit`     | integer | `9`      | 1–24                                                                |
+| `limit`     | integer | `9`      | 1–24, or 1–200 when `map=true`                                       |
+| `map`       | boolean | —        | `map=true` is intended for map search; pair it with `limit=200` to load every marker in one request |
 
 Unknown or invalid filter values are ignored rather than rejected. The exception is `from`/`to`: an invalid or reversed date range returns `400`. When both are supplied, only listings whose availability window covers the whole range, that have no accepted booking overlap and no owner-blocked date overlap are returned. Supplying only one of the two treats it as a single-day search.
 

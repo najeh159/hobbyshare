@@ -42,6 +42,15 @@ services:
         sync: false
       - key: RESEND_API_KEY
         sync: false
+      # Optional but strongly recommended in production: persistent image uploads.
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
+      - key: CLOUDINARY_FOLDER
+        value: hobbyshare
       # Optional: Google AdSense listing-detail ad (both required).
       - key: VITE_ADSENSE_CLIENT
         value: ca-pub-8757774175989690

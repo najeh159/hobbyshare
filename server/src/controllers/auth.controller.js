@@ -8,8 +8,13 @@ import { asyncHandler } from '../utils/asyncHandler.js';
 import { serializeSelf } from '../utils/serialize.js';
 import { normalizePhone } from '../utils/phone.js';
 import { createNotification } from '../utils/notify.js';
+import { renderActionEmail } from '../utils/emailTemplates.js';
+import { sendEmail } from '../utils/mailer.js';
+import { createOneTimeToken, hashToken } from '../utils/tokens.js';
 
 const COOKIE_MAX_AGE = 7 * 24 * 60 * 60 * 1000;
+const VERIFICATION_TTL_MS = 24 * 60 * 60 * 1000;
+const RESET_TTL_MS = 60 * 60 * 1000;
 
 function cookieOptions() {
   return {
@@ -26,6 +31,54 @@ function startSession(res, user) {
     expiresIn: env.jwtExpiresIn,
   });
   res.cookie(AUTH_COOKIE, token, cookieOptions());
+}
+
+function verificationUrl(token) {
+  return `${env.appUrl}/verify-email?token=${encodeURIComponent(token)}`;
+}
+
+function resetUrl(token) {
+  return `${env.appUrl}/reset-password?token=${encodeURIComponent(token)}`;
+}
+
+/**
+ * Creates a fresh verification token and asks the mailer to deliver it.
+ * Never throws: signing up must succeed even when email is misconfigured.
+ */
+async function sendVerificationEmail(user) {
+  if (!user || user.emailVerified) return false;
+  try {
+    const { token, hash } = createOneTimeToken();
+    user.emailVerificationTokenHash = hash;
+    user.emailVerificationExpiresAt = new Date(Date.now() + VERIFICATION_TTL_MS);
+    await user.save();
+
+    const url = verificationUrl(token);
+    if (!env.isProd) console.log(`[auth] verification link for ${user.email}: ${url}`);
+
+    const rendered = renderActionEmail({
+      recipientName: user.name,
+      title: 'Confirm your email address',
+      intro:
+        'Confirm your email to finish setting up HobbyShare. A verified email unlocks the trusted badge on your profile and listings.',
+      actionLabel: 'Verify my email',
+      actionUrl: url,
+      expiryText: 'This link expires in 24 hours. You can request a new one from your dashboard.',
+      footnote: 'You received this because someone created a HobbyShare account with this address.',
+    });
+    await sendEmail({
+      to: user.email,
+      userId: user._id,
+      type: 'verification',
+      subject: rendered.subject,
+      text: rendered.text,
+      html: rendered.html,
+    });
+    return true;
+  } catch (error) {
+    console.error('[auth] Could not send verification email:', error.message);
+    return false;
+  }
 }
 
 export const register = asyncHandler(async (req, res) => {
@@ -64,7 +117,8 @@ export const register = asyncHandler(async (req, res) => {
     body: 'Save the gear you love, message owners and keep every request in one dashboard.',
     link: '/explore',
   });
-  res.status(201).json({ user: serializeSelf(user) });
+  const verificationSent = await sendVerificationEmail(user);
+  res.status(201).json({ user: serializeSelf(user), verificationSent });
 });
 
 export const login = asyncHandler(async (req, res) => {
@@ -91,4 +145,113 @@ export const logout = asyncHandler(async (req, res) => {
 
 export const me = asyncHandler(async (req, res) => {
   res.json({ user: serializeSelf(req.user) });
+});
+
+export const verifyEmail = asyncHandler(async (req, res) => {
+  const hash = hashToken(req.body.token);
+  const user = await User.findOne({
+    emailVerificationTokenHash: hash,
+    emailVerificationExpiresAt: { $gt: new Date() },
+  }).select('+emailVerificationTokenHash +emailVerificationExpiresAt');
+
+  if (!user) {
+    throw new ApiError(
+      400,
+      'This verification link is invalid or has expired. Request a new one from your dashboard.'
+    );
+  }
+
+  user.emailVerified = true;
+  user.emailVerifiedAt = new Date();
+  user.emailVerificationTokenHash = null;
+  user.emailVerificationExpiresAt = null;
+  await user.save();
+
+  res.json({
+    message: 'Email verified. Welcome aboard.',
+    user: req.user && String(req.user._id) === String(user._id) ? serializeSelf(user) : null,
+  });
+});
+
+export const resendVerification = asyncHandler(async (req, res) => {
+  if (req.user.emailVerified) {
+    return res.json({ message: 'Your email is already verified.', alreadyVerified: true });
+  }
+  const sent = await sendVerificationEmail(req.user);
+  if (!sent) {
+    throw new ApiError(502, 'We could not send the verification email. Please try again later.');
+  }
+  res.json({ message: 'Verification email sent. Check your inbox.' });
+});
+
+export const forgotPassword = asyncHandler(async (req, res) => {
+  const email = String(req.body.email || '').toLowerCase();
+  const user = await User.findOne({ email });
+
+  // Always answer the same way so this endpoint cannot be used to discover accounts.
+  if (user) {
+    try {
+      const { token, hash } = createOneTimeToken();
+      user.passwordResetTokenHash = hash;
+      user.passwordResetExpiresAt = new Date(Date.now() + RESET_TTL_MS);
+      await user.save();
+
+      const url = resetUrl(token);
+      if (!env.isProd) console.log(`[auth] password reset link for ${user.email}: ${url}`);
+
+      const rendered = renderActionEmail({
+        recipientName: user.name,
+        title: 'Reset your HobbyShare password',
+        intro:
+          'Use the button below to choose a new password. Your current password stays active until you do.',
+        actionLabel: 'Choose a new password',
+        actionUrl: url,
+        expiryText: 'This link expires in one hour and can only be used once.',
+        footnote:
+          'You received this because a password reset was requested for your HobbyShare account.',
+      });
+      await sendEmail({
+        to: user.email,
+        userId: user._id,
+        type: 'password_reset',
+        subject: rendered.subject,
+        text: rendered.text,
+        html: rendered.html,
+      });
+    } catch (error) {
+      console.error('[auth] Could not send password reset email:', error.message);
+    }
+  }
+
+  res.json({
+    message: 'If an account exists for that email, a reset link is on its way.',
+  });
+});
+
+export const resetPassword = asyncHandler(async (req, res) => {
+  const hash = hashToken(req.body.token);
+  const user = await User.findOne({
+    passwordResetTokenHash: hash,
+    passwordResetExpiresAt: { $gt: new Date() },
+  }).select('+passwordResetTokenHash +passwordResetExpiresAt +passwordHash');
+
+  if (!user) {
+    throw new ApiError(
+      400,
+      'This password reset link is invalid or has expired. Request a new one.'
+    );
+  }
+
+  user.passwordHash = await bcrypt.hash(req.body.password, 10);
+  user.passwordResetTokenHash = null;
+  user.passwordResetExpiresAt = null;
+  user.sessionValidAfter = new Date();
+  // Receiving the link proves control of the address.
+  if (!user.emailVerified) {
+    user.emailVerified = true;
+    user.emailVerifiedAt = new Date();
+  }
+  await user.save();
+
+  res.json({ message: 'Password updated. You can log in with your new password.' });
 });

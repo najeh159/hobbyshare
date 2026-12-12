@@ -1,6 +1,15 @@
-import { useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { CalendarSearch, Filter, PackageSearch, Search, SlidersHorizontal, X } from 'lucide-react';
+import {
+  CalendarSearch,
+  Filter,
+  LayoutGrid,
+  Map as MapIcon,
+  PackageSearch,
+  Search,
+  SlidersHorizontal,
+  X,
+} from 'lucide-react';
 import ListingGrid from '../components/listing/ListingGrid.jsx';
 import CategoryChips from '../components/listing/CategoryChips.jsx';
 import ExploreFilters from '../components/listing/ExploreFilters.jsx';
@@ -9,9 +18,13 @@ import Button from '../components/ui/Button.jsx';
 import Modal from '../components/ui/Modal.jsx';
 import { api, buildQuery } from '../lib/api.js';
 import { addDaysISO, formatDateRange, todayISO } from '../lib/dates.js';
+import { useSeo } from '../lib/seo.js';
 import { useCurrency } from '../context/CurrencyContext.jsx';
 
 const FILTER_KEYS = ['q', 'category', 'country', 'city', 'minPrice', 'maxPrice'];
+
+// Leaflet is only downloaded when someone opens the map view.
+const ExploreMap = lazy(() => import('../components/listing/ExploreMap.jsx'));
 
 function upcomingWeekend() {
   const today = todayISO();
@@ -29,6 +42,10 @@ export default function Explore() {
   const [error, setError] = useState('');
   const [mobileFilters, setMobileFilters] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
+  const [view, setView] = useState('grid');
+  const [mapData, setMapData] = useState({ listings: [], total: 0 });
+  const [mapLoading, setMapLoading] = useState(false);
+  const [mapError, setMapError] = useState('');
 
   const filters = useMemo(
     () => ({
@@ -47,6 +64,17 @@ export default function Explore() {
   );
 
   const [queryInput, setQueryInput] = useState(filters.q);
+
+  useSeo({
+    title: filters.category
+      ? `Rent ${filters.category}${filters.city ? ` in ${filters.city}` : ''} · HobbyShare`
+      : filters.city
+        ? `Rent gear in ${filters.city} · HobbyShare`
+        : 'Explore rental gear · HobbyShare',
+    description: filters.category
+      ? `Browse ${filters.category.toLowerCase()} rentals${filters.city ? ` in ${filters.city}` : ' across Europe'}. Compare daily prices, availability and owners on HobbyShare.`
+      : 'Search hobby equipment by category, city, price and availability. Rent gear from trusted people across Europe.',
+  });
 
   useEffect(() => {
     setQueryInput(filters.q);
@@ -93,6 +121,47 @@ export default function Explore() {
     // Query string + currency fully describe the request.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [paramsKey, currency, reloadKey]);
+
+  useEffect(() => {
+    if (view !== 'map') return undefined;
+    const controller = new AbortController();
+    setMapLoading(true);
+    setMapError('');
+
+    const query = buildQuery({
+      q: filters.q,
+      category: filters.category,
+      country: filters.country,
+      city: filters.city,
+      minPrice: filters.minPrice,
+      maxPrice: filters.maxPrice,
+      from: filters.from,
+      to: filters.to,
+      sort: filters.sort,
+      page: 1,
+      limit: 200,
+      map: true,
+      currency,
+    });
+
+    api
+      .get(`/listings${query}`, { signal: controller.signal })
+      .then((result) => {
+        if (!controller.signal.aborted) setMapData(result);
+      })
+      .catch((loadError) => {
+        if (!controller.signal.aborted && loadError.name !== 'AbortError') {
+          setMapError(loadError.message);
+        }
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setMapLoading(false);
+      });
+
+    return () => controller.abort();
+    // Query string + currency + view fully describe the map request.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [view, paramsKey, currency, reloadKey]);
 
   function updateFilters(patch, { resetPage = true } = {}) {
     const next = new URLSearchParams(searchParams);
@@ -250,7 +319,29 @@ export default function Explore() {
                 </>
               )}
             </p>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="inline-flex rounded-full border border-line bg-surface p-0.5" role="group" aria-label="Result view">
+                <button
+                  type="button"
+                  onClick={() => setView('grid')}
+                  aria-pressed={view === 'grid'}
+                  className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition ${
+                    view === 'grid' ? 'bg-ink text-bone' : 'text-muted hover:text-ink'
+                  }`}
+                >
+                  <LayoutGrid size={13} /> Grid
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setView('map')}
+                  aria-pressed={view === 'map'}
+                  className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition ${
+                    view === 'map' ? 'bg-ink text-bone' : 'text-muted hover:text-ink'
+                  }`}
+                >
+                  <MapIcon size={13} /> Map
+                </button>
+              </div>
               <label htmlFor="desktop-sort" className="hidden text-xs text-muted sm:block">
                 Sort
               </label>
@@ -301,7 +392,26 @@ export default function Explore() {
           )}
 
           <div className="mt-5">
-            {error ? (
+            {view === 'map' ? (
+              mapError ? (
+                <div className="flex flex-col items-start gap-4 rounded-3xl border border-danger/20 bg-danger-soft/50 p-6">
+                  <p className="text-sm text-danger">{mapError}</p>
+                  <Button variant="outline" size="sm" onClick={() => setReloadKey((key) => key + 1)}>
+                    Try again
+                  </Button>
+                </div>
+              ) : (
+                <Suspense
+                  fallback={
+                    <div className="grid h-[520px] place-items-center rounded-3xl border border-line bg-surface text-sm text-muted">
+                      Loading map…
+                    </div>
+                  }
+                >
+                  <ExploreMap listings={mapData.listings} loading={mapLoading} />
+                </Suspense>
+              )
+            ) : error ? (
               <div className="flex flex-col items-start gap-4 rounded-3xl border border-danger/20 bg-danger-soft/50 p-6">
                 <p className="text-sm text-danger">{error}</p>
                 <Button variant="outline" size="sm" onClick={() => setReloadKey((key) => key + 1)}>
@@ -336,14 +446,16 @@ export default function Explore() {
             )}
           </div>
 
-          <Pagination
-            page={page}
-            pages={pages}
-            onChange={(nextPage) => {
-              updateFilters({ page: nextPage }, { resetPage: false });
-              window.scrollTo({ top: 200, behavior: 'smooth' });
-            }}
-          />
+          {view === 'grid' && (
+            <Pagination
+              page={page}
+              pages={pages}
+              onChange={(nextPage) => {
+                updateFilters({ page: nextPage }, { resetPage: false });
+                window.scrollTo({ top: 200, behavior: 'smooth' });
+              }}
+            />
+          )}
         </div>
       </div>
 

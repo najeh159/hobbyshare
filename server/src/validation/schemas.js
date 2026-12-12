@@ -43,6 +43,19 @@ export const loginSchema = z.object({
   password: z.string().min(1, 'Enter your password.').max(72),
 });
 
+export const verifyEmailSchema = z.object({
+  token: z.string().trim().min(20, 'This verification link is invalid.').max(200),
+});
+
+export const forgotPasswordSchema = z.object({
+  email: z.string().trim().toLowerCase().email('Enter a valid email address.'),
+});
+
+export const resetPasswordSchema = z.object({
+  token: z.string().trim().min(20, 'This reset link is invalid.').max(200),
+  password: z.string().min(8, 'Use at least 8 characters.').max(72),
+});
+
 export const updateProfileSchema = z.object({
   name: z.string().trim().min(2).max(60).optional(),
   bio: z.string().trim().max(500).optional(),

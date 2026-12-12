@@ -66,9 +66,17 @@ export const env = {
   gmailClientId: process.env.GMAIL_CLIENT_ID || '',
   gmailClientSecret: process.env.GMAIL_CLIENT_SECRET || '',
   gmailRefreshToken: (process.env.GMAIL_REFRESH_TOKEN || '').trim(),
+  cloudinaryCloudName: (process.env.CLOUDINARY_CLOUD_NAME || '').trim(),
+  cloudinaryApiKey: (process.env.CLOUDINARY_API_KEY || '').trim(),
+  cloudinaryApiSecret: (process.env.CLOUDINARY_API_SECRET || '').trim(),
+  cloudinaryFolder: (process.env.CLOUDINARY_FOLDER || 'hobbyshare').trim(),
   uploadDir: path.resolve(__dirname, '../..', process.env.UPLOAD_DIR || 'uploads'),
   clientDist: path.resolve(__dirname, '../../../client/dist'),
 };
+
+export const cloudinaryConfigured = Boolean(
+  env.cloudinaryCloudName && env.cloudinaryApiKey && env.cloudinaryApiSecret
+);
 
 const emailTransport = String(env.emailTransport).trim().toLowerCase();
 if (emailTransport === 'resend' && !env.resendApiKey) {
@@ -88,6 +96,22 @@ if (
 ) {
   console.warn(
     '[email] EMAIL_TRANSPORT=gmail but GMAIL_CLIENT_ID/GMAIL_CLIENT_SECRET/GMAIL_REFRESH_TOKEN are incomplete; deliveries will fail. Run `npm run gmail-auth` to create the refresh token.'
+  );
+}
+
+const cloudinaryParts = [
+  env.cloudinaryCloudName,
+  env.cloudinaryApiKey,
+  env.cloudinaryApiSecret,
+].filter(Boolean).length;
+if (cloudinaryParts > 0 && cloudinaryParts < 3) {
+  console.warn(
+    '[uploads] CLOUDINARY_CLOUD_NAME/CLOUDINARY_API_KEY/CLOUDINARY_API_SECRET are incomplete; falling back to local disk storage.'
+  );
+}
+if (env.isProd && cloudinaryParts === 0) {
+  console.warn(
+    '[uploads] Cloudinary is not configured. Uploads are stored on the local filesystem, which is erased when a free Render instance restarts.'
   );
 }
 

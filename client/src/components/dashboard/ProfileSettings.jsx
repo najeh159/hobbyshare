@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { CalendarDays, Camera, LogOut, Mail, Save } from 'lucide-react';
+import { CalendarDays, Camera, LogOut, Mail, Save, ShieldAlert, ShieldCheck } from 'lucide-react';
 import Avatar from '../ui/Avatar.jsx';
 import Button from '../ui/Button.jsx';
 import { Field, Input, Select, Textarea } from '../ui/Field.jsx';
@@ -11,7 +11,7 @@ import { COUNTRIES, CURRENCIES, CURRENCY_CODES, getCountry } from '../../lib/con
 import { formatDate, toDateOnly } from '../../lib/dates.js';
 
 export default function ProfileSettings() {
-  const { user, updateUser, logout } = useAuth();
+  const { user, updateUser, logout, refresh } = useAuth();
   const { setCurrency } = useCurrency();
   const { toast } = useToast();
   const fileRef = useRef(null);
@@ -28,6 +28,8 @@ export default function ProfileSettings() {
   const [errors, setErrors] = useState({});
   const [saving, setSaving] = useState(false);
   const [avatarBusy, setAvatarBusy] = useState(false);
+  const [verifyBusy, setVerifyBusy] = useState(false);
+  const [verifyMessage, setVerifyMessage] = useState('');
 
   useEffect(() => {
     if (!user) return;
@@ -128,6 +130,21 @@ export default function ProfileSettings() {
     }
   }
 
+  async function handleResendVerification() {
+    setVerifyBusy(true);
+    setVerifyMessage('');
+    try {
+      await api.post('/auth/resend-verification');
+      setVerifyMessage('Verification email sent. Check your inbox and spam folder.');
+      await refresh().catch(() => {});
+    } catch (error) {
+      setVerifyMessage(error.message);
+      toast.error(error.message);
+    } finally {
+      setVerifyBusy(false);
+    }
+  }
+
   if (!user) return null;
 
   return (
@@ -163,6 +180,26 @@ export default function ProfileSettings() {
             <p className="flex items-center gap-2">
               <Mail size={13} /> <span className="truncate">{user.email}</span>
             </p>
+            <p className={`flex items-center gap-2 ${user.emailVerified ? 'text-ink' : 'text-[#8A5C00]'}`}>
+              {user.emailVerified ? <ShieldCheck size={13} /> : <ShieldAlert size={13} />}
+              {user.emailVerified ? 'Email verified' : 'Email not verified'}
+            </p>
+            {!user.emailVerified && (
+              <div className="space-y-2 pt-1">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="w-full"
+                  loading={verifyBusy}
+                  onClick={handleResendVerification}
+                >
+                  Resend verification email
+                </Button>
+                {verifyMessage && (
+                  <p className="text-[11px] leading-4 text-muted">{verifyMessage}</p>
+                )}
+              </div>
+            )}
             <p className="flex items-center gap-2">
               <CalendarDays size={13} /> Member since{' '}
               {user.createdAt ? formatDate(toDateOnly(user.createdAt), { short: true }) : '—'}

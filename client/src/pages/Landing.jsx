@@ -17,6 +17,7 @@ import ImageWithFallback from '../components/ui/ImageWithFallback.jsx';
 import { buttonClass } from '../components/ui/Button.jsx';
 import { BENEFITS, POPULAR_SEARCHES } from '../lib/constants.js';
 import { api } from '../lib/api.js';
+import { useSeo } from '../lib/seo.js';
 import { useCategories } from '../context/CategoryContext.jsx';
 import { useCurrency } from '../context/CurrencyContext.jsx';
 
@@ -46,6 +47,12 @@ const HOW_IT_WORKS = [
 export default function Landing() {
   const { currency } = useCurrency();
   const { categories } = useCategories();
+  useSeo({
+    title: 'HobbyShare — Rent hobby gear from people nearby',
+    description:
+      'Rent skateboards, cameras, guitars, camping gear and more from people nearby. Your next hobby starts here.',
+    image: HERO_PHOTOS.main,
+  });
   const [featured, setFeatured] = useState([]);
   const [recent, setRecent] = useState([]);
   const [loading, setLoading] = useState(true);

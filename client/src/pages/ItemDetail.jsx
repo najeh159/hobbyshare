@@ -30,6 +30,7 @@ import AdSlot from '../components/ads/AdSlot.jsx';
 import FavoriteButton from '../components/ui/FavoriteButton.jsx';
 import ReportModal from '../components/reports/ReportModal.jsx';
 import { api } from '../lib/api.js';
+import { listingJsonLd, useSeo } from '../lib/seo.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useCategories } from '../context/CategoryContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
@@ -51,6 +52,17 @@ export default function ItemDetail() {
   const [reloadKey, setReloadKey] = useState(0);
   const initialStart = searchParams.get('from') || '';
   const initialEnd = searchParams.get('to') || '';
+  const seoListing = data?.listing;
+
+  useSeo({
+    title: seoListing ? `${seoListing.title} · HobbyShare` : 'Listing · HobbyShare',
+    description: seoListing
+      ? `${String(seoListing.description || '').replace(/\s+/g, ' ').slice(0, 150)} Rent from ${seoListing.location?.city || 'a local owner'} for ${seoListing.currency} ${seoListing.dailyPrice}/day.`
+      : 'View this rental listing on HobbyShare.',
+    image: seoListing?.images?.[0] || '',
+    type: 'product',
+    jsonLd: listingJsonLd(seoListing),
+  });
 
   useEffect(() => {
     let active = true;
@@ -64,7 +76,6 @@ export default function ItemDetail() {
       .then((result) => {
         if (!active) return;
         setData(result);
-        document.title = `${result.listing.title} · HobbyShare`;
       })
       .catch((loadError) => {
         if (active) setError(loadError.message);
@@ -233,9 +244,11 @@ export default function ItemDetail() {
               <span className="rounded-full border border-line px-3 py-1 text-[11px] font-medium text-muted">
                 {listing.condition}
               </span>
-              <span className="inline-flex items-center gap-1 rounded-full border border-line px-3 py-1 text-[11px] font-medium text-muted">
-                <ShieldCheck size={12} /> Owner approved
-              </span>
+              {listing.owner?.emailVerified && (
+                <span className="inline-flex items-center gap-1 rounded-full border border-line px-3 py-1 text-[11px] font-medium text-muted">
+                  <ShieldCheck size={12} /> Verified member
+                </span>
+              )}
               {listing.status === 'paused' && (
                 <span className="rounded-full bg-[#FFF3D6] px-3 py-1 text-[11px] font-semibold text-[#8A5C00]">
                   Paused
@@ -380,10 +393,12 @@ export default function ItemDetail() {
                 <span>
                   <strong className="text-ink">{ownerStats?.reviewCount || 0}</strong> reviews
                 </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <ShieldCheck size={13} /> Verified email
-                </span>
-                <span>Typically replies within a day</span>
+                {listing.owner.emailVerified && (
+                  <span className="inline-flex items-center gap-1.5">
+                    <ShieldCheck size={13} /> Verified email
+                  </span>
+                )}
+                {listing.owner.location?.city && <span>{listing.owner.location.city}</span>}
               </div>
             </section>
           )}

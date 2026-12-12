@@ -1,8 +1,9 @@
 import { Router } from 'express';
-import { uploadImages } from '../middleware/upload.js';
+import { cloudinaryConfigured, uploadImages } from '../middleware/upload.js';
 import { requireAuth } from '../middleware/auth.js';
 import { ApiError } from '../utils/ApiError.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
+import { uploadToCloudinary } from '../utils/cloudinary.js';
 
 const router = Router();
 
@@ -12,8 +13,17 @@ router.post(
   uploadImages.array('images', 6),
   asyncHandler(async (req, res) => {
     if (!req.files?.length) throw new ApiError(400, 'Choose at least one photo to upload.');
-    res.status(201).json({
+
+    if (cloudinaryConfigured) {
+      const urls = await Promise.all(
+        req.files.map((file) => uploadToCloudinary(file.buffer, file.mimetype, file.originalname))
+      );
+      return res.status(201).json({ urls, storage: 'cloudinary' });
+    }
+
+    return res.status(201).json({
       urls: req.files.map((file) => `/uploads/${file.filename}`),
+      storage: 'local',
     });
   })
 );

@@ -13,6 +13,7 @@ import { findAvailableCategory } from '../utils/categories.js';
 import { daysInclusive, parseDateOnly, startOfTodayUTC } from '../utils/dates.js';
 import { createNotification } from '../utils/notify.js';
 import { serializeListing } from '../utils/serialize.js';
+import { geocodeLocation } from '../utils/geocode.js';
 
 function escapeRegex(value) {
   return String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -73,14 +74,22 @@ function parseBlockedRanges(input) {
   return ranges;
 }
 
-function resolveLocation(input) {
+async function resolveLocation(input) {
   const country = findCountry(input?.countryCode);
   if (!country) {
     throw new ApiError(400, 'Choose a supported country.', [
       { path: 'location.countryCode', message: 'Choose a supported country.' },
     ]);
   }
-  return { city: input.city, country: country.name, countryCode: country.code };
+  const coordinates = await geocodeLocation(input.city, country.code, country.name);
+  return {
+    city: input.city,
+    country: country.name,
+    countryCode: country.code,
+    coordinates: coordinates
+      ? { lat: coordinates.lat, lng: coordinates.lng }
+      : { lat: null, lng: null },
+  };
 }
 
 async function favoriteMeta(listingIds, userId) {
@@ -100,10 +109,66 @@ async function favoriteMeta(listingIds, userId) {
   };
 }
 
+function hasCoordinates(item) {
+  const { lat, lng } = item.location?.coordinates || {};
+  return typeof lat === 'number' && Number.isFinite(lat) && typeof lng === 'number' && Number.isFinite(lng);
+}
+
+/**
+ * Map search needs coordinates. Existing listings may predate geocoding, so
+ * resolve at most a handful of unique cities on demand and persist the result.
+ */
+async function attachMapCoordinates(items) {
+  const missing = items.filter((item) => !hasCoordinates(item));
+  if (!missing.length) return;
+
+  const cities = new Map();
+  for (const item of missing) {
+    if (!item.location?.city || !item.location?.countryCode) continue;
+    const key = `${item.location.city.toLowerCase()}|${item.location.countryCode}`;
+    if (!cities.has(key)) {
+      cities.set(key, {
+        city: item.location.city,
+        countryCode: item.location.countryCode,
+        country: item.location.country,
+      });
+    }
+  }
+
+  const places = [...cities.values()].slice(0, 4);
+  for (const place of places) {
+    const coordinates = await geocodeLocation(place.city, place.countryCode, place.country);
+    if (!coordinates) continue;
+
+    items.forEach((item) => {
+      if (
+        item.location?.city?.toLowerCase() === place.city.toLowerCase() &&
+        item.location?.countryCode === place.countryCode
+      ) {
+        item.location.coordinates = { lat: coordinates.lat, lng: coordinates.lng };
+      }
+    });
+
+    await Listing.updateMany(
+      {
+        'location.city': place.city,
+        'location.countryCode': place.countryCode,
+        $or: [
+          { 'location.coordinates.lat': null },
+          { 'location.coordinates.lat': { $exists: false } },
+        ],
+      },
+      { $set: { 'location.coordinates': { lat: coordinates.lat, lng: coordinates.lng } } }
+    ).catch(() => {});
+  }
+}
+
 export const listListings = asyncHandler(async (req, res) => {
   const displayCurrency = isValidCurrency(req.query.currency) ? req.query.currency : 'EUR';
   const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
-  const limit = Math.min(24, Math.max(1, Number.parseInt(req.query.limit, 10) || 9));
+  const isMap = req.query.map === 'true';
+  const maxLimit = isMap ? 200 : 24;
+  const limit = Math.min(maxLimit, Math.max(1, Number.parseInt(req.query.limit, 10) || 9));
   const sort = ['newest', 'price_asc', 'price_desc', 'popular'].includes(req.query.sort)
     ? req.query.sort
     : 'newest';
@@ -269,6 +334,7 @@ export const listListings = asyncHandler(async (req, res) => {
   const [result] = await Listing.aggregate(pipeline);
   const total = result?.meta?.[0]?.total || 0;
   const items = result?.items || [];
+  if (isMap) await attachMapCoordinates(items);
   const { mine } = await favoriteMeta(
     items.map((item) => item._id),
     req.user?._id
@@ -328,7 +394,7 @@ export const getListing = asyncHandler(async (req, res) => {
 
   const today = startOfTodayUTC();
   const [owner, ratingStats, bookedRanges, favoriteCount, isFavorite] = await Promise.all([
-    User.findById(listing.ownerId).select('name avatar bio location createdAt').lean(),
+    User.findById(listing.ownerId).select('name avatar bio location emailVerified createdAt').lean(),
     Review.aggregate([
       { $match: { targetUserId: listing.ownerId } },
       { $group: { _id: null, avg: { $avg: '$rating' }, count: { $sum: 1 } } },
@@ -381,7 +447,7 @@ export const getListing = asyncHandler(async (req, res) => {
 export const createListing = asyncHandler(async (req, res) => {
   const data = req.body;
   const availability = parseAvailability(data.availability);
-  const location = resolveLocation(data.location);
+  const location = await resolveLocation(data.location);
   const category = await findAvailableCategory(data.category);
   if (!category) {
     throw new ApiError(400, 'Choose an available category.', [
@@ -434,7 +500,7 @@ export const updateListing = asyncHandler(async (req, res) => {
     patch.category = category;
   }
 
-  if (data.location !== undefined) patch.location = resolveLocation(data.location);
+  if (data.location !== undefined) patch.location = await resolveLocation(data.location);
 
   if (data.availability !== undefined) {
     const availability = parseAvailability(data.availability);

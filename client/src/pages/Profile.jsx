@@ -6,6 +6,7 @@ import {
   MapPin,
   MessageSquareQuote,
   Package,
+  ShieldCheck,
   Star,
   UserX,
 } from 'lucide-react';
@@ -19,6 +20,7 @@ import ImageWithFallback from '../components/ui/ImageWithFallback.jsx';
 import ReportModal from '../components/reports/ReportModal.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { api } from '../lib/api.js';
+import { useSeo } from '../lib/seo.js';
 import { formatDate, toDateOnly } from '../lib/dates.js';
 
 export default function Profile() {
@@ -30,6 +32,16 @@ export default function Profile() {
   const [tab, setTab] = useState('listings');
   const [reportOpen, setReportOpen] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
+  const profile = data?.user;
+
+  useSeo({
+    title: profile ? `${profile.name} · HobbyShare` : 'Member profile · HobbyShare',
+    description: profile
+      ? `See the gear ${profile.name} rents out${profile.location?.city ? ` in ${profile.location.city}` : ''} and their reviews on HobbyShare.`
+      : 'View a HobbyShare member profile.',
+    image: profile?.avatar || '',
+    noindex: true,
+  });
 
   useEffect(() => {
     let active = true;
@@ -43,7 +55,6 @@ export default function Profile() {
       .then((result) => {
         if (!active) return;
         setData(result);
-        document.title = `${result.user.name} · HobbyShare`;
       })
       .catch((loadError) => {
         if (active) setError(loadError.message);
@@ -143,6 +154,11 @@ export default function Profile() {
               </div>
 
               <h1 className="mt-4 font-display text-2xl font-semibold tracking-[-0.02em]">{user.name}</h1>
+              {user.emailVerified && (
+                <span className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-lime-soft px-2.5 py-1 text-[11px] font-semibold text-ink">
+                  <ShieldCheck size={12} /> Verified email
+                </span>
+              )}
               <p className="mt-1 flex items-center gap-1.5 text-sm text-muted">
                 <MapPin size={14} />
                 {user.location?.city ? `${user.location.city}, ${user.location.country}` : 'Location not shared'}

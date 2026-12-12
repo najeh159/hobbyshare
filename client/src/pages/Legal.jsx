@@ -2,6 +2,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { ArrowLeft, FileText } from 'lucide-react';
 import { buttonClass } from '../components/ui/Button.jsx';
 import { CONTACT_EMAIL } from '../lib/constants.js';
+import { useSeo } from '../lib/seo.js';
 
 const UPDATED = '11 December 2026';
 
@@ -266,7 +267,8 @@ const CONTENT = {
           'Authorised HobbyShare administrators: the owner and administrators whose role requires it can access account, listing, booking, message, report and email-delivery data when needed for support, moderation, security or legal compliance. Access is role-based and logged by our systems where applicable.',
           'Hosting: Render hosts the website and API, processes requests and keeps server logs. Render is based in the United States and acts under a data processing agreement with appropriate safeguards.',
           'Database: MongoDB Atlas stores account, listing, booking and message data under a data processing agreement, with access restricted to authorised administrators.',
-          'Email delivery: Google’s Gmail API sends notification emails and processes the recipient address, name and message content under Google Cloud’s data processing terms. Google may process data outside the EEA.',
+          'Images: Cloudinary hosts listing photos and avatars and delivers them through its CDN. Cloudinary receives the image you upload and, when the image is displayed, your IP address and user-agent information. It acts under a data processing agreement.',
+          'Email delivery: Google’s Gmail API sends notification, email-verification and password-reset emails and processes the recipient address, name and message content under Google Cloud’s data processing terms. Google may process data outside the EEA.',
           'Advertising: where advertising is enabled, Google AdSense (Google Ireland Limited and Google LLC) serves ads on listing pages and may process your IP address, device and browser information, approximate location, the page URL and your interactions with ads under Google’s terms. For EEA and UK visitors, Google’s certified consent message collects your advertising consent before advertising cookies are used. We do not pass your name, email address or phone number to Google for advertising.',
           'Professional advisers, auditors and insurers where necessary, under confidentiality obligations.',
           'Authorities, courts and regulators where required by law, or where necessary to protect our rights, safety or the rights of others.',
@@ -275,12 +277,13 @@ const CONTENT = {
         paragraphsAfter: [
           'We do not sell or rent personal data and do not share it with data brokers. The only advertising provider is Google AdSense, and it receives data only in line with your consent choices. Our other providers act on our instructions and must protect the data they process.',
           'Some pages load images from Unsplash and illustrative avatars from randomuser.me. Those providers receive your IP address and user-agent information and apply their own privacy policies. We do not control them.',
+          'Listing photos and avatars are stored by Cloudinary. OpenStreetMap provides the map tiles used by map search; your browser requests tiles directly from OpenStreetMap’s servers, which receive your IP address and user-agent information under their policies. When a listing city is not in our local table, the city and country are sent to the OpenStreetMap Nominatim service to obtain approximate coordinates; no account details are included.',
         ],
       },
       {
         heading: '5. International transfers',
         paragraphs: [
-          'We are established in the European Economic Area. Some of our providers, including Render, Google and MongoDB, may process data in the United States or other countries outside the EEA.',
+          'We are established in the European Economic Area. Some of our providers, including Render, Google, MongoDB and Cloudinary, may process data in the United States or other countries outside the EEA.',
           'Where data is transferred outside the EEA, we rely on the European Commission’s Standard Contractual Clauses and additional safeguards, and where applicable on the EU–US Data Privacy Framework for certified providers. You can ask us for a copy of the relevant safeguards at the contact address above.',
         ],
       },
@@ -291,6 +294,7 @@ const CONTENT = {
           'Account, profile, listing, booking, message, review, favourite and notification data: while your account is active. After a verified deletion request, we delete or anonymise it within 30 days, unless we need it for a legal claim or a legal obligation.',
           'Reports and moderation records: up to 2 years after the case is resolved, to prevent repeat abuse and to defend legal claims.',
           'Email delivery logs: 90 days.',
+          'Email-verification and password-reset tokens: only a SHA-256 hash is stored; verification tokens expire after 24 hours and reset tokens after one hour, and both are deleted when used.',
           'Server and security logs: generally up to 30 days. Our hosting provider may keep its own logs under its policies.',
           'Backups: up to 30 days after deletion.',
           'Records we must keep by law, such as tax or accounting records: for the period the law requires, which can be up to 7 years where applicable.',
@@ -400,7 +404,7 @@ const CONTENT = {
       {
         heading: '5. Other third-party content',
         paragraphs: [
-          'Some pages load photos from Unsplash and illustrative avatars from randomuser.me. Those requests go to the providers’ servers, which receive your IP address and user-agent information and may set their own cookies under their policies. We do not control those cookies. If you prefer, block third-party images in your browser; the rest of the site still works.',
+          'Some pages load photos from Unsplash, illustrative avatars from randomuser.me and map tiles from OpenStreetMap. Those requests go to the providers’ servers, which receive your IP address and user-agent information and may set their own cookies under their policies. We do not control those cookies. If you prefer, block third-party images and map tiles in your browser; the rest of the site still works.',
         ],
       },
       {
@@ -423,6 +427,16 @@ const CONTENT = {
 export default function Legal() {
   const { pathname } = useLocation();
   const content = CONTENT[pathname] || CONTENT['/terms'];
+
+  useSeo({
+    title: `${content.title} · HobbyShare`,
+    description:
+      pathname === '/terms'
+        ? 'The rules for renting and listing gear on HobbyShare.'
+        : pathname === '/privacy'
+          ? 'How HobbyShare collects, uses and protects your personal data.'
+          : 'The cookies and similar technologies used by HobbyShare.',
+  });
 
   return (
     <div className="container-page py-10 lg:py-14">

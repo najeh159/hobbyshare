@@ -5,11 +5,15 @@ import Footer from './components/layout/Footer.jsx';
 import ScrollToTop from './components/layout/ScrollToTop.jsx';
 import ErrorBoundary from './components/layout/ErrorBoundary.jsx';
 import ProtectedRoute from './components/layout/ProtectedRoute.jsx';
+import EmailVerificationBanner from './components/layout/EmailVerificationBanner.jsx';
 import Landing from './pages/Landing.jsx';
 import Explore from './pages/Explore.jsx';
 import ItemDetail from './pages/ItemDetail.jsx';
 import Login from './pages/Login.jsx';
 import Signup from './pages/Signup.jsx';
+import ForgotPassword from './pages/ForgotPassword.jsx';
+import ResetPassword from './pages/ResetPassword.jsx';
+import VerifyEmail from './pages/VerifyEmail.jsx';
 import Dashboard from './pages/Dashboard.jsx';
 import CreateListing from './pages/CreateListing.jsx';
 import EditListing from './pages/EditListing.jsx';
@@ -24,6 +28,9 @@ const TITLES = {
   '/explore': 'Explore gear · HobbyShare',
   '/login': 'Log in · HobbyShare',
   '/signup': 'Join free · HobbyShare',
+  '/forgot-password': 'Reset your password · HobbyShare',
+  '/reset-password': 'Choose a new password · HobbyShare',
+  '/verify-email': 'Verify your email · HobbyShare',
   '/dashboard': 'Dashboard · HobbyShare',
   '/notifications': 'Notifications · HobbyShare',
   '/admin': 'Admin console · HobbyShare',
@@ -47,6 +54,7 @@ export default function App() {
       <ScrollToTop />
       <TitleManager />
       <Navbar />
+      <EmailVerificationBanner />
       <main className="flex-1">
         <ErrorBoundary>
           <Routes>
@@ -55,6 +63,9 @@ export default function App() {
             <Route path="/item/:id" element={<ItemDetail />} />
             <Route path="/login" element={<Login />} />
             <Route path="/signup" element={<Signup />} />
+            <Route path="/forgot-password" element={<ForgotPassword />} />
+            <Route path="/reset-password" element={<ResetPassword />} />
+            <Route path="/verify-email" element={<VerifyEmail />} />
             <Route path="/profile/:id" element={<Profile />} />
             <Route
               path="/dashboard"

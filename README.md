@@ -9,8 +9,11 @@ A European peer-to-peer marketplace for renting hobby equipment. HobbyShare is a
 ## Features
 
 - **Discovery** — landing page with search, categories, featured and recent listings, how-it-works, benefits and clear trust signals.
-- **Explore** — full-text search, category, country, city, daily-price and available-date filters, sorting by newest or price, currency conversion and pagination. A “This weekend” shortcut and date-aware results only show gear that is free for the whole window.
+- **Explore** — full-text search, category, country, city, daily-price and available-date filters, sorting by newest or price, currency conversion, pagination and a **map view** with OpenStreetMap markers. A “This weekend” shortcut and date-aware results only show gear that is free for the whole window.
 - **Listing detail** — photo gallery, owner profile and rating, condition, availability window, blocked-date calendar, date picker, automatic inclusive-day total, view/save counts, reporting and similar items.
+- **Map search** — an interactive OpenStreetMap view on Explore. Listings are geocoded from their city, coordinates are stored on the listing, and markers link straight to the item. Leaflet is lazy-loaded only when the map is opened.
+- **Accounts and security** — email verification with hashed, expiring tokens, a verified-email badge on profiles and listings, password reset by email, and automatic sign-out of old sessions after a password change.
+- **SEO** — dynamic `sitemap.xml`, `robots.txt`, per-page titles/descriptions, canonical URLs, Open Graph/Twitter cards, Product and Breadcrumb JSON-LD, and server-injected metadata for listing pages so search engines and chat previews see real content.
 - **Categories** — 14 built-in categories across sport, music, outdoors, making and family life. Owners can request a missing category from the listing form, and admins approve or decline it from the console with an email update.
 - **Rental workflow** — pending → accepted / rejected / cancelled → completed. Owners approve requests, overlapping pending requests are automatically declined, and accepted dates are blocked for everyone else.
 - **Saved gear** — heart any listing, compare it later in the dashboard, and see how many members saved each item.
@@ -18,7 +21,7 @@ A European peer-to-peer marketplace for renting hobby equipment. HobbyShare is a
 - **Notifications** — a live bell and dedicated inbox for requests, messages, reviews, moderation and reports, mirrored by transactional email. The default console transport keeps a local outbox in the admin console; real delivery works through the free Gmail API as your own address, or through Mailjet/Brevo/Resend, and every member can opt out in profile settings.
 - **Owner controls** — pause and reactivate listings, block specific date ranges for trips or repairs, and see views and saves per listing.
 - **Dashboards** — manage listings, saved gear, messages, incoming requests, outgoing requests, active rentals, history, reviews and profile settings.
-- **Listing management** — create and edit listings with validated fields and up to six uploaded photos, previews and deletion protection while rentals are active.
+- **Listing management** — create and edit listings with validated fields and up to six uploaded photos, previews and deletion protection while rentals are active. Photos go to Cloudinary when configured, with a local-disk fallback for development.
 - **Profiles** — public member profile with listings, reviews, rating and completed-rental count; avatar upload and editable bio, location, phone and preferred currency.
 - **Reviews** — one review per completed rental, written by the renter about the owner.
 - **Trust & safety** — report listings, profiles and reviews; admins review a queue, hide or restore listings and remove reviews from a dedicated console that also shows the transactional email outbox.
@@ -35,7 +38,7 @@ A European peer-to-peer marketplace for renting hobby equipment. HobbyShare is a
 | Frontend   | React 19, Vite 6, React Router 7, Tailwind CSS 3, Lucide icons     |
 | Backend    | Node.js 20+, Express 4, Mongoose 9, Zod 4, JWT, bcryptjs           |
 | Database   | MongoDB (local or Atlas)                                           |
-| Uploads    | Multer, stored in `server/uploads`                                 |
+| Uploads    | Multer + Cloudinary (local disk fallback in development)           |
 | Email      | Console outbox (default), Gmail API (own address), Mailjet/Brevo/Resend HTTPS API |
 | Tooling    | npm workspaces, concurrently, nodemon                              |
 
@@ -90,6 +93,11 @@ UPLOAD_DIR=uploads
 EMAIL_TRANSPORT=console
 EMAIL_FROM=HobbyShare <notifications@hobbyshare.eu>
 APP_URL=http://localhost:5173
+# Optional: Cloudinary keeps uploads across restarts. Omit for local disk.
+# CLOUDINARY_CLOUD_NAME=
+# CLOUDINARY_API_KEY=
+# CLOUDINARY_API_SECRET=
+# CLOUDINARY_FOLDER=hobbyshare
 ```
 
 `EMAIL_TRANSPORT` defaults to `console`, which logs emails locally and records them in the admin outbox — no provider key needed. For real delivery from your own Gmail address use `EMAIL_TRANSPORT=gmail` (free, no domain, see [Email delivery](#email-delivery)), or use `mailjet` with an API key and secret, `brevo` with a `BREVO_API_KEY`, or `resend` with a verified domain. Use `off` to disable delivery.
@@ -166,6 +174,7 @@ Run these from the repository root:
 | `npm run make-owner` | Promote an existing account to the single owner role            |
 | `npm run test-email` | Send one test email through the configured provider            |
 | `npm run gmail-auth` | Create a Gmail API refresh token for `EMAIL_TRANSPORT=gmail`   |
+| `npm run geocode`   | Backfill map coordinates for listings that do not have them       |
 | `npm run build`     | Build the frontend into `client/dist`                              |
 | `npm start`         | Start the API and serve `client/dist` if it exists                 |
 | `npm run smoke`     | API smoke test script (`server/scripts/smoke.mjs`)                 |
@@ -264,7 +273,7 @@ Day-to-day, open **Admin → Admins**: type a member's email to grant access, th
 | Limit | Effect | Workaround |
 | --- | --- | --- |
 | Free web service sleeps after ~15 min | First visit takes ~30–60 s to wake | Expected on free; upgrade to remove |
-| Ephemeral filesystem | Photos uploaded to `/uploads` disappear on redeploy/restart | Use external image URLs, or add object storage (Cloudinary/S3 free tier) |
+| Ephemeral filesystem | Photos uploaded to `/uploads` disappear on redeploy/restart | Configure the free Cloudinary tier (see [Image uploads](#image-uploads)); otherwise use external image URLs |
 | Atlas M0: 512 MB, no backups | Small dataset, no automatic restore | Keep demo data small; export manually |
 | Email sending | `console` only records email in the admin outbox; free Render services cannot use SMTP ports | Use the Gmail API (free, your own address) or another HTTPS API provider |
 | Single API instance | Booking overlap lock is in-process | Fine for one Render instance |
@@ -371,6 +380,25 @@ Free forever at 6,000 emails/month (200/day), HTTPS API. Mailjet no longer accep
 Brevo (`brevo` + `BREVO_API_KEY`) and Resend (`resend` + `RESEND_API_KEY`, verified domain) are also wired in. Resend without a verified domain can only deliver to the account owner's address.
 
 Deliverability tip: `EMAIL_FROM` must exactly match the verified sender/domain, or the provider rejects the message. Authenticating a domain (SPF/DKIM) is what keeps mail out of spam.
+
+---
+
+## Image uploads
+
+Uploaded photos are written to **Cloudinary** when `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY` and `CLOUDINARY_API_SECRET` are set. This is strongly recommended on Render, whose free instances lose the local filesystem on every restart or redeploy.
+
+1. Create a free Cloudinary account.
+2. Copy the cloud name, API key and API secret from the dashboard.
+3. Set them in `server/.env` for local development or in **Render → Environment** for production. `CLOUDINARY_FOLDER` defaults to `hobbyshare`.
+4. Upload a test photo and confirm the API response contains `"storage": "cloudinary"`.
+
+The upload uses a signed Cloudinary request built with `fetch` and `FormData`, so no extra SDK is installed. Without the three variables, the API falls back to `server/uploads` and logs a production warning. Files there still work until the instance restarts.
+
+## Map search
+
+Explore has a grid/map toggle. Map requests use `GET /api/listings?map=true&limit=200`, and markers link to listing pages. Coordinates are resolved when a listing is created or edited, first from a built-in table of common European cities and then from OpenStreetMap Nominatim with throttled requests and a custom `User-Agent`. A city that cannot be resolved leaves the listing off the map but otherwise fully usable. Run `npm run geocode` to backfill older listings.
+
+Map tiles come from OpenStreetMap and are attributed in the map footer. No API key or paid plan is required; keep the attribution and avoid heavy automated tile requests.
 
 ---
 
@@ -523,11 +551,15 @@ Base URL: `http://localhost:5000/api`
 | Method | Endpoint                  | Purpose                                  |
 | ------ | ------------------------- | ---------------------------------------- |
 | GET    | `/health`                 | Service health                           |
-| POST   | `/auth/register`          | Create account and start session         |
+| POST   | `/auth/register`          | Create account, start session and send verification email |
 | POST   | `/auth/login`             | Start session                            |
 | POST   | `/auth/logout`            | Clear session cookie                     |
 | GET    | `/auth/me`                | Current user                             |
-| GET    | `/listings`               | Search, filter by dates, sort and paginate |
+| POST   | `/auth/verify-email`      | Consume an email-verification token      |
+| POST   | `/auth/resend-verification` | Send a new verification link           |
+| POST   | `/auth/forgot-password`   | Request a password-reset link            |
+| POST   | `/auth/reset-password`    | Set a new password with a reset token    |
+| GET    | `/listings`               | Search, filter by dates, sort and paginate. `map=true&limit=200` returns map results |
 | GET    | `/listings/mine`          | Listings owned by the current user       |
 | GET    | `/listings/:id`           | Listing detail, owner stats, booked dates |
 | POST   | `/listings`               | Create listing                           |
@@ -588,7 +620,11 @@ Authenticated requests use the `hs_token` cookie, set automatically by login and
 | `JWT_EXPIRES_IN`| `7d`                                        | Session token lifetime                           |
 | `CLIENT_ORIGIN` | `RENDER_EXTERNAL_URL` or `http://localhost:5173` | Allowed CORS origin                        |
 | `APP_URL`       | `RENDER_EXTERNAL_URL`, else `CLIENT_ORIGIN` | Public app URL used in email links               |
-| `UPLOAD_DIR`    | `uploads`                                   | Upload directory, relative to `server/`          |
+| `UPLOAD_DIR`    | `uploads`                                   | Local upload directory when Cloudinary is not configured |
+| `CLOUDINARY_CLOUD_NAME` | —                                  | Cloud name; with the two keys below, enables Cloudinary uploads |
+| `CLOUDINARY_API_KEY` | —                                     | Cloudinary API key                       |
+| `CLOUDINARY_API_SECRET` | —                                  | Cloudinary API secret                    |
+| `CLOUDINARY_FOLDER` | `hobbyshare`                           | Folder for uploaded listing images       |
 | `EMAIL_TRANSPORT`| `console`                                  | `console`, `gmail`, `mailjet`, `brevo`, `resend` or `off` |
 | `EMAIL_FROM`    | `HobbyShare <notifications@hobbyshare.eu>`  | Sender name and address                          |
 | `GMAIL_CLIENT_ID`| —                                          | Required when `EMAIL_TRANSPORT=gmail`            |
@@ -635,7 +671,7 @@ When using a different origin, set `CLIENT_ORIGIN` on the server to the frontend
 
 **Login works in `curl` but not in the browser** — make sure the frontend and API are on the expected origins. The cookie is `httpOnly`, `SameSite=Lax` and becomes `Secure` when `NODE_ENV=production`, so production must be served over HTTPS.
 
-**Photos do not appear after upload** — check that `server/uploads` exists and that Vite is proxying `/uploads` (it is by default). In production, Express serves the same folder.
+**Photos do not appear after upload** — in production, check that the three `CLOUDINARY_*` variables are set and that requests return `"storage": "cloudinary"`. Locally, without Cloudinary, check that `server/uploads` exists and that Vite proxies `/uploads` (it does by default).
 
 **Need a clean demo state** — run `npm run seed` again. This deletes all local data in the configured database, including QA accounts and test listings.
 
@@ -660,9 +696,10 @@ Also note:
 - Email is sent immediately from the API process. For high volume, replace this with a queue/worker so provider latency and retries are isolated from user requests.
 - FX rates are indicative and static.
 - Booking overlap protection uses a per-listing in-process lock, which is sufficient for a single API instance; a multi-instance deployment should use a database-level transaction or distributed lock.
-- Uploaded images are stored on the local filesystem.
+- Uploaded images go to Cloudinary when `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY` and `CLOUDINARY_API_SECRET` are set. Without them, uploads fall back to `server/uploads`, which is erased when a free Render instance restarts.
 - Seed users, listings, messages and reviews are fictional sample data.
-- Email verification and password reset are not implemented.
+- Email verification and password reset are implemented. Links are single-use, stored only as SHA-256 hashes, and expire after 24 hours (verification) or one hour (reset). They still require a working email transport, so configure Gmail or another provider before testing them on the live site.
+- Map coordinates are resolved from the city (a built-in table for common cities, then OpenStreetMap Nominatim). If a city cannot be geocoded, the listing stays off the map but remains fully usable. Run `npm run geocode` to backfill older listings.
 - Public legal pages live at `/terms`, `/privacy` and `/cookies`; their content is maintained in `client/src/pages/Legal.jsx` and the operator contact is `CONTACT_EMAIL` in `client/src/lib/constants.js`.
 - AdSense is optional and uses Google’s certified consent message. The single unit is on item detail; see **Advertising** above for setup and approval caveats.
 - Admin moderation is role-based inside the app (owner → admins → members); there is no separate staff SSO.

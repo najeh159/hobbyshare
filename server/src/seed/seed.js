@@ -17,6 +17,7 @@ import {
 import { addDays, daysInclusive, startOfTodayUTC } from '../utils/dates.js';
 import { roundMoney } from '../utils/currency.js';
 import { renderNotificationEmail } from '../utils/emailTemplates.js';
+import { CITY_COORDS } from '../utils/geocode.js';
 import {
   adminCredentials,
   demoCredentials,
@@ -75,6 +76,8 @@ async function seed() {
     const country = findCountry(listing.countryCode);
     if (!owner) throw new Error(`Unknown user ${listing.owner}`);
     if (!country) throw new Error(`Unknown country ${listing.countryCode}`);
+    const coords =
+      CITY_COORDS[`${String(listing.city).trim().toLowerCase()}|${country.code}`] || null;
     return {
       ownerId: owner._id,
       title: listing.title,
@@ -87,6 +90,7 @@ async function seed() {
         city: listing.city,
         country: country.name,
         countryCode: country.code,
+        coordinates: coords ? { lat: coords[0], lng: coords[1] } : { lat: null, lng: null },
       },
       condition: listing.condition,
       availability: {

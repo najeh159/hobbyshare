@@ -51,7 +51,7 @@ export default function Signup() {
 
     setSubmitting(true);
     try {
-      await register({
+      const result = await register({
         name: form.name.trim(),
         email: form.email.trim(),
         password: form.password,
@@ -61,7 +61,11 @@ export default function Signup() {
           countryCode: form.countryCode,
         },
       });
-      toast.success('Account created. Welcome to HobbyShare.');
+      toast.success(
+        result?.verificationSent
+          ? 'Account created. Check your inbox to verify your email.'
+          : 'Account created. Welcome to HobbyShare.'
+      );
       navigate(redirectTo, { replace: true });
     } catch (signupError) {
       const mapped = {};

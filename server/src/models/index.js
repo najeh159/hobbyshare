@@ -55,6 +55,14 @@ const userSchema = new mongoose.Schema({
   phone: { type: String, default: '' },
   preferredCurrency: { type: String, enum: CURRENCY_CODES, default: 'EUR' },
   emailNotifications: { type: Boolean, default: true },
+  emailVerified: { type: Boolean, default: false, index: true },
+  emailVerifiedAt: { type: Date, default: null },
+  emailVerificationTokenHash: { type: String, default: null, select: false },
+  emailVerificationExpiresAt: { type: Date, default: null, select: false },
+  passwordResetTokenHash: { type: String, default: null, select: false },
+  passwordResetExpiresAt: { type: Date, default: null, select: false },
+  // Bumped on password reset so outstanding session cookies are rejected.
+  sessionValidAfter: { type: Date, default: null },
   createdAt: { type: Date, default: Date.now },
 });
 
@@ -78,6 +86,10 @@ const listingSchema = new mongoose.Schema({
     city: { type: String, required: true, trim: true },
     country: { type: String, required: true, trim: true },
     countryCode: { type: String, required: true, trim: true, uppercase: true, index: true },
+    coordinates: {
+      lat: { type: Number, min: -90, max: 90, default: null },
+      lng: { type: Number, min: -180, max: 180, default: null },
+    },
   },
   condition: { type: String, required: true, enum: CONDITIONS },
   availability: {

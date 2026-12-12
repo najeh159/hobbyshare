@@ -19,6 +19,8 @@ export function serializeSelf(user) {
     location: u.location || {},
     preferredCurrency: u.preferredCurrency || 'EUR',
     emailNotifications: u.emailNotifications !== false,
+    emailVerified: Boolean(u.emailVerified),
+    emailVerifiedAt: u.emailVerifiedAt || null,
     role: u.role || 'user',
     adminPermissions: adminPermissionMap(u),
     adminGrantedAt: u.adminGrantedAt || null,
@@ -35,6 +37,8 @@ export function ownerSummary(user) {
     name: u.name,
     avatar: u.avatar || '',
     location: u.location || {},
+    emailVerified: Boolean(u.emailVerified),
+    createdAt: u.createdAt,
   };
 }
 
@@ -46,6 +50,7 @@ export function serializePublicProfile(user, extra = {}) {
     avatar: u.avatar || '',
     bio: u.bio || '',
     location: u.location || {},
+    emailVerified: Boolean(u.emailVerified),
     createdAt: u.createdAt,
     ...extra,
   };

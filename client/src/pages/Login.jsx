@@ -126,6 +126,14 @@ export default function Login() {
             </button>
           </div>
         </Field>
+        <div className="-mt-2 text-right">
+          <Link
+            to="/forgot-password"
+            className="text-xs font-medium text-muted underline-offset-4 transition hover:text-ink hover:underline"
+          >
+            Forgot password?
+          </Link>
+        </div>
 
         <Button type="submit" size="lg" className="w-full" loading={submitting}>
           Log in

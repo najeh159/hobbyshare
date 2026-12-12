@@ -26,6 +26,15 @@ export const requireAuth = asyncHandler(async (req, res, next) => {
   const user = await User.findById(payload.sub);
   if (!user) throw new ApiError(401, 'This account no longer exists.');
 
+  // Password resets invalidate sessions issued before the change.
+  if (
+    user.sessionValidAfter &&
+    payload.iat &&
+    payload.iat * 1000 + 1000 < user.sessionValidAfter.getTime()
+  ) {
+    throw new ApiError(401, 'Your password changed. Please log in again.');
+  }
+
   req.user = user;
   next();
 });
@@ -75,7 +84,16 @@ export const optionalAuth = asyncHandler(async (req, res, next) => {
   try {
     const payload = jwt.verify(token, env.jwtSecret);
     const user = await User.findById(payload.sub);
-    if (user) req.user = user;
+    if (
+      user &&
+      !(
+        user.sessionValidAfter &&
+        payload.iat &&
+        payload.iat * 1000 + 1000 < user.sessionValidAfter.getTime()
+      )
+    ) {
+      req.user = user;
+    }
   } catch {
     // Ignore invalid tokens for public endpoints.
   }
