@@ -59,6 +59,23 @@ export function serializePublicProfile(user, extra = {}) {
 const dateOnly = (value) =>
   value ? new Date(value).toISOString().slice(0, 10) : null;
 
+/** Mongoose Maps serialise to Map objects; lean documents use plain objects. */
+function mapToObject(value) {
+  if (!value) return {};
+  if (value instanceof Map) return Object.fromEntries(value);
+  if (typeof value.toObject === 'function') return mapToObject(value.toObject());
+  return { ...value };
+}
+
+function serializeChecklist(value) {
+  const entries = mapToObject(value);
+  return Object.fromEntries(
+    Object.entries(entries)
+      .filter(([, at]) => Boolean(at))
+      .map(([key, at]) => [key, new Date(at).toISOString()])
+  );
+}
+
 export function serializeListing(doc, { includePrivate = false } = {}) {
   const l = doc?.toObject ? doc.toObject() : doc;
   if (!l) return null;
@@ -116,6 +133,13 @@ export function serializeBooking(
     hasReview,
     messageCount,
     unreadMessages,
+    handover: {
+      owner: serializeChecklist(b.handover?.owner),
+      renter: serializeChecklist(b.handover?.renter),
+      updatedAt: b.handover?.updatedAt || null,
+    },
+    pickupReminderSentAt: b.pickupReminderSentAt || null,
+    returnReminderSentAt: b.returnReminderSentAt || null,
     listing: listing
       ? {
           id: String(listing._id),
@@ -139,6 +163,7 @@ export function serializeReview(doc) {
     id: String(r._id ?? r.id),
     rating: r.rating,
     comment: r.comment,
+    authorRole: r.authorRole || 'renter',
     createdAt: r.createdAt,
     author: author ? ownerSummary(author) : undefined,
   };

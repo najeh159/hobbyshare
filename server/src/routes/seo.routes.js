@@ -1,12 +1,15 @@
 import { Router } from 'express';
 import { Listing } from '../models/index.js';
 import { env } from '../config/env.js';
+import { GUIDE_META } from '../utils/guideMeta.js';
 
 const router = Router();
 
 const STATIC_PATHS = [
   ['/', '1.0', 'weekly'],
   ['/explore', '0.9', 'daily'],
+  ['/guides', '0.6', 'monthly'],
+  ...GUIDE_META.map((guide) => [`/guides/${guide.slug}`, '0.5', 'monthly']),
   ['/terms', '0.2', 'yearly'],
   ['/privacy', '0.2', 'yearly'],
   ['/cookies', '0.2', 'yearly'],

@@ -80,6 +80,14 @@ export default function Navbar() {
               How it works
             </Link>
             <Link
+              to="/guides"
+              className={`text-sm font-medium transition hover:text-ink ${
+                location.pathname.startsWith('/guides') ? 'text-ink' : 'text-muted'
+              }`}
+            >
+              Guides
+            </Link>
+            <Link
               to="/explore?sort=newest"
               className="text-sm font-medium text-muted transition hover:text-ink"
             >
@@ -227,6 +235,12 @@ export default function Navbar() {
                 className="rounded-2xl px-3 py-3.5 font-display text-2xl font-semibold transition hover:bg-white"
               >
                 How it works
+              </Link>
+              <Link
+                to="/guides"
+                className="rounded-2xl px-3 py-3.5 font-display text-2xl font-semibold transition hover:bg-white"
+              >
+                Guides
               </Link>
               <Link
                 to="/create-listing"

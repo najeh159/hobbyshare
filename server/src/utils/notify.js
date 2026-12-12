@@ -1,6 +1,7 @@
 import { Notification, User } from '../models/index.js';
 import { renderNotificationEmail } from './emailTemplates.js';
 import { sendEmail } from './mailer.js';
+import { sendPushToUser } from './push.js';
 
 async function deliverNotificationEmail({ userId, type, title, body, link }) {
   const user = await User.findById(userId).select('name email emailNotifications').lean();
@@ -33,10 +34,16 @@ export async function createNotification({
   body = '',
   link = '',
   email = true,
+  push = true,
 }) {
   if (!userId || !title) return null;
   try {
     const notification = await Notification.create({ userId, type, title, body, link });
+    if (push) {
+      sendPushToUser(userId, { title, body, link, tag: type }).catch((error) => {
+        console.error('[notify:push]', error.message);
+      });
+    }
     if (email) {
       deliverNotificationEmail({ userId, type, title, body, link }).catch((error) => {
         console.error('[notify:email]', error.message);

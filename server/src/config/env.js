@@ -70,6 +70,10 @@ export const env = {
   cloudinaryApiKey: (process.env.CLOUDINARY_API_KEY || '').trim(),
   cloudinaryApiSecret: (process.env.CLOUDINARY_API_SECRET || '').trim(),
   cloudinaryFolder: (process.env.CLOUDINARY_FOLDER || 'hobbyshare').trim(),
+  vapidPublicKey: (process.env.VAPID_PUBLIC_KEY || '').trim(),
+  vapidPrivateKey: (process.env.VAPID_PRIVATE_KEY || '').trim(),
+  vapidSubject: (process.env.VAPID_SUBJECT || 'mailto:hello@hobbyshare.eu').trim(),
+  remindersEnabled: String(process.env.REMINDERS_ENABLED || 'true').toLowerCase() !== 'false',
   uploadDir: path.resolve(__dirname, '../..', process.env.UPLOAD_DIR || 'uploads'),
   clientDist: path.resolve(__dirname, '../../../client/dist'),
 };
@@ -77,6 +81,24 @@ export const env = {
 export const cloudinaryConfigured = Boolean(
   env.cloudinaryCloudName && env.cloudinaryApiKey && env.cloudinaryApiSecret
 );
+
+export const pushConfigured = Boolean(env.vapidPublicKey && env.vapidPrivateKey);
+
+const vapidParts = [env.vapidPublicKey, env.vapidPrivateKey].filter(Boolean).length;
+if (vapidParts === 1) {
+  console.warn(
+    '[push] VAPID_PUBLIC_KEY and VAPID_PRIVATE_KEY must both be set; web push is disabled.'
+  );
+}
+if (env.isProd && vapidParts === 0) {
+  console.warn(
+    '[push] Web push is not configured. Members can still use the site and in-app notifications.'
+  );
+}
+
+if (env.vapidPublicKey && env.vapidPrivateKey) {
+  console.log('[push] Web push VAPID keys detected.');
+}
 
 const emailTransport = String(env.emailTransport).trim().toLowerCase();
 if (emailTransport === 'resend' && !env.resendApiKey) {

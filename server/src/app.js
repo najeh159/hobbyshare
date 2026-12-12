@@ -11,6 +11,7 @@ import routes from './routes/index.js';
 import seoRoutes from './routes/seo.routes.js';
 import { Listing } from './models/index.js';
 import { injectSeo, listingJsonLd } from './utils/seo.js';
+import { findGuideMeta } from './utils/guideMeta.js';
 import { errorHandler, notFound } from './middleware/errorHandler.js';
 import { ApiError } from './utils/ApiError.js';
 
@@ -71,6 +72,11 @@ const PAGE_META = {
     title: 'Explore rental gear · HobbyShare',
     description:
       'Search thousands of hobby items by category, city, price and availability. Rent gear from trusted people across Europe.',
+  },
+  '/guides': {
+    title: 'Rental guides · HobbyShare',
+    description:
+      'Practical guides to renting, sharing and looking after hobby gear.',
   },
   '/terms': {
     title: 'Terms of service · HobbyShare',
@@ -155,7 +161,15 @@ if (fs.existsSync(env.clientDist)) {
 
   app.get('*', (req, res, next) => {
     try {
-      const meta = PAGE_META[req.path] || { title: 'HobbyShare', noindex: true };
+      const guide = req.path.startsWith('/guides/')
+        ? findGuideMeta(req.path.slice('/guides/'.length).replace(/\/$/, ''))
+        : null;
+      const meta = guide
+        ? {
+            title: `${guide.title} · HobbyShare`,
+            description: guide.description,
+          }
+        : PAGE_META[req.path] || { title: 'HobbyShare', noindex: true };
       const html = fs.readFileSync(indexPath, 'utf8');
       res.type('html').send(
         injectSeo(html, {

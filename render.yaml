@@ -51,6 +51,16 @@ services:
         sync: false
       - key: CLOUDINARY_FOLDER
         value: hobbyshare
+      # Free browser push. Generate once with `npx web-push generate-vapid-keys --json`.
+      # Both keys must match the values used before; changing them invalidates devices.
+      - key: VAPID_PUBLIC_KEY
+        sync: false
+      - key: VAPID_PRIVATE_KEY
+        sync: false
+      - key: VAPID_SUBJECT
+        value: mailto:hello@hobbyshare.eu
+      - key: REMINDERS_ENABLED
+        value: "true"
       # Optional: Google AdSense listing-detail ad (both required).
       - key: VITE_ADSENSE_CLIENT
         value: ca-pub-8757774175989690

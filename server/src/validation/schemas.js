@@ -112,6 +112,23 @@ export const createReviewSchema = z.object({
   comment: z.string().trim().min(4, 'Write at least a few words.').max(600),
 });
 
+export const handoverItemSchema = z.object({
+  item: z.string().trim().min(1).max(40),
+  done: z.boolean(),
+});
+
+export const pushSubscribeSchema = z.object({
+  endpoint: z.string().trim().url('This push subscription is invalid.').max(1000),
+  keys: z.object({
+    p256dh: z.string().trim().min(10).max(200),
+    auth: z.string().trim().min(4).max(100),
+  }),
+});
+
+export const pushUnsubscribeSchema = z.object({
+  endpoint: z.string().trim().url('This push subscription is invalid.').max(1000),
+});
+
 export const blockedDatesSchema = z.object({
   ranges: z
     .array(

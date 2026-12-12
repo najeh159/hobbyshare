@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import {
   CalendarCheck2,
   CalendarOff,
+  CalendarPlus,
   Check,
   CheckCircle2,
   Clock,
@@ -30,12 +31,14 @@ import ImageWithFallback from '../components/ui/ImageWithFallback.jsx';
 import BookingCard from '../components/booking/BookingCard.jsx';
 import ReviewModal from '../components/booking/ReviewModal.jsx';
 import MessageThread from '../components/booking/MessageThread.jsx';
+import HandoverChecklist from '../components/booking/HandoverChecklist.jsx';
 import ProfileSettings from '../components/dashboard/ProfileSettings.jsx';
 import BlockedDatesModal from '../components/dashboard/BlockedDatesModal.jsx';
 import ListingCard from '../components/listing/ListingCard.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
 import { api } from '../lib/api.js';
+import { downloadBookingIcs } from '../lib/ics.js';
 
 const TABS = [
   { id: 'listings', label: 'My listings', icon: Package },
@@ -65,7 +68,7 @@ export default function Dashboard() {
   const [busy, setBusy] = useState('');
   const [dialog, setDialog] = useState(null);
   const [dialogBusy, setDialogBusy] = useState(false);
-  const [reviewBooking, setReviewBooking] = useState(null);
+  const [reviewTarget, setReviewTarget] = useState(null);
   const [messageBooking, setMessageBooking] = useState(null);
   const [blockedListing, setBlockedListing] = useState(null);
 
@@ -264,6 +267,21 @@ export default function Dashboard() {
     </Button>
   );
 
+  const calendarButton = (booking, role) => (
+    <Button
+      variant="outline"
+      size="sm"
+      icon={CalendarPlus}
+      onClick={() => {
+        if (!downloadBookingIcs(booking, role)) {
+          toast.error('This rental has no dates to export.');
+        }
+      }}
+    >
+      Calendar
+    </Button>
+  );
+
   const actionsFor = {
     pendingRenter: (booking) => (
       <>
@@ -281,13 +299,14 @@ export default function Dashboard() {
     acceptedRenter: (booking) => (
       <>
         {messageButton(booking)}
+        {calendarButton(booking, 'renter')}
         <Button variant="outline" size="sm" onClick={() => askCancel(booking)}>
           Cancel rental
         </Button>
       </>
     ),
-    review: (booking) => (
-      <Button size="sm" icon={Star} onClick={() => setReviewBooking(booking)}>
+    review: (booking, role = 'renter') => (
+      <Button size="sm" icon={Star} onClick={() => setReviewTarget({ booking, role })}>
         Leave review
       </Button>
     ),
@@ -317,6 +336,7 @@ export default function Dashboard() {
     acceptedOwner: (booking) => (
       <>
         {messageButton(booking)}
+        {calendarButton(booking, 'owner')}
         <Button variant="outline" size="sm" onClick={() => askCancel(booking)}>
           Cancel
         </Button>
@@ -606,7 +626,7 @@ export default function Dashboard() {
                 </span>
                 <button
                   type="button"
-                  onClick={() => setReviewBooking(reviewable[0])}
+                  onClick={() => setReviewTarget({ booking: reviewable[0], role: 'renter' })}
                   className="btn btn-dark btn-sm"
                 >
                   <Star size={14} /> Leave review
@@ -713,6 +733,13 @@ export default function Dashboard() {
                             booking={booking}
                             role="renter"
                             actions={actionsFor.acceptedRenter(booking)}
+                            footer={
+                              <HandoverChecklist
+                                booking={booking}
+                                role="renter"
+                                onChanged={() => load(true)}
+                              />
+                            }
                           />
                         ))}
                     </div>
@@ -733,6 +760,13 @@ export default function Dashboard() {
                             booking={booking}
                             role="owner"
                             actions={actionsFor.acceptedOwner(booking)}
+                            footer={
+                              <HandoverChecklist
+                                booking={booking}
+                                role="owner"
+                                onChanged={() => load(true)}
+                              />
+                            }
                           />
                         ))}
                     </div>
@@ -763,8 +797,8 @@ export default function Dashboard() {
                     booking={booking}
                     role={role}
                     actions={
-                      role === 'renter' && booking.status === 'completed' && !booking.hasReview
-                        ? actionsFor.review(booking)
+                      booking.status === 'completed' && !booking.hasReview
+                        ? actionsFor.review(booking, role)
                         : null
                     }
                   />
@@ -808,9 +842,10 @@ export default function Dashboard() {
       </Modal>
 
       <ReviewModal
-        open={Boolean(reviewBooking)}
-        booking={reviewBooking}
-        onClose={() => setReviewBooking(null)}
+        open={Boolean(reviewTarget)}
+        booking={reviewTarget?.booking}
+        role={reviewTarget?.role}
+        onClose={() => setReviewTarget(null)}
         onSubmitted={() => load(true)}
       />
 

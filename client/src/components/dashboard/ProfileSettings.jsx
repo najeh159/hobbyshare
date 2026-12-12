@@ -3,6 +3,7 @@ import { CalendarDays, Camera, LogOut, Mail, Save, ShieldAlert, ShieldCheck } fr
 import Avatar from '../ui/Avatar.jsx';
 import Button from '../ui/Button.jsx';
 import { Field, Input, Select, Textarea } from '../ui/Field.jsx';
+import PushNotificationsCard from './PushNotificationsCard.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useCurrency } from '../../context/CurrencyContext.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
@@ -321,6 +322,10 @@ export default function ProfileSettings() {
                 <span className="pointer-events-none absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-surface shadow-sm transition peer-checked:translate-x-5" />
               </label>
             </div>
+          </div>
+
+          <div className="sm:col-span-2">
+            <PushNotificationsCard />
           </div>
 
           <Field

@@ -21,6 +21,31 @@ export const CATEGORY_VALUES = CATEGORIES.map((category) => category.value);
 
 export const CONDITIONS = ['New', 'Like new', 'Good', 'Fair'];
 
+export const HANDOVER_CHECKLISTS = {
+  owner: [
+    { key: 'cleaned', label: 'Item cleaned and ready to use' },
+    { key: 'accessories', label: 'All accessories, keys and chargers packed' },
+    { key: 'condition', label: 'Photos of the current condition taken' },
+    { key: 'instructions', label: 'Usage, safety and return notes shared' },
+  ],
+  renter: [
+    { key: 'inspected', label: 'Inspected the item at pick-up' },
+    { key: 'accessories', label: 'Checked accessories and charger are included' },
+    { key: 'return', label: 'Knows the return date, time and place' },
+  ],
+};
+
+export const CANCELLATION_POLICY = {
+  summary: 'Free cancellation while a request is pending.',
+  points: [
+    'Pending request: cancel any time from your dashboard at no cost.',
+    'Accepted rental, more than 48 hours before pick-up: cancel free. The owner is notified and the dates reopen.',
+    'Accepted rental, within 48 hours of pick-up: you can still cancel, but message the owner first so they are not left waiting.',
+    'Owner cancellations: an owner can cancel at any time and you are notified immediately.',
+    'HobbyShare does not process payments, hold deposits or provide insurance. Any rental fee or deposit is agreed directly with the owner and is not refunded by HobbyShare.',
+  ],
+};
+
 export const CURRENCIES = {
   EUR: { code: 'EUR', name: 'Euro', symbol: '€', rate: 1 },
   GBP: { code: 'GBP', name: 'British pound', symbol: '£', rate: 0.84 },

@@ -1,6 +1,6 @@
 import mongoose from 'mongoose';
 import { Booking, Listing, Message, Review } from '../models/index.js';
-import { BOOKING_STATUSES } from '../constants.js';
+import { BOOKING_STATUSES, HANDOVER_CHECKLISTS } from '../constants.js';
 import { ApiError } from '../utils/ApiError.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 import {
@@ -50,12 +50,12 @@ async function messageStats(bookingIds, userId) {
   return new Map(rows.map((row) => [String(row._id), row]));
 }
 
-async function respondWithBooking(res, id, status = 200) {
+async function respondWithBooking(res, id, userId, status = 200) {
   const booking = await Booking.findById(id).populate(BOOKING_POPULATE);
   if (!booking) throw new ApiError(404, 'This rental request could not be found.');
   const [hasReview, stats] = await Promise.all([
-    Review.exists({ bookingId: booking._id }),
-    messageStats([booking._id], booking.renterId._id),
+    Review.exists({ bookingId: booking._id, authorId: userId }),
+    messageStats([booking._id], userId),
   ]);
   const row = stats.get(String(booking._id));
   res.status(status).json({
@@ -145,7 +145,7 @@ export const createBooking = asyncHandler(async (req, res) => {
     link: '/dashboard?tab=incoming',
   });
 
-  await respondWithBooking(res, booking._id, 201);
+  await respondWithBooking(res, booking._id, req.user._id, 201);
 });
 
 export const listMyBookings = asyncHandler(async (req, res) => {
@@ -163,7 +163,7 @@ export const listMyBookings = asyncHandler(async (req, res) => {
     .lean();
 
   const [reviewSet, stats] = await Promise.all([
-    Review.find({ bookingId: { $in: bookings.map((b) => b._id) } })
+    Review.find({ bookingId: { $in: bookings.map((b) => b._id) }, authorId: req.user._id })
       .select('bookingId')
       .lean(),
     messageStats(
@@ -263,7 +263,7 @@ export const acceptBooking = asyncHandler(async (req, res) => {
     })),
   ]);
 
-  await respondWithBooking(res, id);
+  await respondWithBooking(res, id, req.user._id);
 });
 
 export const rejectBooking = asyncHandler(async (req, res) => {
@@ -290,7 +290,7 @@ export const rejectBooking = asyncHandler(async (req, res) => {
     link: '/dashboard?tab=requests',
   });
 
-  await respondWithBooking(res, id);
+  await respondWithBooking(res, id, req.user._id);
 });
 
 export const cancelBooking = asyncHandler(async (req, res) => {
@@ -320,7 +320,42 @@ export const cancelBooking = asyncHandler(async (req, res) => {
     link: isRenter ? '/dashboard?tab=incoming' : '/dashboard?tab=requests',
   });
 
-  await respondWithBooking(res, id);
+  await respondWithBooking(res, id, req.user._id);
+});
+
+export const toggleHandoverItem = asyncHandler(async (req, res) => {
+  const { id } = req.params;
+  if (!mongoose.isValidObjectId(id)) throw new ApiError(404, 'This rental request could not be found.');
+
+  const booking = await Booking.findById(id);
+  if (!booking) throw new ApiError(404, 'This rental request could not be found.');
+
+  const isOwner = booking.ownerId.equals(req.user._id);
+  const isRenter = booking.renterId.equals(req.user._id);
+  if (!isOwner && !isRenter) {
+    throw new ApiError(403, 'You are not part of this rental.');
+  }
+  if (!['accepted', 'completed'].includes(booking.status)) {
+    throw new ApiError(409, 'The handover checklist opens once a rental is accepted.');
+  }
+
+  const role = isOwner ? 'owner' : 'renter';
+  const item = String(req.body.item || '');
+  const allowed = HANDOVER_CHECKLISTS[role].some((entry) => entry.key === item);
+  if (!allowed) throw new ApiError(400, 'That checklist item is not valid.');
+
+  if (!booking.handover) booking.handover = {};
+  if (!(booking.handover[role] instanceof Map)) {
+    booking.handover[role] = new Map(Object.entries(booking.handover[role] || {}));
+  }
+
+  if (req.body.done) booking.handover[role].set(item, new Date());
+  else booking.handover[role].delete(item);
+  booking.handover.updatedAt = new Date();
+  booking.markModified(`handover.${role}`);
+
+  await booking.save();
+  await respondWithBooking(res, id, req.user._id);
 });
 
 export const completeBooking = asyncHandler(async (req, res) => {
@@ -347,5 +382,5 @@ export const completeBooking = asyncHandler(async (req, res) => {
     link: '/dashboard?tab=requests',
   });
 
-  await respondWithBooking(res, id);
+  await respondWithBooking(res, id, req.user._id);
 });

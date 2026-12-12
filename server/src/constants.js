@@ -72,6 +72,24 @@ export const COUNTRY_CODES = COUNTRIES.map((c) => c.code);
 
 export const BOOKING_STATUSES = ['pending', 'accepted', 'rejected', 'cancelled', 'completed'];
 
+/**
+ * Lightweight handover checklists. Each side ticks their own items; the result
+ * is a shared record of what was agreed at pick-up and return, not a contract.
+ */
+export const HANDOVER_CHECKLISTS = {
+  owner: [
+    { key: 'cleaned', label: 'Item cleaned and ready to use' },
+    { key: 'accessories', label: 'All accessories, keys and chargers packed' },
+    { key: 'condition', label: 'Photos of the current condition taken' },
+    { key: 'instructions', label: 'Usage, safety and return notes shared' },
+  ],
+  renter: [
+    { key: 'inspected', label: 'Inspected the item at pick-up' },
+    { key: 'accessories', label: 'Checked accessories and charger are included' },
+    { key: 'return', label: 'Knows the return date, time and place' },
+  ],
+};
+
 export const LISTING_STATUSES = ['active', 'paused'];
 
 export const REPORT_TARGET_TYPES = ['listing', 'user', 'review'];

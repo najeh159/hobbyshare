@@ -1,16 +1,19 @@
 import { app } from './app.js';
 import { connectDB, disconnectDB } from './config/db.js';
 import { env } from './config/env.js';
+import { startReminderScheduler, stopReminderScheduler } from './utils/reminders.js';
 
 async function start() {
   try {
     await connectDB();
+    startReminderScheduler();
     const server = app.listen(env.port, () => {
       console.log(`[api] HobbyShare API listening on http://localhost:${env.port}`);
     });
 
     const shutdown = async (signal) => {
       console.log(`\n[api] ${signal} received, shutting down…`);
+      stopReminderScheduler();
       server.close(async () => {
         await disconnectDB();
         process.exit(0);

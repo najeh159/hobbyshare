@@ -71,6 +71,11 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
+                <Link to="/guides" className="text-ink/80 transition hover:text-ink">
+                  Rental guides
+                </Link>
+              </li>
+              <li>
                 <Link to="/create-listing" className="text-ink/80 transition hover:text-ink">
                   List your gear
                 </Link>

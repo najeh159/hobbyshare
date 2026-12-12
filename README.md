@@ -15,15 +15,18 @@ A European peer-to-peer marketplace for renting hobby equipment. HobbyShare is a
 - **Accounts and security** — email verification with hashed, expiring tokens, a verified-email badge on profiles and listings, password reset by email, and automatic sign-out of old sessions after a password change.
 - **SEO** — dynamic `sitemap.xml`, `robots.txt`, per-page titles/descriptions, canonical URLs, Open Graph/Twitter cards, Product and Breadcrumb JSON-LD, and server-injected metadata for listing pages so search engines and chat previews see real content.
 - **Categories** — 14 built-in categories across sport, music, outdoors, making and family life. Owners can request a missing category from the listing form, and admins approve or decline it from the console with an email update.
-- **Rental workflow** — pending → accepted / rejected / cancelled → completed. Owners approve requests, overlapping pending requests are automatically declined, and accepted dates are blocked for everyone else.
+- **Rental workflow** — pending → accepted / rejected / cancelled → completed. Owners approve requests, overlapping pending requests are automatically declined, and accepted dates are blocked for everyone else. Accepted rentals show a shared pick-up/return **handover checklist**, a plain-language cancellation policy and a one-click **calendar export** (`.ics`).
 - **Saved gear** — heart any listing, compare it later in the dashboard, and see how many members saved each item.
 - **Private messaging** — one thread per rental, available to the renter and owner, with unread counts and in-app notifications. No phone numbers required.
-- **Notifications** — a live bell and dedicated inbox for requests, messages, reviews, moderation and reports, mirrored by transactional email. The default console transport keeps a local outbox in the admin console; real delivery works through the free Gmail API as your own address, or through Mailjet/Brevo/Resend, and every member can opt out in profile settings.
+- **Notifications** — a live bell and dedicated inbox for requests, messages, reviews, moderation and reports, mirrored by transactional email. Optional **browser push** (free web push, no account needed) delivers the same alerts when HobbyShare is not open. The default console transport keeps a local outbox in the admin console; real delivery works through the free Gmail API as your own address, or through Mailjet/Brevo/Resend, and every member can opt out in profile settings.
+- **Pick-up and return reminders** — a lightweight scheduler alerts both sides the day before a rental starts and the day before it is due back. It runs while the API is awake and stores a per-booking flag, so a reminder is never sent twice.
+- **PWA** — installable on desktop and mobile from the browser, with an app manifest, offline shell for static assets and the push service worker. No store listing or native app required.
+- **Guides** — five editorial guides on handovers, camera gear, first camping trips, guitar rentals and how the platform works, published as real pages with metadata and sitemap entries.
 - **Owner controls** — pause and reactivate listings, block specific date ranges for trips or repairs, and see views and saves per listing.
 - **Dashboards** — manage listings, saved gear, messages, incoming requests, outgoing requests, active rentals, history, reviews and profile settings.
 - **Listing management** — create and edit listings with validated fields and up to six uploaded photos, previews and deletion protection while rentals are active. Photos go to Cloudinary when configured, with a local-disk fallback for development.
-- **Profiles** — public member profile with listings, reviews, rating and completed-rental count; avatar upload and editable bio, location, phone and preferred currency.
-- **Reviews** — one review per completed rental, written by the renter about the owner.
+- **Profiles** — public member profile with listings, reviews, rating, completed-rental count and a computed response-time badge; avatar upload and editable bio, location, phone and preferred currency.
+- **Reviews** — two-way reviews after a completed rental: the renter reviews the owner and the owner reviews the renter, one review per side. The response-time badge is computed only from real reply timestamps and needs at least two samples before it appears.
 - **Trust & safety** — report listings, profiles and reviews; admins review a queue, hide or restore listings and remove reviews from a dedicated console that also shows the transactional email outbox.
 - **European by design** — 27 supported countries, EUR / GBP / CHF / SEK / NOK / DKK / PLN / CZK / HUF / RON display currencies, indicative FX conversion, international phone normalisation.
 - **Auth and hardening** — bcrypt password hashing, JWT in an `httpOnly` `SameSite=Lax` cookie, protected routes, login/register limits, write rate limiting and an origin check on mutations.
@@ -40,7 +43,8 @@ A European peer-to-peer marketplace for renting hobby equipment. HobbyShare is a
 | Database   | MongoDB (local or Atlas)                                           |
 | Uploads    | Multer + Cloudinary (local disk fallback in development)           |
 | Email      | Console outbox (default), Gmail API (own address), Mailjet/Brevo/Resend HTTPS API |
-| Tooling    | npm workspaces, concurrently, nodemon                              |
+| Push       | Web Push (VAPID) + service worker, manifest-based PWA             |
+| Tooling    | npm workspaces, concurrently, nodemon, web-push                   |
 
 ---
 
@@ -98,6 +102,12 @@ APP_URL=http://localhost:5173
 # CLOUDINARY_API_KEY=
 # CLOUDINARY_API_SECRET=
 # CLOUDINARY_FOLDER=hobbyshare
+# Optional: free browser push. Generate with `npx web-push generate-vapid-keys --json`.
+# If both keys are empty, push is disabled and the app falls back to in-app + email.
+# VAPID_PUBLIC_KEY=
+# VAPID_PRIVATE_KEY=
+VAPID_SUBJECT=mailto:hello@hobbyshare.eu
+REMINDERS_ENABLED=true
 ```
 
 `EMAIL_TRANSPORT` defaults to `console`, which logs emails locally and records them in the admin outbox — no provider key needed. For real delivery from your own Gmail address use `EMAIL_TRANSPORT=gmail` (free, no domain, see [Email delivery](#email-delivery)), or use `mailjet` with an API key and secret, `brevo` with a `BREVO_API_KEY`, or `resend` with a verified domain. Use `off` to disable delivery.
@@ -581,7 +591,13 @@ Base URL: `http://localhost:5000/api`
 | PATCH  | `/bookings/:id/reject`    | Owner rejects request                    |
 | PATCH  | `/bookings/:id/cancel`    | Renter or owner cancels                  |
 | PATCH  | `/bookings/:id/complete`  | Owner completes rental                   |
-| POST   | `/reviews`                | Review a completed rental                |
+| PATCH  | `/bookings/:id/handover`  | Tick or untick a handover checklist item |
+| POST   | `/reviews`                | Review the other side of a completed rental |
+| GET    | `/push/public-key`        | Public VAPID key and whether push is enabled |
+| GET    | `/push/status`            | Push status and subscribed device count  |
+| POST   | `/push/subscribe`         | Store a browser push subscription        |
+| POST   | `/push/unsubscribe`       | Remove the current device's subscription |
+| POST   | `/push/test`              | Send a test notification to your devices |
 | GET    | `/notifications`          | In-app notifications and unread count    |
 | PATCH  | `/notifications/:id/read` | Mark one notification as read            |
 | POST   | `/notifications/read-all` | Mark every notification as read          |
@@ -634,6 +650,10 @@ Authenticated requests use the `hs_token` cookie, set automatically by login and
 | `MAILJET_API_SECRET`| —                                       | Required when `EMAIL_TRANSPORT=mailjet`          |
 | `RESEND_API_KEY`| —                                           | Required when `EMAIL_TRANSPORT=resend`           |
 | `BREVO_API_KEY` | —                                           | Required when `EMAIL_TRANSPORT=brevo`            |
+| `VAPID_PUBLIC_KEY` | —                                        | Public web-push key; with the private key, enables browser push |
+| `VAPID_PRIVATE_KEY` | —                                       | Private web-push key; keep secret                |
+| `VAPID_SUBJECT` | `mailto:hello@hobbyshare.eu`                | Contact URI sent with push requests              |
+| `REMINDERS_ENABLED` | `true`                                  | Run the pick-up/return reminder sweep            |
 
 ### Client
 

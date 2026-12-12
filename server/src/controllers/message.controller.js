@@ -3,6 +3,7 @@ import { Booking, Listing, Message } from '../models/index.js';
 import { ApiError } from '../utils/ApiError.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 import { createNotification } from '../utils/notify.js';
+import { clearOwnerResponseCache } from '../utils/responseTime.js';
 import { serializeMessage } from '../utils/serialize.js';
 
 async function loadBookingForParticipant(id, userId) {
@@ -54,6 +55,9 @@ export const sendMessage = asyncHandler(async (req, res) => {
   await message.populate('senderId', 'name avatar location');
 
   const recipientId = booking.renterId.equals(req.user._id) ? booking.ownerId : booking.renterId;
+  if (booking.ownerId.equals(req.user._id)) {
+    clearOwnerResponseCache(req.user._id);
+  }
   const listing = await Listing.findById(booking.listingId).select('title').lean();
   const firstName = req.user.name.split(' ')[0];
 

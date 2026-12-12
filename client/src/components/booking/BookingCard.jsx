@@ -6,7 +6,7 @@ import StatusBadge from '../ui/StatusBadge.jsx';
 import ImageWithFallback from '../ui/ImageWithFallback.jsx';
 import { formatDateRange } from '../../lib/dates.js';
 
-export default function BookingCard({ booking, role = 'renter', actions, className = '' }) {
+export default function BookingCard({ booking, role = 'renter', actions, footer, className = '' }) {
   const counterpart = role === 'owner' ? booking.renter : booking.owner;
   const counterpartLabel = role === 'owner' ? 'Requested by' : 'Owner';
 
@@ -82,6 +82,7 @@ export default function BookingCard({ booking, role = 'renter', actions, classNa
           {actions && <div className="flex flex-wrap justify-end gap-2">{actions}</div>}
         </div>
       </div>
+      {footer}
     </article>
   );
 }

@@ -10,6 +10,7 @@ import notificationRoutes from './notification.routes.js';
 import reportRoutes from './report.routes.js';
 import adminRoutes from './admin.routes.js';
 import categoryRoutes from './category.routes.js';
+import pushRoutes from './push.routes.js';
 
 const router = Router();
 
@@ -27,6 +28,7 @@ router.use('/favorites', favoriteRoutes);
 router.use('/notifications', notificationRoutes);
 router.use('/reports', reportRoutes);
 router.use('/categories', categoryRoutes);
+router.use('/push', pushRoutes);
 router.use('/admin', adminRoutes);
 
 export default router;

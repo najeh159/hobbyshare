@@ -14,6 +14,7 @@ import { daysInclusive, parseDateOnly, startOfTodayUTC } from '../utils/dates.js
 import { createNotification } from '../utils/notify.js';
 import { serializeListing } from '../utils/serialize.js';
 import { geocodeLocation } from '../utils/geocode.js';
+import { getOwnerResponseStats } from '../utils/responseTime.js';
 
 function escapeRegex(value) {
   return String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -393,7 +394,7 @@ export const getListing = asyncHandler(async (req, res) => {
   }
 
   const today = startOfTodayUTC();
-  const [owner, ratingStats, bookedRanges, favoriteCount, isFavorite] = await Promise.all([
+  const [owner, ratingStats, bookedRanges, favoriteCount, isFavorite, response] = await Promise.all([
     User.findById(listing.ownerId).select('name avatar bio location emailVerified createdAt').lean(),
     Review.aggregate([
       { $match: { targetUserId: listing.ownerId } },
@@ -411,6 +412,7 @@ export const getListing = asyncHandler(async (req, res) => {
     req.user
       ? Favorite.exists({ userId: req.user._id, listingId: listing._id })
       : Promise.resolve(false),
+    getOwnerResponseStats(listing.ownerId),
   ]);
 
   if (!owner) throw new ApiError(404, 'The owner of this listing could not be found.');
@@ -436,6 +438,7 @@ export const getListing = asyncHandler(async (req, res) => {
       reviewCount: stats.count || 0,
       memberSince: owner.createdAt,
       bio: owner.bio || '',
+      response,
     },
     bookedRanges: bookedRanges.map((b) => ({
       startDate: b.startDate.toISOString().slice(0, 10),

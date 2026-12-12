@@ -112,6 +112,16 @@ listingSchema.index({ status: 1, hidden: 1, createdAt: -1 });
 
 export const Listing = mongoose.model('Listing', listingSchema);
 
+const handoverSchema = new mongoose.Schema(
+  {
+    // Map of checklist item key -> timestamp when the item was ticked.
+    owner: { type: Map, of: Date, default: () => new Map() },
+    renter: { type: Map, of: Date, default: () => new Map() },
+    updatedAt: { type: Date, default: null },
+  },
+  { _id: false }
+);
+
 const bookingSchema = new mongoose.Schema({
   listingId: { type: mongoose.Schema.Types.ObjectId, ref: 'Listing', required: true, index: true },
   renterId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, index: true },
@@ -127,24 +137,31 @@ const bookingSchema = new mongoose.Schema({
     default: 'pending',
     index: true,
   },
+  handover: { type: handoverSchema, default: () => ({}) },
+  pickupReminderSentAt: { type: Date, default: null },
+  returnReminderSentAt: { type: Date, default: null },
   createdAt: { type: Date, default: Date.now },
 });
 
 bookingSchema.index({ listingId: 1, status: 1, startDate: 1, endDate: 1 });
 bookingSchema.index({ renterId: 1, createdAt: -1 });
 bookingSchema.index({ ownerId: 1, createdAt: -1 });
+bookingSchema.index({ status: 1, startDate: 1 });
 
 export const Booking = mongoose.model('Booking', bookingSchema);
 
 const reviewSchema = new mongoose.Schema({
-  bookingId: { type: mongoose.Schema.Types.ObjectId, ref: 'Booking', required: true, unique: true },
+  bookingId: { type: mongoose.Schema.Types.ObjectId, ref: 'Booking', required: true },
   authorId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
   targetUserId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, index: true },
+  // Renter reviews the owner; owner reviews the renter. One review per side.
+  authorRole: { type: String, enum: ['renter', 'owner'], default: 'renter' },
   rating: { type: Number, required: true, min: 1, max: 5 },
   comment: { type: String, required: true, trim: true, minlength: 4, maxlength: 600 },
   createdAt: { type: Date, default: Date.now },
 });
 
+reviewSchema.index({ bookingId: 1, authorId: 1 }, { unique: true });
 reviewSchema.index({ targetUserId: 1, createdAt: -1 });
 
 export const Review = mongoose.model('Review', reviewSchema);
@@ -176,6 +193,23 @@ const notificationSchema = new mongoose.Schema({
 notificationSchema.index({ userId: 1, readAt: 1, createdAt: -1 });
 
 export const Notification = mongoose.model('Notification', notificationSchema);
+
+const pushSubscriptionSchema = new mongoose.Schema({
+  userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, index: true },
+  endpoint: { type: String, required: true, unique: true },
+  keys: {
+    p256dh: { type: String, required: true },
+    auth: { type: String, required: true },
+  },
+  userAgent: { type: String, default: '', maxlength: 300 },
+  lastUsedAt: { type: Date, default: null },
+  failureCount: { type: Number, default: 0, min: 0 },
+  createdAt: { type: Date, default: Date.now },
+});
+
+pushSubscriptionSchema.index({ userId: 1, createdAt: -1 });
+
+export const PushSubscription = mongoose.model('PushSubscription', pushSubscriptionSchema);
 
 const messageSchema = new mongoose.Schema({
   bookingId: { type: mongoose.Schema.Types.ObjectId, ref: 'Booking', required: true, index: true },

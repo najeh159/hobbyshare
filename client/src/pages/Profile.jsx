@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
   CalendarDays,
+  Clock,
   Flag,
   MapPin,
   MessageSquareQuote,
@@ -168,6 +169,12 @@ export default function Profile() {
                 <Rating value={user.rating} count={user.reviewCount} size={14} />
               </div>
 
+              {user.response?.label && (
+                <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-bone px-2.5 py-1 text-[11px] font-medium text-muted">
+                  <Clock size={12} /> {user.response.label}
+                </p>
+              )}
+
               {user.bio && (
                 <p className="mt-4 text-sm leading-6 text-ink/75">{user.bio}</p>
               )}
@@ -325,6 +332,7 @@ export default function Profile() {
                               {review.author?.name || 'HobbyShare member'}
                             </p>
                             <p className="text-[11px] text-muted">
+                              {review.authorRole === 'owner' ? 'Renter review · ' : ''}
                               {review.author?.location?.city
                                 ? `${review.author.location.city} · `
                                 : ''}

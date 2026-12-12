@@ -4,6 +4,7 @@ import {
   CalendarDays,
   ChevronLeft,
   ChevronRight,
+  Clock,
   Eye,
   Flag,
   Image as ImageIcon,
@@ -298,6 +299,11 @@ export default function ItemDetail() {
                   <Rating value={ownerStats.rating} count={ownerStats.reviewCount} size={13} />
                 </span>
               )}
+              {ownerStats?.response?.label && (
+                <span className="inline-flex items-center gap-1.5">
+                  <Clock size={14} /> {ownerStats.response.label}
+                </span>
+              )}
               {listing.views > 0 && (
                 <span className="inline-flex items-center gap-1.5">
                   <Eye size={14} /> {listing.views} views
@@ -396,6 +402,11 @@ export default function ItemDetail() {
                 {listing.owner.emailVerified && (
                   <span className="inline-flex items-center gap-1.5">
                     <ShieldCheck size={13} /> Verified email
+                  </span>
+                )}
+                {ownerStats?.response?.label && (
+                  <span className="inline-flex items-center gap-1.5">
+                    <Clock size={13} /> {ownerStats.response.label}
                   </span>
                 )}
                 {listing.owner.location?.city && <span>{listing.owner.location.city}</span>}

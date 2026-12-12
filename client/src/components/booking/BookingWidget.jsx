@@ -6,6 +6,7 @@ import Modal from '../ui/Modal.jsx';
 import Price from '../ui/Price.jsx';
 import Avatar from '../ui/Avatar.jsx';
 import ImageWithFallback from '../ui/ImageWithFallback.jsx';
+import CancellationPolicy from './CancellationPolicy.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
 import { api } from '../../lib/api.js';
@@ -245,10 +246,7 @@ export default function BookingWidget({
           </>
         )}
 
-        <div className="mt-5 flex items-center gap-2 border-t border-line/70 pt-4 text-[11px] text-muted">
-          <ShieldCheck size={14} className="text-ink" />
-          Free cancellation while your request is pending.
-        </div>
+        <CancellationPolicy className="mt-5" />
       </aside>
 
       <Modal

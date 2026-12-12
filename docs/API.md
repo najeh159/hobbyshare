@@ -23,13 +23,14 @@ The API is served by Express. Vite proxies `/api` and `/uploads` to port 5000 du
 7. [Messages](#messages)
 8. [Reviews](#reviews)
 9. [Notifications](#notifications)
-10. [Reports](#reports)
-11. [Admin](#admin)
-12. [Users](#users)
-13. [Uploads](#uploads)
-14. [Health](#health)
-15. [Error reference](#error-reference)
-16. [Smoke test](#smoke-test)
+10. [Push notifications](#push-notifications)
+11. [Reports](#reports)
+12. [Admin](#admin)
+13. [Users](#users)
+14. [Uploads](#uploads)
+15. [Health](#health)
+16. [Error reference](#error-reference)
+17. [Smoke test](#smoke-test)
 
 ---
 
@@ -643,6 +644,13 @@ Requires authentication. Removes the listing from the saved list. Idempotent.
   "currency": "EUR",
   "createdAt": "2026-12-07T18:00:00.000Z",
   "hasReview": false,
+  "handover": {
+    "owner": { "cleaned": "2026-12-07T18:02:00.000Z" },
+    "renter": { "inspected": "2026-12-07T18:05:00.000Z" },
+    "updatedAt": "2026-12-07T18:05:00.000Z"
+  },
+  "pickupReminderSentAt": null,
+  "returnReminderSentAt": null,
   "messageCount": 3,
   "unreadMessages": 1,
   "listing": {
@@ -668,7 +676,7 @@ Requires authentication. Removes the listing from the saved list. Idempotent.
 }
 ```
 
-`totalPrice` is fixed at request time using the listing's currency and inclusive day count. `hasReview` is `true` once the renter has reviewed the completed rental. `messageCount` and `unreadMessages` are computed for the calling participant.
+`totalPrice` is fixed at request time using the listing's currency and inclusive day count. `hasReview` is `true` once the calling user has reviewed the completed rental, for either side. `messageCount` and `unreadMessages` are computed for the calling participant. `handover` stores the timestamp of each ticked checklist item per role; `pickupReminderSentAt` and `returnReminderSentAt` are set when the scheduler sends the one-time reminder for that booking.
 
 ### Status lifecycle
 
@@ -767,6 +775,28 @@ Owner only. Marks an `accepted` rental as completed.
 
 **Errors:** `401`, `403`, `404`, `409` rental is not accepted.
 
+### PATCH `/bookings/:id/handover`
+
+Renter or owner of an `accepted` or `completed` rental. Ticks or unticks one item on the caller's own handover checklist. The role is derived from the authenticated user, so a renter cannot change an owner item.
+
+**Body**
+
+```json
+{ "item": "cleaned", "done": true }
+```
+
+| Field  | Rules                                                        |
+| ------ | ------------------------------------------------------------ |
+| `item` | A key from the caller's checklist (`owner` or `renter` set)   |
+| `done` | Boolean; `true` stores a timestamp, `false` deletes the entry |
+
+Owner keys: `cleaned`, `accessories`, `condition`, `instructions`.
+Renter keys: `inspected`, `accessories`, `return`.
+
+**Response `200`** — the full booking object.
+
+**Errors:** `400` unknown item, `401`, `403` not a participant, `404`, `409` rental is not accepted or completed.
+
 ---
 
 ## Messages
@@ -831,6 +861,7 @@ Requires authentication and booking participation. Sends a message and notifies 
   "id": "6b1705c95ad784925cd39a60",
   "rating": 5,
   "comment": "Great handover and the gear was exactly as described.",
+  "authorRole": "renter",
   "createdAt": "2026-11-22T09:00:00.000Z",
   "author": {
     "id": "6b1701bd71fe74b49193d22f",
@@ -843,7 +874,7 @@ Requires authentication and booking participation. Sends a message and notifies 
 
 ### POST `/reviews`
 
-Requires authentication. Only the renter of a **completed** booking can review it, once.
+Requires authentication. Both sides of a **completed** booking can review each other exactly once: the renter reviews the owner, and the owner reviews the renter.
 
 **Body**
 
@@ -861,21 +892,21 @@ Requires authentication. Only the renter of a **completed** booking can review i
 | `rating`    | Integer 1–5           |
 | `comment`   | 4–600 characters      |
 
-The review targets the booking's owner (`targetUserId`) and is unique per booking.
+The review targets the other participant (`targetUserId`) and stores `authorRole` as `renter` when the renter reviews the owner, or `owner` when the owner reviews the renter. There is a unique compound index on `{ bookingId, authorId }`, so each side can submit one review per rental.
 
 **Response `201`**
 
 ```json
-{ "review": { /* review object */ } }
+{ "review": { /* review object with authorRole */ } }
 ```
 
-**Errors:** `400` rental not completed, `401`, `403` not the renter, `404` booking, `409` already reviewed.
+**Errors:** `400` rental not completed, `401`, `403` not a participant, `404` booking, `409` you already reviewed this rental.
 
 ---
 
 ## Notifications
 
-Notifications are created for booking events, new messages, new reviews, listing moderation, content reports and new accounts. Each notification is also mirrored as a transactional email unless the member has disabled `emailNotifications` in their profile.
+Notifications are created for booking events, new messages, new reviews, listing moderation, content reports and new accounts. Each notification is also mirrored as a transactional email unless the member has disabled `emailNotifications` in their profile, and as a browser push when the member has a live subscription and the server has VAPID keys configured.
 
 Email is best-effort: delivery happens asynchronously and a provider failure never fails the request that triggered it. Delivery is controlled server-side by `EMAIL_TRANSPORT`:
 
@@ -949,6 +980,75 @@ Requires authentication. Permanently deletes the member's read notifications.
 ```json
 { "message": "Read notifications cleared." }
 ```
+
+---
+
+## Push notifications
+
+Optional free browser push. It is enabled only when both `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY` are set on the server; without them the public key endpoint reports `enabled: false` and the app silently keeps in-app and email notifications.
+
+Generate a key pair once with `npx web-push generate-vapid-keys --json`. Keep the private key secret. Changing the pair invalidates every existing device subscription.
+
+Delivery is best-effort: a failed or expired subscription is removed automatically and never fails the request that triggered the notification.
+
+### GET `/push/public-key`
+
+Public. Returns the application server key used by the browser to create a subscription.
+
+```json
+{ "enabled": true, "publicKey": "BLqc6-…" }
+```
+
+### GET `/push/status`
+
+Requires authentication. Reports whether push is configured and how many devices the member has subscribed.
+
+```json
+{ "enabled": true, "devices": 2 }
+```
+
+### POST `/push/subscribe`
+
+Requires authentication. Stores or refreshes a browser `PushSubscription`.
+
+```json
+{
+  "endpoint": "https://fcm.googleapis.com/fcm/send/…",
+  "keys": { "p256dh": "BN…", "auth": "k…" }
+}
+```
+
+**Response `201`**
+
+```json
+{ "subscribed": true, "id": "6b1705f15ad784925cd39a99" }
+```
+
+**Errors:** `400` invalid subscription, `401`, `503` push not configured.
+
+### POST `/push/unsubscribe`
+
+Requires authentication. Removes the calling member's subscription for one endpoint.
+
+```json
+{ "endpoint": "https://fcm.googleapis.com/fcm/send/…" }
+```
+
+**Response `200`**
+
+```json
+{ "subscribed": false, "removed": 1 }
+```
+
+### POST `/push/test`
+
+Requires authentication. Sends a test notification to every device the member has subscribed.
+
+```json
+{ "sent": 1 }
+```
+
+**Errors:** `401`, `409` no device accepted the notification, `503` push not configured.
 
 ---
 

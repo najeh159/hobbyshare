@@ -6,7 +6,7 @@ import { Textarea } from '../ui/Field.jsx';
 import { api } from '../../lib/api.js';
 import { useToast } from '../../context/ToastContext.jsx';
 
-export default function ReviewModal({ open, booking, onClose, onSubmitted }) {
+export default function ReviewModal({ open, booking, role = 'renter', onClose, onSubmitted }) {
   const { toast } = useToast();
   const [rating, setRating] = useState(5);
   const [comment, setComment] = useState('');
@@ -26,8 +26,7 @@ export default function ReviewModal({ open, booking, onClose, onSubmitted }) {
     if (comment.trim().length < 4) {
       setError('Write a few words about the rental.');
       return;
-    }
-    setSubmitting(true);
+    }    setSubmitting(true);
     setError('');
     try {
       await api.post('/reviews', { bookingId: booking.id, rating, comment: comment.trim() });
@@ -46,7 +45,7 @@ export default function ReviewModal({ open, booking, onClose, onSubmitted }) {
     <Modal
       open={open}
       onClose={onClose}
-      title="Leave a review"
+      title={role === 'owner' ? 'Review the renter' : 'Review the owner'}
       description={booking?.listing?.title}
       footer={
         <>
@@ -94,7 +93,7 @@ export default function ReviewModal({ open, booking, onClose, onSubmitted }) {
       </p>
 
       <label htmlFor="review-comment" className="mt-5 block text-sm font-medium">
-        Your experience
+        {role === 'owner' ? 'How was this rental?' : 'Your experience'}
       </label>
       <Textarea
         id="review-comment"
@@ -103,7 +102,11 @@ export default function ReviewModal({ open, booking, onClose, onSubmitted }) {
           setComment(event.target.value);
           setError('');
         }}
-        placeholder="How was the gear, the handover and the owner’s communication?"
+        placeholder={
+          role === 'owner'
+            ? 'Was the item returned on time and in good condition? How was the communication?'
+            : 'How was the gear, the handover and the owner’s communication?'
+        }
         className="mt-2"
         maxLength={600}
       />

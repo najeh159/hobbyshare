@@ -10,6 +10,7 @@ import {
   serializeSelf,
 } from '../utils/serialize.js';
 import { normalizePhone } from '../utils/phone.js';
+import { getOwnerResponseStats } from '../utils/responseTime.js';
 
 export const getProfile = asyncHandler(async (req, res) => {
   const { id } = req.params;
@@ -18,7 +19,7 @@ export const getProfile = asyncHandler(async (req, res) => {
   const user = await User.findById(id);
   if (!user) throw new ApiError(404, 'This profile could not be found.');
 
-  const [listings, reviews, listingCount, ratingStats, completedCount] = await Promise.all([
+  const [listings, reviews, listingCount, ratingStats, completedCount, response] = await Promise.all([
     Listing.find({ ownerId: user._id }).sort({ createdAt: -1 }).lean(),
     Review.find({ targetUserId: user._id })
       .sort({ createdAt: -1 })
@@ -31,6 +32,7 @@ export const getProfile = asyncHandler(async (req, res) => {
       { $group: { _id: null, avg: { $avg: '$rating' }, count: { $sum: 1 } } },
     ]),
     Booking.countDocuments({ ownerId: user._id, status: 'completed' }),
+    getOwnerResponseStats(user._id),
   ]);
 
   const stats = ratingStats[0] || { avg: 0, count: 0 };
@@ -41,6 +43,7 @@ export const getProfile = asyncHandler(async (req, res) => {
       reviewCount: stats.count || 0,
       listingCount,
       completedRentals: completedCount,
+      response,
     }),
     listings: listings.map(serializeListing),
     reviews: reviews.map(serializeReview),
