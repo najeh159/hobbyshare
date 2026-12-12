@@ -60,7 +60,10 @@ export async function enablePush() {
     );
   }
 
-  await registerServiceWorker();
+  const registered = await registerServiceWorker();
+  if (!registered) {
+    throw new Error('Browser notifications are available in the production build.');
+  }
   const permission = await Notification.requestPermission();
   if (permission !== 'granted') {
     throw new Error('Notification permission was not granted.');
@@ -71,7 +74,7 @@ export async function enablePush() {
     throw new Error('Browser notifications are not configured on this server yet.');
   }
 
-  const registration = await navigator.serviceWorker.ready;
+  const registration = (await navigator.serviceWorker.getRegistration()) || registered;
   let subscription = await registration.pushManager.getSubscription();
   if (!subscription) {
     subscription = await registration.pushManager.subscribe({

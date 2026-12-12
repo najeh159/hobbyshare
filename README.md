@@ -410,6 +410,18 @@ Explore has a grid/map toggle. Map requests use `GET /api/listings?map=true&limi
 
 Map tiles come from OpenStreetMap and are attributed in the map footer. No API key or paid plan is required; keep the attribution and avoid heavy automated tile requests.
 
+## Browser push and the PWA
+
+HobbyShare ships an installable PWA and optional web push. Both are free and need no account:
+
+1. Generate a key pair once: `npx web-push generate-vapid-keys --json`.
+2. Set `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` and `VAPID_SUBJECT` in `server/.env` and in **Render → Environment**. Without both keys the API still starts and reports push as disabled; in-app and email notifications keep working.
+3. Restart the API. Open **Dashboard → Profile settings** and use **Enable notifications** to subscribe the current browser, then **Send test**.
+
+Delivery is best-effort and stale subscriptions are removed automatically. On iPhone and iPad, notifications only work after adding HobbyShare to the Home Screen. Service worker registration is production-only so Vite’s development server never serves a stale cache.
+
+The reminder sweep is controlled by `REMINDERS_ENABLED` (default `true`). It runs every 15 minutes while the API is awake and stores `pickupReminderSentAt` / `returnReminderSentAt`, so a cold start or a concurrent run cannot send the same reminder twice.
+
 ---
 
 ## Advertising (optional)
