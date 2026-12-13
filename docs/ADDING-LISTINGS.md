@@ -140,4 +140,14 @@ Twenty real listings with clear photos and honest copy will do more for trust th
 
 ## Removing the old test listing
 
-The live database may still contain a placeholder listing such as `sdfsdf`. Sign in as its owner, open the listing, and use **Edit** to replace it with real content, or **Delete** it if the item does not exist. Do not leave gibberish in a public catalogue.
+If the live database still contains a placeholder listing such as `sdfsdf`, replace it with real content or delete it. Do not leave gibberish in a public catalogue.
+
+The importer can delete your own listings by exact title (or id), and refuses to touch anything that is not yours:
+
+```powershell
+$env:HOBBYSHARE_EMAIL = "you@example.com"
+$env:HOBBYSHARE_PASSWORD = "…"
+npm run import:listings -- --base https://hobbyshare.onrender.com --delete "sdfsdf"
+```
+
+Deletion is immediate; there is no dry run for `--delete`. It prints the deleted title and id, and exits non-zero if no listing of yours matches.

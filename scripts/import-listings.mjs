@@ -16,6 +16,8 @@
  *   --update            Update listings whose title already exists instead of skipping them
  *   --min-photos <n>    Required photos per listing (default 2)
  *   --allow-one-photo   Shorthand for --min-photos 1
+ *   --delete <title>    Delete your listings with that exact title (repeatable);
+ *                       with no --file this only deletes and exits
  *
  * The JSON file is intentionally boring: every listing needs real photos, an
  * honest description and a location. No copy is generated here.
@@ -37,6 +39,8 @@ const dryRun = has('--dry-run');
 const updateExisting = has('--update');
 const allowEphemeral = has('--allow-ephemeral');
 const minPhotos = has('--allow-one-photo') ? 1 : Number(flag('--min-photos') || 2);
+const deleteQueries = args.flatMap((value, index) => (args[index - 1] === '--delete' && value ? [value] : []));
+const deleteOnly = deleteQueries.length > 0 && !has('--file');
 const pauseMs = Number(flag('--pause') || 900);
 
 const MIME = {
@@ -196,41 +200,50 @@ async function main() {
     throw new Error('--min-photos must be a number of at least 1');
   }
 
-  let payload;
-  try {
-    payload = JSON.parse(await readFile(file, 'utf8'));
-  } catch (error) {
-    throw new Error(`Could not read ${file}: ${error.message}`);
-  }
-
-  const listings = Array.isArray(payload) ? payload : payload.listings;
-  if (!Array.isArray(listings) || !listings.length) {
-    throw new Error('The file must contain a non-empty "listings" array.');
-  }
-
-  if (payload.profile) {
-    const profile = payload.profile;
-    if (!profile.bio || String(profile.bio).trim().length < 40) {
-      warn('profile.bio is missing or short. A complete profile helps renters trust the listing.');
+  let payload = { listings: [] };
+  let listings = [];
+  if (!deleteOnly) {
+    try {
+      payload = JSON.parse(await readFile(file, 'utf8'));
+    } catch (error) {
+      throw new Error(`Could not read ${file}: ${error.message}`);
     }
-    if (!profile.location?.city || !profile.location?.countryCode) {
-      warn('profile.location is missing. Fill it in so the profile looks complete.');
+
+    listings = Array.isArray(payload) ? payload : payload.listings;
+    if (!Array.isArray(listings) || !listings.length) {
+      throw new Error('The file must contain a non-empty "listings" array.');
     }
+
+    if (payload.profile) {
+      const profile = payload.profile;
+      if (!profile.bio || String(profile.bio).trim().length < 40) {
+        warn('profile.bio is missing or short. A complete profile helps renters trust the listing.');
+      }
+      if (!profile.location?.city || !profile.location?.countryCode) {
+        warn('profile.location is missing. Fill it in so the profile looks complete.');
+      }
+    } else {
+      warn('No "profile" block. Only listings will be added; the owner profile stays as it is.');
+    }
+
+    listings.forEach(checkListing);
+    for (const listing of listings) {
+      if (!Array.isArray(listing?.images)) continue;
+      for (const image of listing.images) await resolvePhoto(image);
+    }
+
+    console.log(`\nHobbyShare listing import`);
+    console.log(`  API:     ${base}`);
+    console.log(`  File:    ${file}`);
+    console.log(`  Listings:${String(listings.length).padStart(3)}`);
+    console.log(
+      `  Mode:    ${dryRun ? 'dry run' : updateExisting ? 'create + update by title' : 'create, skip existing titles'}`
+    );
   } else {
-    warn('No "profile" block. Only listings will be added; the owner profile stays as it is.');
+    console.log(`\nHobbyShare listing cleanup`);
+    console.log(`  API:     ${base}`);
+    console.log(`  Delete:  ${deleteQueries.join(', ')}`);
   }
-
-  listings.forEach(checkListing);
-  for (const listing of listings) {
-    if (!Array.isArray(listing?.images)) continue;
-    for (const image of listing.images) await resolvePhoto(image);
-  }
-
-  console.log(`\nHobbyShare listing import`);
-  console.log(`  API:     ${base}`);
-  console.log(`  File:    ${file}`);
-  console.log(`  Listings:${String(listings.length).padStart(3)}`);
-  console.log(`  Mode:    ${dryRun ? 'dry run' : updateExisting ? 'create + update by title' : 'create, skip existing titles'}`);
 
   if (problems.length) {
     console.error(`\n${problems.length} problem(s):`);
@@ -250,6 +263,43 @@ async function main() {
 
   const cookie = await login();
   console.log('\nSigned in.');
+
+  if (deleteQueries.length) {
+    const mine = await request('GET', '/listings/mine', { cookie });
+    if (!mine.ok) {
+      throw new Error(`Could not read your listings (${mine.status}): ${mine.data?.message || 'unknown error'}`);
+    }
+    const all = mine.data?.listings || [];
+
+    for (const query of deleteQueries) {
+      const wanted = normalizeTitle(query);
+      const matches = all.filter(
+        (listing) => String(listing.id) === query || normalizeTitle(listing.title) === wanted
+      );
+
+      if (!matches.length) {
+        console.error(`  ✗ “${query}”: no listing of yours has that title or id`);
+        process.exitCode = 1;
+        continue;
+      }
+      if (matches.length > 1) {
+        console.log(`  ! “${query}” matches ${matches.length} listings; deleting all of them`);
+      }
+
+      for (const listing of matches) {
+        const result = await request('DELETE', `/listings/${listing.id}`, { cookie });
+        if (result.ok) {
+          console.log(`  ✓ deleted “${listing.title}” (${listing.id})`);
+        } else {
+          console.error(`  ✗ “${listing.title}” (${listing.id}): ${result.status} ${result.data?.message || ''}`);
+          process.exitCode = 1;
+        }
+        await sleep(pauseMs);
+      }
+    }
+
+    if (deleteOnly) return;
+  }
 
   if (payload.profile) {
     const result = await request('PATCH', '/users/me', { body: payload.profile, cookie });
