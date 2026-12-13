@@ -25,6 +25,9 @@ app.use(
     contentSecurityPolicy: false,
     crossOriginEmbedderPolicy: false,
     crossOriginResourcePolicy: { policy: 'cross-origin' },
+    // Send the origin on cross-site requests. Map tile providers require a
+    // referer to identify the app, and `no-referrer` got our tiles blocked.
+    referrerPolicy: { policy: 'strict-origin-when-cross-origin' },
   })
 );
 app.use(cors({ origin: env.clientOrigin, credentials: true }));

@@ -11,6 +11,17 @@ function escapeHtml(value) {
     .replaceAll("'", '&#39;');
 }
 
+const OSM_TILES = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
+const OSM_ATTRIBUTION =
+  '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
+// Keyless fallback. CARTO's keyless basemaps now answer with “API KEY REQUIRED”,
+// and OpenStreetMap's tile policy allows only modest app use, so a blocked or
+// throttled tile server should not leave renters staring at a grey box.
+const FALLBACK_TILES =
+  'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}';
+const FALLBACK_ATTRIBUTION =
+  'Tiles &copy; <a href="https://www.esri.com/">Esri</a> — Esri, HERE, Garmin, &copy; OpenStreetMap contributors';
+
 function hasCoordinates(listing) {
   const { lat, lng } = listing.location?.coordinates || {};
   return typeof lat === 'number' && Number.isFinite(lat) && typeof lng === 'number' && Number.isFinite(lng);
@@ -23,6 +34,19 @@ const pinIcon = L.divIcon({
   iconAnchor: [13, 13],
   popupAnchor: [0, -12],
 });
+
+// Coordinates come from a city-level lookup, so every listing in Lisbon shares
+// one point. Stacking 28 identical pins hides 27 of them; group by rounded
+// coordinates instead and list the group in the popup.
+function groupIcon(count) {
+  return L.divIcon({
+    className: 'hs-map-pin hs-map-cluster',
+    html: `<span style="display:grid;place-items:center;width:34px;height:34px;border-radius:999px;background:#161616;border:2px solid #f6f4ee;box-shadow:0 3px 10px rgba(0,0,0,.25);color:#d7f36a;font-size:12px;font-weight:700;">${count}</span>`,
+    iconSize: [34, 34],
+    iconAnchor: [17, 17],
+    popupAnchor: [0, -15],
+  });
+}
 
 export default function ExploreMap({ listings = [], loading = false }) {
   const containerRef = useRef(null);
@@ -38,10 +62,24 @@ export default function ExploreMap({ listings = [], loading = false }) {
       scrollWheelZoom: false,
       zoomControl: true,
     });
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    // The page answers with `Referrer-Policy: strict-origin-when-cross-origin`
+    // so these tile requests carry our origin. With `no-referrer` OpenStreetMap
+    // cannot identify the app and answers with “403 Access blocked”.
+    const baseTiles = L.tileLayer(OSM_TILES, {
       maxZoom: 19,
-      attribution: '&copy; OpenStreetMap contributors',
+      attribution: OSM_ATTRIBUTION,
     }).addTo(map);
+
+    let tileErrors = 0;
+    let usingFallback = false;
+    baseTiles.on('tileerror', () => {
+      if (usingFallback) return;
+      tileErrors += 1;
+      if (tileErrors < 3) return;
+      usingFallback = true;
+      map.removeLayer(baseTiles);
+      L.tileLayer(FALLBACK_TILES, { maxZoom: 19, attribution: FALLBACK_ATTRIBUTION }).addTo(map);
+    });
     // Enable wheel zoom only after a deliberate click, so page scroll is not trapped.
     map.on('click', () => map.scrollWheelZoom.enable());
     map.on('mouseout', () => map.scrollWheelZoom.disable());
@@ -65,18 +103,51 @@ export default function ExploreMap({ listings = [], loading = false }) {
 
     const located = listings.filter(hasCoordinates);
 
+    const groups = new Map();
     located.forEach((listing) => {
       const lat = Number(listing.location.coordinates.lat);
       const lng = Number(listing.location.coordinates.lng);
-      const price = `${listing.currency} ${listing.dailyPrice}`;
-      const marker = L.marker([lat, lng], { icon: pinIcon, title: listing.title });
-      marker.bindPopup(
-        `<div style="min-width:190px;font-family:Inter,system-ui,sans-serif;">
-          <a href="/item/${escapeHtml(listing.id)}" style="font-weight:600;color:#161616;text-decoration:none;font-size:13px;line-height:18px;display:block;">${escapeHtml(listing.title)}</a>
-          <p style="margin:6px 0 0;font-size:11px;color:#6f6b63;">${escapeHtml(listing.location.city)}, ${escapeHtml(listing.location.country)}</p>
-          <p style="margin:4px 0 0;font-size:12px;font-weight:600;color:#161616;">${escapeHtml(price)} <span style="font-weight:400;color:#6f6b63;">/ day</span></p>
-        </div>`
-      );
+      const key = `${lat.toFixed(3)},${lng.toFixed(3)}`;
+      if (!groups.has(key)) {
+        groups.set(key, { lat, lng, city: listing.location.city, country: listing.location.country, items: [] });
+      }
+      groups.get(key).items.push(listing);
+    });
+
+    groups.forEach((group) => {
+      const { lat, lng, items } = group;
+      const single = items.length === 1;
+      const marker = L.marker([lat, lng], {
+        icon: single ? pinIcon : groupIcon(items.length),
+        title: single ? items[0].title : `${items.length} listings in ${group.city}`,
+      });
+
+      if (single) {
+        const listing = items[0];
+        const price = `${listing.currency} ${listing.dailyPrice}`;
+        marker.bindPopup(
+          `<div style="min-width:190px;font-family:Inter,system-ui,sans-serif;">
+            <a href="/item/${escapeHtml(listing.id)}" style="font-weight:600;color:#161616;text-decoration:none;font-size:13px;line-height:18px;display:block;">${escapeHtml(listing.title)}</a>
+            <p style="margin:6px 0 0;font-size:11px;color:#6f6b63;">${escapeHtml(listing.location.city)}, ${escapeHtml(listing.location.country)}</p>
+            <p style="margin:4px 0 0;font-size:12px;font-weight:600;color:#161616;">${escapeHtml(price)} <span style="font-weight:400;color:#6f6b63;">/ day</span></p>
+          </div>`
+        );
+      } else {
+        const rows = items
+          .map(
+            (listing) =>
+              `<li style="margin:0 0 4px;"><a href="/item/${escapeHtml(listing.id)}" style="color:#161616;text-decoration:none;font-size:12px;line-height:16px;">${escapeHtml(listing.title)}</a> <span style="color:#6f6b63;font-size:11px;">${escapeHtml(`${listing.currency} ${listing.dailyPrice}`)}</span></li>`
+          )
+          .join('');
+        marker.bindPopup(
+          `<div style="min-width:230px;font-family:Inter,system-ui,sans-serif;">
+            <p style="margin:0 0 6px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#6f6b63;">${escapeHtml(`${items.length} listings · ${group.city}, ${group.country}`)}</p>
+            <ul style="margin:0;padding:0 0 0 14px;max-height:220px;overflow:auto;">${rows}</ul>
+            <p style="margin:6px 0 0;font-size:10px;color:#6f6b63;">Prices are per day.</p>
+          </div>`
+        );
+      }
+
       marker.addTo(layer);
     });
 

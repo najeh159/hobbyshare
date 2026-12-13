@@ -277,7 +277,7 @@ const CONTENT = {
         paragraphsAfter: [
           'We do not sell or rent personal data and do not share it with data brokers. The only advertising provider is Google AdSense, and it receives data only in line with your consent choices. Our other providers act on our instructions and must protect the data they process.',
           'Some pages load images from Unsplash and illustrative avatars from randomuser.me. Those providers receive your IP address and user-agent information and apply their own privacy policies. We do not control them.',
-          'Listing photos and avatars are stored by Cloudinary. OpenStreetMap provides the map tiles used by map search; your browser requests tiles directly from OpenStreetMap’s servers, which receive your IP address and user-agent information under their policies. When a listing city is not in our local table, the city and country are sent to the OpenStreetMap Nominatim service to obtain approximate coordinates; no account details are included.',
+          'Listing photos and avatars are stored by Cloudinary. Basemap tiles come from the OpenStreetMap tile servers, with Esri as a fallback when those are unavailable; your browser requests tiles directly from those providers, which receive your IP address and user-agent information under their policies. When a listing city is not in our local table, the city and country are sent to the OpenStreetMap Nominatim service to obtain approximate coordinates; no account details are included.',
         ],
       },
       {
@@ -404,7 +404,7 @@ const CONTENT = {
       {
         heading: '5. Other third-party content',
         paragraphs: [
-          'Some pages load photos from Unsplash, illustrative avatars from randomuser.me and map tiles from OpenStreetMap. Those requests go to the providers’ servers, which receive your IP address and user-agent information and may set their own cookies under their policies. We do not control those cookies. If you prefer, block third-party images and map tiles in your browser; the rest of the site still works.',
+          'Some pages load photos from Unsplash, illustrative avatars from randomuser.me and map tiles from OpenStreetMap or, as a fallback, Esri. Those requests go to the providers’ servers, which receive your IP address and user-agent information and may set their own cookies under their policies. We do not control those cookies. If you prefer, block third-party images and map tiles in your browser; the rest of the site still works.',
         ],
       },
       {

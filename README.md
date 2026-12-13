@@ -411,7 +411,7 @@ The upload uses a signed Cloudinary request built with `fetch` and `FormData`, s
 
 Explore has a grid/map toggle. Map requests use `GET /api/listings?map=true&limit=200`, and markers link to listing pages. Coordinates are resolved when a listing is created or edited, first from a built-in table of common European cities and then from OpenStreetMap Nominatim with throttled requests and a custom `User-Agent`. A city that cannot be resolved leaves the listing off the map but otherwise fully usable. Run `npm run geocode` to backfill older listings.
 
-Map tiles come from OpenStreetMap and are attributed in the map footer. No API key or paid plan is required; keep the attribution and avoid heavy automated tile requests.
+Map tiles come from the OpenStreetMap tile servers, with Esri's light grey basemap as an automatic fallback after three failed tiles; both are attributed in the map footer. No API key or paid plan is required. The server answers with `Referrer-Policy: strict-origin-when-cross-origin` so tile requests identify the app — with `no-referrer` OpenStreetMap answered with `403 Access blocked` in production, which is the bug that fallback now papers over. Coordinates come from the local city table and, as a fallback, Nominatim.
 
 ## Browser push and the PWA
 
