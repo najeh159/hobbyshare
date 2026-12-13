@@ -19,6 +19,7 @@
     "test-email": "npm run test-email -w server",
     "gmail-auth": "npm run gmail-auth -w server",
     "geocode": "npm run geocode -w server",
+    "import:listings": "node scripts/import-listings.mjs",
     "smoke": "node server/scripts/smoke.mjs"
   },
   "devDependencies": {

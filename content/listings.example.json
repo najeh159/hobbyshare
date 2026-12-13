@@ -1,0 +1,31 @@
+{
+  "profile": {
+    "name": "Your name",
+    "bio": "Tell renters what you actually own, how you use it and how you like to hand gear over. Two or three honest sentences are enough.",
+    "phone": "+31 6 12345678",
+    "location": { "city": "Amsterdam", "countryCode": "NL" },
+    "preferredCurrency": "EUR"
+  },
+  "listings": [
+    {
+      "title": "Fujifilm X-T30 II with 18–55mm lens",
+      "description": "My own X-T30 II, used for weekend trips and family photos. Includes the 18–55mm kit lens, two batteries, the charger, a 64 GB SD card and a small shoulder bag. The body has a light cosmetic mark on the base and the screen protector has one shallow scratch; both are in the photos. Everything works, including autofocus and the flip screen. Pick-up in Amsterdam Oost, usually within a day's notice. I will show you the controls at handover and you are welcome to test it before you leave.",
+      "category": "Photography",
+      "dailyPrice": 28,
+      "currency": "EUR",
+      "condition": "Good",
+      "location": { "city": "Amsterdam", "countryCode": "NL" },
+      "images": ["photos/camera-front.jpg", "photos/camera-back.jpg", "photos/camera-kit.jpg"]
+    },
+    {
+      "title": "Two-person camping tent with footprint",
+      "description": "A three-season two-person tent that I use for short camping trips. Includes the tent, all poles and pegs, the footprint and a repair patch. It has been seam-sealed once and kept dry; the last trip was in light rain with no leaks. Packed size is about 55 × 18 cm, so it fits on a bike rack. Pick-up in Utrecht, and I can show you how to pitch it in the garden before you take it. Please return it dry and brushed out; if it rains, tell me and we can arrange a dry-out.",
+      "category": "Camping & Outdoors",
+      "dailyPrice": 16,
+      "currency": "EUR",
+      "condition": "Like new",
+      "location": { "city": "Utrecht", "countryCode": "NL" },
+      "images": ["photos/tent-pitched.jpg", "photos/tent-packed.jpg"]
+    }
+  ]
+}

@@ -10,6 +10,9 @@ server/.env
 client/.env
 server/uploads/*
 !server/uploads/.gitkeep
+content/photos/*
+!content/photos/.gitkeep
+content/listings.json
 coverage/
 .vscode/
 .idea/

@@ -134,6 +134,8 @@ This drops the `hobbyshare` database and recreates it with:
 
 Only run it against a development database — it is destructive.
 
+To add real inventory to a live database, do **not** seed. Use the bulk importer with your own photos and descriptions: see [docs/ADDING-LISTINGS.md](docs/ADDING-LISTINGS.md). It validates photos and required fields first, uploads to Cloudinary (or refuses to continue when production would store them on ephemeral disk), and can update the owner profile in the same run.
+
 ### 5. Run the app
 
 ```bash
@@ -185,6 +187,7 @@ Run these from the repository root:
 | `npm run test-email` | Send one test email through the configured provider            |
 | `npm run gmail-auth` | Create a Gmail API refresh token for `EMAIL_TRANSPORT=gmail`   |
 | `npm run geocode`   | Backfill map coordinates for listings that do not have them       |
+| `npm run import:listings` | Bulk-add real listings from `content/listings.json` (supports `--dry-run`) |
 | `npm run build`     | Build the frontend into `client/dist`                              |
 | `npm start`         | Start the API and serve `client/dist` if it exists                 |
 | `npm run smoke`     | API smoke test script (`server/scripts/smoke.mjs`)                 |

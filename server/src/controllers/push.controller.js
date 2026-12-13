@@ -28,7 +28,7 @@ export const subscribePush = asyncHandler(async (req, res) => {
         failureCount: 0,
       },
     },
-    { new: true, upsert: true, setDefaultsOnInsert: true }
+    { returnDocument: 'after', upsert: true, setDefaultsOnInsert: true }
   );
 
   res.status(201).json({ subscribed: true, id: String(subscription._id) });
