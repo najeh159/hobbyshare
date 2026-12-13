@@ -20,6 +20,21 @@ function escapeRegex(value) {
   return String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
+/**
+ * Parse `?bbox=south,west,north,east`. Returns null for anything malformed so a
+ * broken map request degrades to an unfiltered search instead of a 500.
+ */
+function parseBbox(value) {
+  if (typeof value !== 'string') return null;
+  const parts = value.split(',').map((part) => Number(part.trim()));
+  if (parts.length !== 4 || parts.some((part) => !Number.isFinite(part))) return null;
+  const [south, west, north, east] = parts;
+  if (Math.abs(south) > 90 || Math.abs(north) > 90) return null;
+  if (Math.abs(west) > 180 || Math.abs(east) > 180) return null;
+  if (north <= south || east <= west) return null;
+  return { south, west, north, east };
+}
+
 function parseAvailability(input) {
   const from = parseDateOnly(input?.from);
   const to = parseDateOnly(input?.to);
@@ -184,6 +199,14 @@ export const listListings = asyncHandler(async (req, res) => {
   }
   if (req.query.city) {
     match['location.city'] = new RegExp(escapeRegex(req.query.city).slice(0, 60), 'i');
+  }
+  // “Search this area”: keep only listings whose city coordinates fall inside
+  // the visible map rectangle. Listings without coordinates drop out, which is
+  // honest — the map cannot show them either.
+  const bbox = parseBbox(req.query.bbox);
+  if (bbox) {
+    match['location.coordinates.lat'] = { $gte: bbox.south, $lte: bbox.north };
+    match['location.coordinates.lng'] = { $gte: bbox.west, $lte: bbox.east };
   }
   if (req.query.featured === 'true') match.featured = true;
   if (req.query.q) {

@@ -21,7 +21,7 @@ import { addDaysISO, formatDateRange, todayISO } from '../lib/dates.js';
 import { useSeo } from '../lib/seo.js';
 import { useCurrency } from '../context/CurrencyContext.jsx';
 
-const FILTER_KEYS = ['q', 'category', 'country', 'city', 'minPrice', 'maxPrice'];
+const FILTER_KEYS = ['q', 'category', 'country', 'city', 'minPrice', 'maxPrice', 'bbox'];
 
 // Leaflet is only downloaded when someone opens the map view.
 const ExploreMap = lazy(() => import('../components/listing/ExploreMap.jsx'));
@@ -46,6 +46,8 @@ export default function Explore() {
   const [mapData, setMapData] = useState({ listings: [], total: 0 });
   const [mapLoading, setMapLoading] = useState(false);
   const [mapError, setMapError] = useState('');
+  // Visible map rectangle after the person pans or zooms the map themselves.
+  const [draftBox, setDraftBox] = useState('');
 
   const filters = useMemo(
     () => ({
@@ -55,6 +57,7 @@ export default function Explore() {
       city: searchParams.get('city') || '',
       minPrice: searchParams.get('minPrice') || '',
       maxPrice: searchParams.get('maxPrice') || '',
+      bbox: searchParams.get('bbox') || '',
       from: searchParams.get('from') || '',
       to: searchParams.get('to') || '',
       sort: searchParams.get('sort') || 'newest',
@@ -96,6 +99,7 @@ export default function Explore() {
           city: filters.city,
           minPrice: filters.minPrice,
           maxPrice: filters.maxPrice,
+          bbox: filters.bbox,
           from: filters.from,
           to: filters.to,
           sort: filters.sort,
@@ -135,6 +139,7 @@ export default function Explore() {
       city: filters.city,
       minPrice: filters.minPrice,
       maxPrice: filters.maxPrice,
+      bbox: filters.bbox,
       from: filters.from,
       to: filters.to,
       sort: filters.sort,
@@ -180,6 +185,7 @@ export default function Explore() {
 
   function clearFilters() {
     setQueryInput('');
+    setDraftBox('');
     setSearchParams({}, { replace: true });
   }
 
@@ -314,7 +320,13 @@ export default function Explore() {
                 <>
                   <span className="font-semibold text-ink">{data.total}</span>{' '}
                   {data.total === 1 ? 'item' : 'items'}
-                  {filters.city ? ` in ${filters.city}` : filters.country ? ` in ${filters.country}` : ' across Europe'}
+                  {filters.city
+                    ? ` in ${filters.city}`
+                    : filters.country
+                      ? ` in ${filters.country}`
+                      : filters.bbox
+                        ? ' in this map area'
+                        : ' across Europe'}
                   {filters.from && filters.to ? ` · free ${dateLabel}` : ''}
                 </>
               )}
@@ -369,6 +381,15 @@ export default function Explore() {
               {filters.city && (
                 <FilterPill label={filters.city} onRemove={() => updateFilters({ city: '' })} />
               )}
+              {filters.bbox && (
+                <FilterPill
+                  label="Visible map area"
+                  onRemove={() => {
+                    setDraftBox('');
+                    updateFilters({ bbox: '' });
+                  }}
+                />
+              )}
               {filters.q && (
                 <FilterPill label={`“${filters.q}”`} onRemove={() => handleQueryChange('')} />
               )}
@@ -401,15 +422,32 @@ export default function Explore() {
                   </Button>
                 </div>
               ) : (
-                <Suspense
-                  fallback={
-                    <div className="grid h-[520px] place-items-center rounded-3xl border border-line bg-surface text-sm text-muted">
-                      Loading map…
-                    </div>
-                  }
-                >
-                  <ExploreMap listings={mapData.listings} loading={mapLoading} />
-                </Suspense>
+                <div className="relative">
+                  <Suspense
+                    fallback={
+                      <div className="grid h-[520px] place-items-center rounded-3xl border border-line bg-surface text-sm text-muted">
+                        Loading map…
+                      </div>
+                    }
+                  >
+                    <ExploreMap
+                      listings={mapData.listings}
+                      loading={mapLoading}
+                      bounds={filters.bbox}
+                      autoFit={!filters.bbox}
+                      onViewportChange={setDraftBox}
+                    />
+                  </Suspense>
+                  {draftBox && draftBox !== filters.bbox && (
+                    <button
+                      type="button"
+                      onClick={() => updateFilters({ bbox: draftBox })}
+                      className="absolute left-1/2 top-4 z-[900] inline-flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-ink px-4 py-2 text-xs font-semibold text-bone shadow-soft transition hover:bg-ink/90"
+                    >
+                      <Search size={13} /> Search this area
+                    </button>
+                  )}
+                </div>
               )
             ) : error ? (
               <div className="flex flex-col items-start gap-4 rounded-3xl border border-danger/20 bg-danger-soft/50 p-6">

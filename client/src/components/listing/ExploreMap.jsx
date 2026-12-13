@@ -22,6 +22,33 @@ const FALLBACK_TILES =
 const FALLBACK_ATTRIBUTION =
   'Tiles &copy; <a href="https://www.esri.com/">Esri</a> — Esri, HERE, Garmin, &copy; OpenStreetMap contributors';
 
+export function parseBbox(value) {
+  if (typeof value !== 'string') return null;
+  const parts = value.split(',').map((part) => Number(part.trim()));
+  if (parts.length !== 4 || parts.some((part) => !Number.isFinite(part))) return null;
+  const [south, west, north, east] = parts;
+  if (north <= south || east <= west) return null;
+  return {
+    south,
+    west,
+    north,
+    east,
+    leafletBounds: [
+      [south, west],
+      [north, east],
+    ],
+  };
+}
+
+// Four decimals is about 11 m — far finer than the city-level coordinates this
+// app stores, but stable enough that a repeated pan does not resample the world.
+function boundsToBbox(bounds) {
+  const sw = bounds.getSouthWest();
+  const ne = bounds.getNorthEast();
+  const round = (value) => (Math.round(value * 10000) / 10000).toFixed(4);
+  return [sw.lat, sw.lng, ne.lat, ne.lng].map(round).join(',');
+}
+
 function hasCoordinates(listing) {
   const { lat, lng } = listing.location?.coordinates || {};
   return typeof lat === 'number' && Number.isFinite(lat) && typeof lng === 'number' && Number.isFinite(lng);
@@ -48,10 +75,20 @@ function groupIcon(count) {
   });
 }
 
-export default function ExploreMap({ listings = [], loading = false }) {
+export default function ExploreMap({
+  listings = [],
+  loading = false,
+  bounds = '',
+  autoFit = true,
+  onViewportChange,
+}) {
   const containerRef = useRef(null);
   const mapRef = useRef(null);
   const markersRef = useRef(null);
+  // Until this timestamp, moveend events come from our own fit, not the person.
+  const suppressUntilRef = useRef(0);
+  const onViewportChangeRef = useRef(onViewportChange);
+  onViewportChangeRef.current = onViewportChange;
 
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return undefined;
@@ -84,15 +121,38 @@ export default function ExploreMap({ listings = [], loading = false }) {
     map.on('click', () => map.scrollWheelZoom.enable());
     map.on('mouseout', () => map.scrollWheelZoom.disable());
 
+    // Report the viewport only when the person moved the map themselves, so a
+    // programmatic fit-to-results does not immediately offer “Search this area”.
+    map.on('moveend', () => {
+      if (Date.now() < suppressUntilRef.current) {
+        // A programmatic fit is not a request to search a new area: reset the
+        // pending box so the offer does not linger after filters change. The
+        // window covers both the pan and the zoom event of an animated fit.
+        onViewportChangeRef.current?.('');
+        return;
+      }
+      onViewportChangeRef.current?.(boundsToBbox(map.getBounds()));
+    });
+
     mapRef.current = map;
     markersRef.current = L.layerGroup().addTo(map);
-    window.setTimeout(() => map.invalidateSize(), 80);
+
+    const initial = parseBbox(bounds);
+    window.setTimeout(() => {
+      map.invalidateSize();
+      if (initial) {
+        suppressUntilRef.current = Date.now() + 700;
+        map.fitBounds(initial.leafletBounds);
+      }
+    }, 80);
 
     return () => {
       map.remove();
       mapRef.current = null;
       markersRef.current = null;
     };
+    // The map is created once; the initial bounds come from the first render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
@@ -151,9 +211,11 @@ export default function ExploreMap({ listings = [], loading = false }) {
       marker.addTo(layer);
     });
 
-    if (located.length === 1) {
+    if (autoFit && located.length === 1) {
+      suppressUntilRef.current = Date.now() + 700;
       map.setView([Number(located[0].location.coordinates.lat), Number(located[0].location.coordinates.lng)], 10);
-    } else if (located.length > 1) {
+    } else if (autoFit && located.length > 1) {
+      suppressUntilRef.current = Date.now() + 700;
       map.fitBounds(
         L.latLngBounds(
           located.map((listing) => [
@@ -164,7 +226,7 @@ export default function ExploreMap({ listings = [], loading = false }) {
         { padding: [32, 32], maxZoom: 10 }
       );
     }
-  }, [listings]);
+  }, [listings, autoFit]);
 
   const missing = listings.filter((listing) => !hasCoordinates(listing)).length;
 
@@ -178,8 +240,8 @@ export default function ExploreMap({ listings = [], loading = false }) {
           </div>
         )}
         {!loading && listings.length === 0 && (
-          <div className="absolute inset-0 z-10 grid place-items-center bg-surface/80 px-6 text-center text-sm text-muted backdrop-blur-sm">
-            No listings match these filters.
+          <div className="pointer-events-none absolute inset-0 z-10 grid place-items-center bg-surface/80 px-6 text-center text-sm text-muted backdrop-blur-sm">
+            No listings match these filters. Pan or zoom out to search a wider area.
           </div>
         )}
       </div>

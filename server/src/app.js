@@ -17,6 +17,9 @@ import { ApiError } from './utils/ApiError.js';
 
 export const app = express();
 
+// Do not advertise the framework in response headers.
+app.disable('x-powered-by');
+
 app.set('trust proxy', 1);
 
 app.use(
@@ -39,6 +42,9 @@ if (!env.isProd) app.use(morgan('dev'));
 // Reject cross-site state-changing requests. SameSite=Lax already protects the
 // auth cookie; this is defence in depth against forged form posts.
 app.use('/api', (req, res, next) => {
+  // The API is for the app, not for search engines. robots.txt says so too, but
+  // this header follows the JSON when it is fetched or embedded elsewhere.
+  res.set('X-Robots-Tag', 'noindex, nofollow');
   if (['GET', 'HEAD', 'OPTIONS'].includes(req.method)) return next();
   const origin = req.headers.origin;
   if (!origin) return next();
