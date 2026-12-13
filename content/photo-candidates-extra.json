@@ -1,0 +1,42 @@
+{
+  "tripod": [
+    "https://images.unsplash.com/photo-1545254000-6c843440c5cd",
+    "https://images.unsplash.com/photo-1594147216879-97803adfb44d",
+    "https://images.unsplash.com/photo-1774284415576-67259334e61a",
+    "https://images.unsplash.com/photo-1573385233252-2293057a4e3c",
+    "https://images.unsplash.com/photo-1657741164019-98bd2bf3fc45",
+    "https://images.unsplash.com/photo-1576299090369-9067e4adca28",
+    "https://images.unsplash.com/photo-1762592818554-2414a125580e",
+    "https://images.unsplash.com/photo-1762592818526-bed91d92a655"
+  ],
+  "camera-tripod": [
+    "https://images.unsplash.com/photo-1580852300513-9b50125bf293",
+    "https://images.unsplash.com/photo-1612548403247-aa2873e9422d",
+    "https://images.unsplash.com/photo-1545254000-6c843440c5cd",
+    "https://images.unsplash.com/photo-1653839323587-2990f88b4349",
+    "https://images.unsplash.com/photo-1573385233252-2293057a4e3c",
+    "https://images.unsplash.com/photo-1657741164019-98bd2bf3fc45",
+    "https://images.unsplash.com/photo-1619099619226-f96e319e3732",
+    "https://images.unsplash.com/photo-1576299090369-9067e4adca28"
+  ],
+  "skis": [
+    "https://images.unsplash.com/photo-1759938049570-dd3f0c2f9c8d",
+    "https://images.unsplash.com/photo-1760373899533-dcfe3baa5be0",
+    "https://images.unsplash.com/photo-1775642126954-a918219028ed",
+    "https://images.unsplash.com/photo-1596473535762-ce7f43470748",
+    "https://images.unsplash.com/photo-1616429553002-faf23468952d",
+    "https://images.unsplash.com/photo-1551698618-1dfe5d97d256",
+    "https://images.unsplash.com/photo-1565992441121-4367c2967103",
+    "https://images.unsplash.com/photo-1604290516761-df484721f04b"
+  ],
+  "snowboard": [
+    "https://images.unsplash.com/photo-1768777156507-8304c612d621",
+    "https://images.unsplash.com/photo-1760373899939-56721459abd8",
+    "https://images.unsplash.com/photo-1599405653894-8a595f692abf",
+    "https://images.unsplash.com/photo-1528659862616-22886eb53642",
+    "https://images.unsplash.com/photo-1590461283969-47fedf408cfd",
+    "https://images.unsplash.com/photo-1565992441121-4367c2967103",
+    "https://images.unsplash.com/photo-1516352267226-f5f3e4c53781",
+    "https://images.unsplash.com/photo-1625154869776-100eba31abbb"
+  ]
+}

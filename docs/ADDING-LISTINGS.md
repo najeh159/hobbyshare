@@ -4,6 +4,23 @@ HobbyShare is only useful when the listings are real. This folder is the intake 
 
 Do not use stock photos, someone else's listing copy, or an item you cannot hand over. A smaller catalogue of real gear is better than a large catalogue of maybes.
 
+## Option B: representative photos, clearly labelled
+
+The current live catalogue was filled with `content/listings.json`, built by `scripts/build-representative-pack.mjs` from free-license Unsplash photos. That is a deliberate, time-limited compromise:
+
+- the photos show the *type* of gear, not the exact unit;
+- every description ends with “The photos show this type of gear, not the exact unit: message me for current photos of the item you will receive before booking”;
+- the listings avoid invented specs (no serial numbers, no “mint condition”, no made-up model years), so the copy stays true even before the photos are replaced.
+
+Rebuild the same pack with a different city:
+
+```powershell
+$env:PACK_CITY = "Porto"; $env:PACK_COUNTRY = "PT"
+node scripts/build-representative-pack.mjs
+```
+
+Replace the photos with your own as soon as you have them. The Terms ask members to keep photos accurate, so the labelled stock set is a stopgap, not a resting state. Swap the image paths in `content/listings.json`, then run the importer with `--update`.
+
 ## 1. Prepare the account
 
 Sign in to the account that will own the listings. Complete the profile first:
