@@ -52,26 +52,26 @@ export async function getPushStatus() {
 
 export async function enablePush() {
   if (!pushSupported()) {
-    throw new Error('This browser does not support notifications.');
+    throw new Error('المتصفح هذا ما يدعمش الإشعارات.');
   }
   if (Notification.permission === 'denied') {
     throw new Error(
-      'Notifications are blocked for this site. Allow them in your browser settings, then try again.'
+      'الإشعارات مسدودة للموقع هذا. اسمح بها في إعدادات المتصفح وعاود جرّب.'
     );
   }
 
   const registered = await registerServiceWorker();
   if (!registered) {
-    throw new Error('Browser notifications are available in the production build.');
+    throw new Error('إشعارات المتصفح متوفرة غير في نسخة الإنتاج.');
   }
   const permission = await Notification.requestPermission();
   if (permission !== 'granted') {
-    throw new Error('Notification permission was not granted.');
+    throw new Error('ما تعطاتش الموافقة على الإشعارات.');
   }
 
   const config = await api.get('/push/public-key');
   if (!config.enabled || !config.publicKey) {
-    throw new Error('Browser notifications are not configured on this server yet.');
+    throw new Error('إشعارات المتصفح مازالت ما تجهّزتش على السيرفر.');
   }
 
   const registration = (await navigator.serviceWorker.getRegistration()) || registered;

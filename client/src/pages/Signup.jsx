@@ -40,12 +40,12 @@ export default function Signup() {
   async function handleSubmit(event) {
     event.preventDefault();
     const nextErrors = {};
-    if (form.name.trim().length < 2) nextErrors.name = 'Enter your name.';
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) nextErrors.email = 'Enter a valid email address.';
-    if (form.password.length < 8) nextErrors.password = 'Use at least 8 characters.';
-    if (form.city.trim().length < 2) nextErrors.city = 'Enter your city.';
-    if (!form.countryCode) nextErrors.countryCode = 'Choose your country.';
-    if (!form.agree) nextErrors.agree = 'You must be 18 or older and accept the policies to continue.';
+    if (form.name.trim().length < 2) nextErrors.name = 'اكتب اسمك.';
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) nextErrors.email = 'اكتب إيميل صحيح.';
+    if (form.password.length < 8) nextErrors.password = 'استعمل 8 حروف على الأقل.';
+    if (form.city.trim().length < 2) nextErrors.city = 'اكتب مدينتك.';
+    if (!form.countryCode) nextErrors.countryCode = 'اختار البلاد.';
+    if (!form.agree) nextErrors.agree = 'لازم عندك 18 سنة ولا أكثر وتقبل السياسات باش تكمّل.';
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length) return;
 
@@ -63,8 +63,8 @@ export default function Signup() {
       });
       toast.success(
         result?.verificationSent
-          ? 'Account created. Check your inbox to verify your email.'
-          : 'Account created. Welcome to HobbyShare.'
+          ? 'الحساب تعمل. شوف الإيميل باش تأكّدو.'
+          : 'الحساب تعمل. مرحبا بيك في HobbyShare.'
       );
       navigate(redirectTo, { replace: true });
     } catch (signupError) {
@@ -81,15 +81,15 @@ export default function Signup() {
 
   return (
     <AuthLayout
-      eyebrow="Join the community"
-      title="Start borrowing. Or start earning."
-      subtitle="Create a free account to rent gear nearby, publish your own listings and manage every request in one place."
+      eyebrow="انضم للمجتمع"
+      title="ابدا تكرّي. ولا ابدا تربح."
+      subtitle="اعمل حساب مجاني باش تكرّي حوايج قريبة، تنشر إعلاناتك وتدبّر كل طلب في بلاصة وحدة."
       image="https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=1000&q=80"
       footer={
         <>
-          Already have an account?{' '}
+          عندك حساب من قبل؟{' '}
           <Link to="/login" className="font-semibold text-ink underline-offset-4 hover:underline">
-            Log in
+            دخول
           </Link>
         </>
       }
@@ -101,32 +101,32 @@ export default function Signup() {
           </p>
         )}
 
-        <Field label="Full name" htmlFor="signup-name" error={errors.name} required>
+        <Field label="الاسم الكامل" htmlFor="signup-name" error={errors.name} required>
           <Input
             id="signup-name"
             value={form.name}
             onChange={(event) => update('name', event.target.value)}
-            placeholder="Alex Morgan"
+            placeholder="أحمد بن علي"
             autoComplete="name"
           />
         </Field>
 
-        <Field label="Email" htmlFor="signup-email" error={errors.email} required>
+        <Field label="الإيميل" htmlFor="signup-email" error={errors.email} required>
           <Input
             id="signup-email"
             type="email"
             value={form.email}
             onChange={(event) => update('email', event.target.value)}
-            placeholder="you@example.com"
+            placeholder="enta@example.com"
             autoComplete="email"
           />
         </Field>
 
         <Field
-          label="Password"
+          label="كلمة السر"
           htmlFor="signup-password"
           error={errors.password}
-          hint="At least 8 characters."
+          hint="8 حروف على الأقل."
           required
         >
           <div className="relative">
@@ -135,15 +135,15 @@ export default function Signup() {
               type={showPassword ? 'text' : 'password'}
               value={form.password}
               onChange={(event) => update('password', event.target.value)}
-              placeholder="Choose a password"
+              placeholder="اختار كلمة سر"
               autoComplete="new-password"
-              className="pr-12"
+              className="pe-12"
             />
             <button
               type="button"
               onClick={() => setShowPassword((visible) => !visible)}
-              className="absolute right-3 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-full text-muted transition hover:bg-bone hover:text-ink"
-              aria-label={showPassword ? 'Hide password' : 'Show password'}
+              className="absolute end-3 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-full text-muted transition hover:bg-bone hover:text-ink"
+              aria-label={showPassword ? 'خبّي كلمة السر' : 'ورّي كلمة السر'}
             >
               {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
             </button>
@@ -151,13 +151,13 @@ export default function Signup() {
         </Field>
 
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Country" htmlFor="signup-country" error={errors.countryCode} required>
+          <Field label="البلاد" htmlFor="signup-country" error={errors.countryCode} required>
             <Select
               id="signup-country"
               value={form.countryCode}
               onChange={(event) => update('countryCode', event.target.value)}
             >
-              <option value="">Choose a country</option>
+              <option value="">اختار البلاد</option>
               {COUNTRIES.map((country) => (
                 <option key={country.code} value={country.code}>
                   {country.flag} {country.name}
@@ -166,29 +166,29 @@ export default function Signup() {
             </Select>
           </Field>
 
-          <Field label="City" htmlFor="signup-city" error={errors.city} required>
+          <Field label="المدينة" htmlFor="signup-city" error={errors.city} required>
             <Input
               id="signup-city"
               value={form.city}
               onChange={(event) => update('city', event.target.value)}
-              placeholder="Amsterdam"
+              placeholder="جربة"
               autoComplete="address-level2"
             />
           </Field>
         </div>
 
         <Field
-          label="Phone (optional)"
+          label="التليفون (اختياري)"
           htmlFor="signup-phone"
           error={errors.phone}
-          hint="International format, e.g. +31 6 1234 5678."
+          hint="الصيغة الدولية، مثال: +216 20 123 456."
         >
           <Input
             id="signup-phone"
             type="tel"
             value={form.phone}
             onChange={(event) => update('phone', event.target.value)}
-            placeholder="+31 6 1234 5678"
+            placeholder="+216 20 123 456"
             autoComplete="tel"
           />
         </Field>
@@ -201,17 +201,17 @@ export default function Signup() {
             className="mt-0.5 h-4 w-4 shrink-0 rounded border-line accent-ink"
           />
           <span>
-            I am 18 or older and I agree to the{' '}
+            عمري 18 ولا أكثر ونقبل{' '}
             <Link to="/terms" className="font-medium text-ink underline underline-offset-2">
-              terms of service
+              شروط الاستعمال
             </Link>
             ,{' '}
             <Link to="/privacy" className="font-medium text-ink underline underline-offset-2">
-              privacy policy
+              سياسة الخصوصية
             </Link>{' '}
             and{' '}
             <Link to="/cookies" className="font-medium text-ink underline underline-offset-2">
-              cookie policy
+              سياسة الكوكيز
             </Link>
             .
           </span>
@@ -219,13 +219,13 @@ export default function Signup() {
         {errors.agree && <p className="text-xs font-medium text-danger">{errors.agree}</p>}
 
         <Button type="submit" size="lg" className="w-full" loading={submitting}>
-          Create free account
+          اعمل حساب مجاني
         </Button>
 
         <p className="flex items-start gap-1.5 text-[11px] leading-4 text-muted">
           <Info size={13} className="mt-0.5 shrink-0" />
-          HobbyShare is for adults. Never share passwords, card details or identity documents in
-          listings or messages.
+          HobbyShare للكبار. عمرك ما تشارك كلمات السر، معلومات البطاقة ولا وثائق الهوية في
+          الإعلانات ولا الرسائل.
         </p>
       </form>
     </AuthLayout>

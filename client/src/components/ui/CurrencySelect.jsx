@@ -5,11 +5,11 @@ export default function CurrencySelect({ className = '' }) {
   const { currency, setCurrency } = useCurrency();
   return (
     <label className={`relative inline-flex items-center ${className}`}>
-      <span className="sr-only">Display currency</span>
+      <span className="sr-only">عملة العرض</span>
       <select
         value={currency}
         onChange={(event) => setCurrency(event.target.value)}
-        className="h-9 cursor-pointer appearance-none rounded-full border border-line bg-white/70 pl-3 pr-8 text-xs font-semibold text-ink transition hover:border-ink/20 focus:outline-none focus:ring-4 focus:ring-lime/30"
+        className="h-9 cursor-pointer appearance-none rounded-full border border-line bg-white/70 ps-3 pe-8 text-xs font-semibold text-ink transition hover:border-ink/20 focus:outline-none focus:ring-4 focus:ring-lime/30"
       >
         {Object.values(CURRENCIES).map((item) => (
           <option key={item.code} value={item.code}>
@@ -17,7 +17,7 @@ export default function CurrencySelect({ className = '' }) {
           </option>
         ))}
       </select>
-      <span className="pointer-events-none absolute right-3 text-[9px] text-muted">▼</span>
+      <span className="pointer-events-none absolute end-3 text-[9px] text-muted">▼</span>
     </label>
   );
 }

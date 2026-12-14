@@ -8,7 +8,7 @@ import { formatDateRange } from '../../lib/dates.js';
 
 export default function BookingCard({ booking, role = 'renter', actions, footer, className = '' }) {
   const counterpart = role === 'owner' ? booking.renter : booking.owner;
-  const counterpartLabel = role === 'owner' ? 'Requested by' : 'Owner';
+  const counterpartLabel = role === 'owner' ? 'طلبها' : 'صاحب الحاجة';
 
   return (
     <article className={`rounded-3xl border border-line bg-surface p-4 shadow-soft sm:p-5 ${className}`}>
@@ -19,7 +19,7 @@ export default function BookingCard({ booking, role = 'renter', actions, footer,
         >
           <ImageWithFallback
             src={booking.listing?.image}
-            alt={booking.listing?.title || 'Listing'}
+            alt={booking.listing?.title || 'إعلان'}
             className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
           />
         </Link>
@@ -34,13 +34,13 @@ export default function BookingCard({ booking, role = 'renter', actions, footer,
                 {counterpart && (
                   <Avatar name={counterpart.name} src={counterpart.avatar} size="xs" />
                 )}
-                <span className="truncate text-sm font-medium">{counterpart?.name || 'HobbyShare user'}</span>
+                <span className="truncate text-sm font-medium">{counterpart?.name || 'عضو HobbyShare'}</span>
               </div>
             </div>
             <div className="flex flex-wrap items-center justify-end gap-1.5">
               {booking.unreadMessages > 0 && (
                 <span className="inline-flex items-center gap-1 rounded-full bg-lime px-2 py-0.5 text-[10px] font-bold text-ink">
-                  <MessageSquare size={10} /> {booking.unreadMessages} new
+                  <MessageSquare size={10} /> {booking.unreadMessages} جديد
                 </span>
               )}
               <StatusBadge status={booking.status} />
@@ -51,7 +51,7 @@ export default function BookingCard({ booking, role = 'renter', actions, footer,
             to={booking.listing ? `/item/${booking.listing.id}` : '#'}
             className="mt-2 block truncate font-display text-[16px] font-semibold tracking-tight transition hover:underline"
           >
-            {booking.listing?.title || 'Listing no longer available'}
+            {booking.listing?.title || 'الإعلان ما بقاش موجود'}
           </Link>
 
           <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted">
@@ -60,7 +60,7 @@ export default function BookingCard({ booking, role = 'renter', actions, footer,
               {formatDateRange(booking.startDate, booking.endDate)}
             </span>
             <span>
-              {booking.days} {booking.days === 1 ? 'day' : 'days'}
+              {booking.days} {booking.days === 1 ? 'نهار' : 'أيام'}
             </span>
             {booking.listing?.location?.city && (
               <span className="inline-flex items-center gap-1">
@@ -70,9 +70,9 @@ export default function BookingCard({ booking, role = 'renter', actions, footer,
           </div>
         </div>
 
-        <div className="flex shrink-0 flex-row items-center justify-between gap-3 border-t border-line/70 pt-3 sm:w-32 sm:flex-col sm:items-end sm:justify-start sm:border-l sm:border-t-0 sm:pl-4 sm:pt-0">
-          <div className="text-left sm:text-right">
-            <p className="text-[10px] uppercase tracking-[0.12em] text-muted">Total</p>
+        <div className="flex shrink-0 flex-row items-center justify-between gap-3 border-t border-line/70 pt-3 sm:w-32 sm:flex-col sm:items-end sm:justify-start sm:border-s sm:border-t-0 sm:ps-4 sm:pt-0">
+          <div className="text-start sm:text-end">
+            <p className="text-[10px] text-muted">التوتال</p>
             <Price
               amount={booking.totalPrice}
               currency={booking.currency}

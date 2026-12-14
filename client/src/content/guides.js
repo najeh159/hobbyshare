@@ -1,236 +1,236 @@
 export const GUIDES = [
   {
     slug: 'handover-checklist',
-    title: 'The handover checklist: what to check before and after a rental',
+    title: 'قائمة التسليم: شنوّة تشوف قبل وبعد الكراء',
     description:
-      'A calm, practical walkthrough for pick-up and return, so both sides know what was agreed and nothing goes missing.',
-    category: 'Renting basics',
+      'طريقة بسيطة وعملية للتسليم والإرجاع، باش الطرفين يعرفو شنوّة اتّفقو عليه وما يضيعش حتى شي.',
+    category: 'أساسيات الكراء',
     readMinutes: 5,
-    updated: '2026-11-20',
+    updated: '2026-12-14',
     intro:
-      'Most rental problems are not dramatic. They are small things: a charger left on the shelf, a scratch nobody mentioned, or two people remembering a different return time. A five-minute handover prevents almost all of it.',
+      'أغلب مشاكل الكراء ماشي دراماتيكية. حوايج صغيرة: شارجور تنسى في الرف، خدشة ما ذكرها حتى حد، ولا زوز ناس فاكّرين وقت إرجاع مختلف. خمس دقايق تسليم يمنعو تقريبًا الكل.',
     sections: [
       {
-        heading: 'Before the pick-up',
+        heading: 'قبل الاستلام',
         paragraphs: [
-          'Confirm the time and place in the message thread, not just in your head. If the item is being handed over at a home, agree whether the renter should ring the bell, wait outside, or meet somewhere public. Both sides should know what happens if someone is running late.',
-          'The owner should clean the item, charge batteries, and pack every accessory that belongs with it. Take a few photos of the current condition on the day of pick-up. They do not need to be professional; clear daylight photos from a few angles are enough.',
+          'أكّد الوقت والبلاصة في المحادثة، ماشي غير في راسك. إذا الحاجة تتسلّم في دار، اتّفقو إذا المستأجر يضرب الجرس، يستنّى برّا ولا يتلاقاو في بلاصة عامة. الطرفين لازم يعرفو شنوّة يصير إذا واحد تأخّر.',
+          'صاحب الحاجة لازم ينظّف الحاجة، يشارجي البطاريات ويلمّ كل ملحق يخصّها. خذ شوية تصاور للحالة نهار الاستلام. ما يلزمش تصاور احترافية؛ تصاور واضحة في ضو النهار من شوية زوايا تكفي.',
         ],
         bullets: [
-          'Owner: item clean, charged and complete with accessories',
-          'Owner: current condition photos taken',
-          'Renter: pick-up time, place and contact method confirmed',
-          'Both: price, deposit and return date agreed in writing',
+          'صاحب الحاجة: الحاجة منظّفة، مشارجية وكاملة بالملحقات',
+          'صاحب الحاجة: تصاور الحالة الحالية تاخذت',
+          'المستأجر: وقت، بلاصة وطريقة تواصل الاستلام مؤكّدين',
+          'الطرفين: السعر، الضمانة وتاريخ الإرجاع متّفقين عليهم كتابيًا',
         ],
       },
       {
-        heading: 'At the pick-up',
+        heading: 'وقت الاستلام',
         paragraphs: [
-          'Hand the item over in person and switch it on together. For a camera, take one test photo. For a bike, check the brakes and tyres. For an instrument, play a few notes. A quick functional check is far more useful than a long conversation about how carefully everyone will treat it.',
-          'Go through the accessories one by one. It sounds obvious, but the most commonly forgotten items are chargers, lens caps, straps, keys, cases and memory cards. The renter should also ask how to use anything unfamiliar and where to reach the owner if something goes wrong.',
+          'سلّم الحاجة وجهًا لوجه وشعّلها مع بعضكم. للكاميرا، خذ تصويرة تجربة. للبسكليت، شوف الفرانات والعجلات. للآلة الموسيقية، اعزف شوية نوتات. فحص سريع للوظيفة أنفع برشة من حديث طويل على قداش باش تعاملو الحاجة بعناية.',
+          'عدّو الملحقات واحد بواحد. تبدو حاجة واضحة، أما أكثر حوايج تتنسى هي الشارجورات، أغطية العدسات، الأحزمة، المفاتيح، الشنط وكارطات الذاكرة. المستأجر زادة لازم يسأل كيفاش يستعمل أي حاجة ما يعرفهاش وفين يلقى صاحبها إذا صار مشكل.',
         ],
         bullets: [
-          'Switch the item on and test the main function',
-          'Count and name every accessory out loud',
-          'Agree the return time and place before leaving',
-          'Note any existing damage together',
+          'شعّل الحاجة وجرّب الوظيفة الأساسية',
+          'عدّ وسمّي كل ملحق بصوت عالي',
+          'اتّفقو على وقت وبلاصة الإرجاع قبل ما تمشي',
+          'سجّلو أي خدشة موجودة من قبل مع بعضكم',
         ],
       },
       {
-        heading: 'At the return',
+        heading: 'وقت الإرجاع',
         paragraphs: [
-          'Inspect the item together, in the same way you did at pick-up. Compare it with the photos if something looks different. Normal wear from the agreed use is not damage; a cracked screen or a bent frame is. If there is a problem, describe it plainly and agree next steps in the message thread while you are both still there.',
-          'The owner should confirm that everything has come back, then mark the rental as completed. That is what unlocks reviews for both sides. If the renter needs a little more time, agree it in writing before the return date rather than after it has passed.',
+          'افحصو الحاجة مع بعضكم بنفس الطريقة اللي عملتوها وقت الاستلام. قارنوها بالتصاور إذا حاجة تبدّلت. الاستعمال العادي المتفق عليه ماشي خراب؛ شاشة مشقوقة ولا إطار ملوي هو الخراب. إذا فمّا مشكل، وصفو بوضوح واتّفقو على الخطوات الجاية في المحادثة وانتوما مازال في البلاصة.',
+          'صاحب الحاجة لازم يأكّد اللي كل شي رجع، بعدها يسجّل الكراء كمكمّل. هذا اللي يفتح التقييمات للطرفين. إذا المستأجر يحتاج شوية وقت زايد، اتّفقو كتابيًا قبل تاريخ الإرجاع ماشي بعد ما يفوت.',
         ],
         bullets: [
-          'Inspect the item and compare with pick-up photos',
-          'Check that every accessory is back',
-          'Agree any cleaning or repair cost in the thread',
-          'Owner marks the rental completed',
+          'افحص الحاجة وقارنها بتصاور الاستلام',
+          'تأكّد اللي كل ملحق رجع',
+          'اتّفقو على أي مصروف تنظيف ولا تصليح في المحادثة',
+          'صاحب الحاجة يسجّل الكراء مكمّل',
         ],
       },
       {
-        heading: 'If something goes wrong',
+        heading: 'إذا صار مشكل',
         paragraphs: [
-          'Message the other person first. Most issues are resolved by a calm sentence and a bit of flexibility. Keep the conversation in the HobbyShare thread so there is a shared record of what was agreed. If you cannot resolve it, use the report button on the listing or profile and explain what happened.',
-          'HobbyShare does not process payments or hold deposits, so any refund or repair cost is agreed directly between members. That makes clear photos and written messages especially valuable.',
+          'كلّم الطرف الآخر الأول. أغلب المشاكل تتحلّ بجملة هادية وشوية مرونة. خلّي المحادثة في HobbyShare باش يكون سجل مشترك على اللي اتّفقو عليه. إذا ما نجّمتوش تحلّوها، استعمل زر البلاغ في الإعلان ولا البروفايل واشرح شنوّة صار.',
+          'HobbyShare ما يعالجش الدفع وما يحبسش ضمانات، لذلك أي استرجاع ولا مصروف تصليح يتّفق عليه الأعضاء مباشرة. هذا اللي يخلّي التصاور الواضحة والرسائل المكتوبة مهمين برشة.',
         ],
       },
     ],
   },
   {
     slug: 'rent-out-camera-gear-safely',
-    title: 'How to rent out camera gear without losing your mind',
+    title: 'كيفاش تكرّي كاميرا بلا ما تخسر راسك',
     description:
-      'Practical habits for owners who share cameras, lenses and lighting: pricing, deposits, handover and honest listings.',
-    category: 'For owners',
+      'عادات عملية لأصحاب الحوايج اللي يشاركو كاميرات، عدسات وإضاءة: السعر، الضمانة، التسليم والإعلانات الصادقة.',
+    category: 'لأصحاب الحوايج',
     readMinutes: 6,
-    updated: '2026-11-18',
+    updated: '2026-12-12',
     intro:
-      'Camera gear is expensive, delicate and full of small parts. It is also one of the best categories for peer-to-peer rental, because a lens that sits in a bag for eleven months can earn more than it costs to maintain. The trick is to be boringly consistent.',
+      'حوايج التصوير غالية، حساسة ومليانة قطع صغيرة. وهي زادة من أفضل أنواع الكراء بين الناس، حيت عدسة تبقى في الشنطة 11 شهر تنجم تربح أكثر من مصروف صيانتها. المفتاح هو روتين بسيط وما يتبدّلش.',
     sections: [
       {
-        heading: 'Write a listing that answers the real questions',
+        heading: 'اكتب إعلان يجاوب على الأسئلة الحقيقية',
         paragraphs: [
-          'A good listing is not a sales page. It tells a renter what the item is, what it is best for, what is included, and what they need to bring. Mention the mount, the battery type, whether a charger is included, and whether the lens has any cosmetic marks. If a zoom ring is stiff or a screen protector is scratched, say so. Renters trust specific honesty more than perfect descriptions.',
-          'Set a daily price you would genuinely accept for a weekend, then look at what similar gear rents for nearby. A lower price is not automatically better; it can attract renters who are harder on equipment. A fair price plus a clear handover usually produces better rentals.',
+          'الإعلان المليح ماشي صفحة بيع. يقول للمستأجر شنوّة الحاجة، لأشنوّة الأحسن، شنوّة داخل معاها وشنوّة لازم يجيب معاه. اذكر المونتاج، نوع البطارية، إذا الشارجور داخل، وإذا العدسة فيها علامات استعمال. إذا حلقة الزوم صعيبة ولا حماية الشاشة مخدوشة، قولها. المستأجرين يثقو في الصدق المحدّد أكثر من الوصف المثالي.',
+          'حدّد سعر نهار تقبله فعلاً لنهاية سيمانة، بعدها شوف أسعار حوايج مشابهة في المدينة. السعر الأرخص ماشي دايمًا أفضل؛ ينجم يجذب مستأجرين أقسى على الحوايج. سعر عادل مع تسليم واضح عادة يعطي كراءات أحسن.',
         ],
         bullets: [
-          'Name the exact model and mount',
-          'List every included item, including cards and batteries',
-          'Describe cosmetic wear and any known quirks',
-          'State what the renter must supply',
+          'سمّي الموديل والمونتاج بالضبط',
+          'عدّد كل حاجة داخلة، بما فيها الكارطات والبطاريات',
+          'وصف الاستعمال الظاهر وأي مشكل معروف',
+          'قول شنوّة لازم المستأجر يوفّرو',
         ],
       },
       {
-        heading: 'Use a simple deposit agreement',
+        heading: 'استعمل اتفاق ضمانة بسيط',
         paragraphs: [
-          'HobbyShare does not hold deposits. If you want one, agree the amount and how it will be returned in the message thread before the rental starts. Keep it proportionate: a deposit is protection against careless damage, not a second income stream. Write down what would cause a deduction and what would not.',
-          'For higher-value kits, meet in person, check the renter’s profile and reviews, and hand over only after a short conversation. You are allowed to decline a request that does not feel right. A declined request costs nothing; a rushed handover can cost a lens.',
+          'HobbyShare ما يحبسش ضمانات. إذا تحب وحدة، اتّفقو على المبلغ وكيفاش يترجع في المحادثة قبل ما يبدا الكراء. خلّيها متناسبة: الضمانة حماية من الاستعمال المهمل، ماشي مصدر دخل ثاني. اكتب شنوّة ينجم ينقص من الضمانة وشنوّة لا.',
+          'للكيتات الغالية، تلاقاو وجهًا لوجه، شوف بروفايل المستأجر وتقييماتو، وسلّم غير بعد حديث قصير. عندك الحق ترفض طلب ما يريحكش. طلب مرفوض ما يكلّفش شي؛ تسليم مستعجل ينجم يكلّف عدسة.',
         ],
       },
       {
-        heading: 'Build a handover routine',
+        heading: 'اعمل روتين تسليم',
         paragraphs: [
-          'Use the same routine every time. Charge every battery, format the cards, clean the glass, and lay everything out on a table. Photograph the kit as a group and the serial numbers individually. At handover, ask the renter to take a test photo and play it back. At return, repeat the check in the same order.',
-          'Keep a small note in your phone with the kit list. It takes ten minutes to create and saves an argument later. The in-app handover checklist is deliberately lightweight; use it as a prompt, not a substitute for your own records.',
+          'استعمل نفس الروتين كل مرة. شارجي كل بطارية، فورماتي الكارطات، نظّف الزجاج، وفرّش الكل على طاولة. صوّر الكيت كامل مع بعضو والأرقام التسلسلية بوحدهم. وقت التسليم، اطلب من المستأجر ياخذ تصويرة تجربة ويعاود يشوفها. وقت الإرجاع، عاود الفحص بنفس الترتيب.',
+          'خلّي نوتة صغيرة في تليفونك بقائمة الكيت. تاخذ عشر دقايق وتوفّر خلاف بعدين. قائمة التسليم في التطبيق خفيفة عن قصد؛ استعملها كتذكير، ماشي كبديل على سجلاتك.',
         ],
       },
       {
-        heading: 'Price for maintenance, not just profit',
+        heading: 'حطّ سعر للصيانة، ماشي غير للربح',
         paragraphs: [
-          'Put a small amount aside from each rental for sensor cleaning, strap replacement and battery degradation. Gear that is maintained rents more often and attracts better reviews. If a rental earns €60, setting aside €5 for upkeep is not pessimism; it is how the kit stays rentable.',
+          'حطّ شوية فلوس من كل كراء لتنظيف السنسور، تبديل الحزام وتعب البطارية. الحوايج اللي تتصيّن تتكرّى أكثر وتجذب تقييمات أحسن. إذا الكراء يربح 60 دينار، تحبّس 5 دنانير للصيانة ماشي تشاؤم؛ هكّا الكيت يبقى قابل للكراء.',
         ],
       },
     ],
   },
   {
     slug: 'first-camping-trip-gear',
-    title: 'Your first camping trip: what to rent and what to skip',
+    title: 'أول خرجة خيمة: شنوّة تكرّي وشنوّة تتجاوز',
     description:
-      'A beginner-friendly gear list that avoids buying a shed full of equipment before you know whether you enjoy sleeping outside.',
-    category: 'Renting basics',
+      'قائمة بداية بسيطة تمنعك تشري خزانة كاملة قبل ما تعرف إذا تحب تنعّس برّا أصلاً.',
+    category: 'أساسيات الكراء',
     readMinutes: 5,
-    updated: '2026-11-12',
+    updated: '2026-12-10',
     intro:
-      'Camping is one of the easiest hobbies to try without buying everything. A tent, a sleeping pad and a stove are the expensive parts, and they are exactly the parts that sit unused when life gets busy. Rent them for a weekend, then decide.',
+      'الخيمة من أسهل الهوايات اللي تنجم تجرّبها بلا ما تشري كل شي. الخيمة، الفراش والطبّاخ هوما الحوايج الغالية، وهم بالضبط الحوايج اللي تبقى ما تستعملش كيف الحياة تولّي مشغولة. كرّيهم لنهاية سيمانة، بعدها قرّر.',
     sections: [
       {
-        heading: 'Rent the big three first',
+        heading: 'كرّي الثلاثة الكبار الأول',
         paragraphs: [
-          'Start with a tent, a sleeping pad and a sleeping bag. Those three items decide whether you sleep well, and they are the most personal. A tent that is too small for two people is miserable; a sleeping pad with a slow leak is worse. Rent a size and style that matches the trip, not the brochure.',
-          'Check the packed size and weight before booking. A four-person family tent is great for a car camp and a bad idea for a hike. Ask the owner whether the tent has been seam-sealed recently and whether all poles and pegs are included.',
+          'ابدا بخيمة، فراش نوم وكيس نوم. الثلاثة هذول يقرّرو إذا تنعّس مليح، وهم أكثر حوايج شخصية. خيمة صغيرة لزوز ناس تنجم تكون تعذيب؛ فراش فيه تسريب بطيء أسوأ. كرّي قياس ونوع يناسب الخرجة، ماشي الصورة في الكاطالوغ.',
+          'شوف الحجم والوزن قبل الحجز. خيمة عايلة لأربعة ناس مليحة للكامبينغ بالكار، فكرة خايبة للمشي. اسأل صاحبها إذا الخيمة تلحّمت قريب وكل القضبان والأوتاد موجودين.',
         ],
         bullets: [
-          'Tent sized for the number of sleepers, not the number of berths',
-          'Sleeping pad with the right thickness for side sleepers',
-          'Sleeping bag rated for the overnight low, not the daytime temperature',
+          'خيمة بحجم عدد النعّاسين، ماشي عدد الأماكن',
+          'فراش نوم بسماكة مناسبة للناس اللي ينعّسو على جنبهم',
+          'كيس نوم مناسب لبرودة الليل، ماشي حرارة النهار',
         ],
       },
       {
-        heading: 'Rent the cooking kit, borrow the small stuff',
+        heading: 'كرّي الطبخ واستلف الحوايج الصغيرة',
         paragraphs: [
-          'A camp stove, fuel and a pot set are ideal rental items because they are bulky and rarely used. Ask which fuel the stove takes; some rentals include a canister and some do not. Test the ignition at handover and check that the pot fits the burner without wobbling.',
-          'Head torches, mugs, cutlery and a small first-aid kit are cheap enough to borrow or buy, but renting a complete kitchen box can still be convenient. Just check what is actually inside before you leave the driveway.',
+          'طبّاخ غاز، غاز وطنجرة من أحسن حوايج الكراء حيت كبار وما يتستعملوش برشة. اسأل الطبّاخ ياخذ أي نوع غاز؛ بعض الكراءات فيها قارورة وبعضها لا. جرّب الإشعال وقت التسليم وتأكّد اللي الطنجرة تحطّ على الطبّاخ بلا ما تتلوى.',
+          'الضوء الأمامي، الكيسان، الملاعق وعلبة إسعافات صغيرة رخاص كافي باش تستلفهم ولا تشريهم، أما كراء صندوق مطبخ كامل ينجم يكون عملي. غير شوف شنوّة داخل فعلاً قبل ما تمشي.',
         ],
       },
       {
-        heading: 'What to skip on the first trip',
+        heading: 'شنوّة تتجاوز في أول خرجة',
         paragraphs: [
-          'Skip the giant cooler, the folding furniture and the elaborate coffee setup unless you are car camping with plenty of space. They add weight and setup time, and they are not what makes a trip good. A simple tarp, a warm layer and a reliable way to make tea will get you further.',
-          'Skip any item you cannot test at handover. If a stove will not light or a pump will not inflate, you want to discover that in the driveway rather than at dusk.',
+          'تجاوز الكولر الكبير، الكراسي القابلة للطي وقهوة معقّدة إلا إذا راك في كامبينغ بالكار وعندك بلاصة. يزيدو وزن ووقت تركيب، وماشي هوما اللي يخلّيو الخرجة مليحة. طرحة بسيطة، لبسة سخونة وطريقة موثوقة باش تعمل تاي توصلوك أبعد.',
+          'تجاوز أي حاجة ما تنجمش تجرّبها وقت التسليم. إذا الطبّاخ ما يشعلش ولا المضخة ما تنفخش، تحب تكتشفها في الكاراج ماشي في الظلمة.',
         ],
       },
       {
-        heading: 'Leave the site better than you found it',
+        heading: 'خلّي البلاصة أحسن مما لقيتها',
         paragraphs: [
-          'Bring a rubbish bag and plan to take everything home. Check whether the campsite allows fires and whether there is a fire ban. Return rented gear dry and clean if you can; if it rained, tell the owner so they can dry it properly instead of discovering mildew a week later.',
+          'جيب كيس زبلة وبرنامج ترجّع الكل معاك. شوف إذا البلاصة تسمح بالنار وإذا فمّا منع. رجّع الحوايج المكراة ناشفة ومنظّفة إذا تنجم؛ إذا طلّت، قول لصاحبها باش ينشفها مليح بدل ما يكتشف العفن بعد سيمانة.',
         ],
       },
     ],
   },
   {
     slug: 'renting-a-guitar-for-a-weekend',
-    title: 'Renting a guitar for a weekend: a practical guide',
+    title: 'تكرّي ڨيتار لنهاية سيمانة: دليل عملي',
     description:
-      'How to choose the right instrument, what to check at handover, and how to return it in the same condition.',
-    category: 'For renters',
+      'كيفاش تختار الآلة المناسبة، شنوّة تفحص وقت التسليم، وكيفاش ترجّعها في نفس الحالة.',
+    category: 'للمستأجرين',
     readMinutes: 4,
-    updated: '2026-11-08',
+    updated: '2026-12-08',
     intro:
-      'Maybe you are visiting friends, recording a demo, or simply want to know whether you will stick with an instrument before buying one. A weekend rental is a low-pressure way to find out. A few small checks make the difference between a fun loan and a frustrating one.',
+      'يمكن راك زاير صحابك، تسجّل ديمو، ولا تحب تعرف إذا باش تكمّل في آلة قبل ما تشريها. كراء نهاية سيمانة طريقة خفيفة باش تعرف. شوية فحوصات صغيرة تفرق بين تجربة مليحة وتجربة تعذّب.',
     sections: [
       {
-        heading: 'Choose the instrument for the job',
+        heading: 'اختار الآلة حسب الغرض',
         paragraphs: [
-          'An acoustic guitar is the easiest choice for a singalong and needs no amp. An electric guitar is more fun if you already have an amp or a headphone practice setup. Ask the owner what style the instrument suits and whether it has been set up recently. A cheap guitar with a good setup plays better than an expensive one with high action.',
-          'If you are left-handed, say so early. Many listings are right-handed, and a left-handed rental may need a little more planning.',
+          'ڨيتار أكوستيك أسهل اختيار للسهرة وما يحتاجش أمبلي. ڨيتار كهربائي أكثر متعة إذا عندك أمبلي ولا سيستم تمرين بالكاسك. اسأل صاحبها لأي ستايل تناسب الآلة وإذا تعملتلها ضبطية قريبة. ڨيتار رخيص بضبطية مليحة تعزف أحسن من غالية بعيدة على المفاتيح.',
+          'إذا راك أعسر، قولها بكري. برشة إعلانات للعسر، وكراء ڨيتار أعسر ينجم يحتاج شوية ترتيب زايد.',
         ],
       },
       {
-        heading: 'Check the basics at handover',
+        heading: 'افحص الأساسيات وقت التسليم',
         paragraphs: [
-          'Tune the guitar and play every string open and at the twelfth fret. Listen for buzzes and check that the tuners turn smoothly. Look down the neck from the headstock; it should have a slight relief, not a bow. Plug in an electric guitar if an amp is included and test the switch and both pickups.',
-          'Ask whether a case, strap, capo, picks and a spare set of strings are included. Strings are consumable, so agree who replaces them if one breaks during normal playing.',
+          'اضبط الڨيتار واعزف كل وتر مفتوح وفي الفريت 12. اسمع للطنّة وشوف إذا المفاتيح تدور بسلاسة. شوف طول الرقبة من الراس؛ لازم يكون فيها انحناء خفيف، ماشي لوي. إذا الڨيتار كهربائي ومعاه أمبلي، وصّلو وجرّب السويتش والزوز بيكاب.',
+          'اسأل إذا الشنطة، الحزام، الكابو، الريشات وطقم أوتار احتياطي داخلين. الأوتار تستهلك، لذلك اتّفقو شكون يبدّلها إذا تنقّصت في العزف العادي.',
         ],
         bullets: [
-          'Tune and play every string',
-          'Check the neck for twists or buzzing',
-          'Test pickups, switch and cable if electric',
-          'Confirm case, strap, capo and picks are included',
+          'اضبط واعزف كل وتر',
+          'شوف الرقبة من الالتواء والطنّة',
+          'جرّب البيكاب، السويتش والكابل إذا كهربائي',
+          'تأكّد الشنطة، الحزام، الكابو والريشات داخلين',
         ],
       },
       {
-        heading: 'Look after it like it is yours',
+        heading: 'عاملها كيف ما هي متاعك',
         paragraphs: [
-          'Keep the guitar in its case when you are not playing, away from radiators and direct sun. Wash your hands before playing and wipe the strings afterwards. Do not leave it in a car overnight. If you are travelling, loosen the strings slightly rather than letting tension and temperature changes do the work.',
+          'خلّي الڨيتار في شنطتها كيف ما تعزفش، بعيدة على الرادياتور والشمس المباشرة. اغسل يديك قبل العزف وامسح الأوتار بعدها. ما تخلّيهاش في كار نهار كامل. إذا راك مسافر، رخّي الأوتار شوية بدل ما تخلّي الشد وتغيّر الحرارة يعملو الخدمة.',
         ],
       },
       {
-        heading: 'Return it ready for the next person',
+        heading: 'رجّعها واجدة للي بعدك',
         paragraphs: [
-          'Wipe the body and strings, put everything back in the case, and return it at the agreed time. If a string broke, mention it and offer to replace it. The owner will appreciate the honesty, and a completed rental with a review helps the next renter know what to expect.',
+          'امسح الجسم والأوتار، رجّع كل شي في الشنطة، ورجّعها في الوقت المتفق عليه. إذا وتر تنقّص، قولها واعرض تبدّلو. صاحبها باش يقدّر الصدق، وكراء مكمّل مع تقييم يعاون المستأجر الجاي يعرف شنوّة يستنّى.',
         ],
       },
     ],
   },
   {
     slug: 'how-hobbyshare-works',
-    title: 'How HobbyShare works — and how it stays free',
+    title: 'كيفاش يخدم HobbyShare — وكيفاش يبقى مجاني',
     description:
-      'A plain-language explanation of requests, messaging, payments, reviews and the choices behind the platform.',
-    category: 'About HobbyShare',
+      'شرح بلغة واضحة للطلبات، الرسائل، الدفع، التقييمات والاختيارات وراء المنصّة.',
+    category: 'على HobbyShare',
     readMinutes: 4,
-    updated: '2026-11-25',
+    updated: '2026-12-14',
     intro:
-      'HobbyShare is a small European marketplace for renting hobby equipment from people nearby. It is free to use, and it does not take a cut of your rental. Here is what that means in practice.',
+      'HobbyShare سوق صغير في تونس باش تكرّي حوايج الهوايات من ناس قريبين منك. الاستعمال مجاني، وما ياخذش حصة من كراءك. هاكا شنوّة هذا في الواقع.',
     sections: [
       {
-        heading: 'Find gear, request dates, agree directly',
+        heading: 'لقى حاجة، اطلب تواريخ، اتّفقو مباشرة',
         paragraphs: [
-          'Browse by category, city or dates. When you find something, choose a pick-up and return date and send a request. The owner accepts or declines. Accepting a request reserves those dates and automatically declines overlapping pending requests for the same item.',
-          'Once a request is accepted, you can message each other in a private thread tied to that rental. HobbyShare does not process payments. The rental fee, any deposit and the handover are arranged directly between you and the owner.',
+          'قلّب حسب النوع، المدينة ولا التواريخ. كيف تلقى حاجة، اختار تاريخ الاستلام والإرجاع وابعث طلب. صاحب الحاجة يقبل ولا يرفض. القبول يحجز التواريخ تلقائيًا ويرفض الطلبات المتعارضة اللي في الانتظار لنفس الحاجة.',
+          'كيف يتقبل الطلب، تنجمو تراسلو بعضكم في محادثة خاصة مربوطة بالكراء هذا. HobbyShare ما يعالجش الدفع. معلومة الكراء، أي ضمانة والتسليم يتّرتبو مباشرة بينك وبين صاحب الحاجة.',
         ],
       },
       {
-        heading: 'Why there is no payment processing',
+        heading: 'علاش ما فمّاش معالجة دفع',
         paragraphs: [
-          'Taking payments would require holding funds, handling refunds and chargebacks, and likely charging a service fee. For a small peer-to-peer marketplace, that adds cost and complexity without solving the part that matters most: a clear agreement between two people.',
-          'The trade-off is that HobbyShare cannot refund you. Agree the price, deposit and cancellation expectations in the message thread before the rental starts. Keep the conversation on the platform so there is a record if something goes wrong.',
+          'معالجة الدفع تحتاج حفظ فلوس، تدبير استرجاعات ونزاعات، وعلى الأغلب معلومية خدمة. لسوق صغير بين الناس، هذا يزيد مصاريف وتعقيد بلا ما يحلّ الجزء الأهم: اتفاق واضح بين زوز ناس.',
+          'المقابل هو اللي HobbyShare ما ينجمش يرجّعلك فلوسك. اتّفقو على السعر، الضمانة وتوقعات الإلغاء في المحادثة قبل ما يبدا الكراء. خلّيو المحادثة في المنصّة باش يكون سجل إذا صار مشكل.',
         ],
       },
       {
-        heading: 'Reviews are tied to real rentals',
+        heading: 'التقييمات مربوطة بكراءات حقيقية',
         paragraphs: [
-          'Only a completed rental can be reviewed, and each side can leave one review. There are no purchased reviews and no imported ratings. New members simply have fewer reviews until they have rented a few times.',
-          'The response-time badge is calculated from actual message timestamps on accepted and completed rentals. It only appears once there are at least two real replies to measure, so a new owner is not labelled slow or fast on the basis of one message.',
+          'غير كراء مكمّل ينجم يتقيّم، وكل طرف ينجم يخلّي تقييم واحد. ما فمّاش تقييمات مشترية ولا تصنيفات مستوردة. الأعضاء الجدد عندهم تقييمات أقل حتى يكرّيو شوية مرات.',
+          'شارة وقت الرد تتحسب من تواريخ الرسائل الحقيقية في الكراءات المقبولة والمكمّلة. تظهر غير كيف فمّا على الأقل زوز ردود حقيقية باش تتقاس، لذلك صاحب حاجة جديد ما يتسمّاش بطيء ولا سريع على أساس رسالة وحدة.',
         ],
       },
       {
-        heading: 'What keeps it free',
+        heading: 'شنوّة يخلّيه مجاني',
         paragraphs: [
-          'The app runs on free-tier infrastructure, uses open map data, and keeps photos on a free image host when configured. One clearly labelled ad unit appears on listing detail pages only, and only after consent where required. There is no subscription and no commission.',
-          'If you find a bug, a confusing screen or a listing that breaks the rules, use the report button or contact us. Small, specific feedback is genuinely useful.',
+          'التطبيق يخدم على بنية تحتية مجانية، يستعمل بيانات خرائط مفتوحة، ويحفظ التصاور في مستضيف مجاني كيف يتعدّد. وحدة إشهار واحدة مبيّنة بوضوح تظهر غير في صفحات تفاصيل الإعلانات، وغير بعد الموافقة كيف يلزم. ما فمّاش اشتراك وما فمّاش كوميسيون.',
+          'إذا لقيت باغ، شاشة مربّكة ولا إعلان يخالف القواعد، استعمل زر البلاغ ولا كلّمنا. الملاحظات الصغيرة والمحدّدة مفيدة فعلاً.',
         ],
       },
     ],

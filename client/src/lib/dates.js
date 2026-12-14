@@ -1,5 +1,25 @@
 const DAY_MS = 86400000;
 
+const MONTHS = [
+  'جانفي',
+  'فيفري',
+  'مارس',
+  'أفريل',
+  'ماي',
+  'جوان',
+  'جويلية',
+  'أوت',
+  'سبتمبر',
+  'أكتوبر',
+  'نوفمبر',
+  'ديسمبر',
+];
+
+const MONTHS_SHORT = ['جانفي', 'فيفري', 'مارس', 'أفريل', 'ماي', 'جوان', 'جويلية', 'أوت', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+
+export const WEEKDAYS = ['الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت', 'الأحد'];
+export const WEEKDAYS_SHORT = ['اثن', 'ثلا', 'أرب', 'خمي', 'جمع', 'سبت', 'أحد'];
+
 export function toDateOnly(value) {
   if (!value) return '';
   if (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}/.test(value)) return value.slice(0, 10);
@@ -35,26 +55,20 @@ export function rangesOverlap(aStart, aEnd, bStart, bEnd) {
 export function formatDate(iso, options = {}) {
   if (!iso) return '—';
   const date = new Date(`${toDateOnly(iso)}T00:00:00.000Z`);
-  return new Intl.DateTimeFormat('en-GB', {
-    day: 'numeric',
-    month: options.short ? 'short' : 'long',
-    year: options.hideYear ? undefined : 'numeric',
-    timeZone: 'UTC',
-  }).format(date);
+  if (Number.isNaN(date.getTime())) return '—';
+  const day = date.getUTCDate();
+  const month = (options.short ? MONTHS_SHORT : MONTHS)[date.getUTCMonth()];
+  return options.hideYear ? `${day} ${month}` : `${day} ${month} ${date.getUTCFullYear()}`;
 }
 
 export function formatDateRange(start, end) {
   if (!start || !end) return '—';
   if (start === end) return formatDate(start);
-  return `${formatDate(start, { short: true, hideYear: true })} – ${formatDate(end)}`;
+  return `${formatDate(start, { hideYear: true })} — ${formatDate(end)}`;
 }
 
 export function formatMonth(year, month) {
-  return new Intl.DateTimeFormat('en-GB', {
-    month: 'long',
-    year: 'numeric',
-    timeZone: 'UTC',
-  }).format(new Date(Date.UTC(year, month, 1)));
+  return `${MONTHS[month]} ${year}`;
 }
 
 export function getMonthGrid(year, month) {

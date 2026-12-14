@@ -23,7 +23,7 @@ export function Input({ className = '', ...props }) {
 
 export function Select({ className = '', children, ...props }) {
   return (
-    <select className={`input-base cursor-pointer appearance-none pr-10 ${className}`} {...props}>
+    <select className={`input-base cursor-pointer appearance-none pe-10 ${className}`} {...props}>
       {children}
     </select>
   );

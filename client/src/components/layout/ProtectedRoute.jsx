@@ -6,7 +6,7 @@ export default function ProtectedRoute({ children }) {
   const { user, loading } = useAuth();
   const location = useLocation();
 
-  if (loading) return <PageLoader label="Checking your session…" />;
+  if (loading) return <PageLoader label="نتأكدو من جلستك…" />;
   if (!user) {
     return (
       <Navigate

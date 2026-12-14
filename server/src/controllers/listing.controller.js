@@ -180,7 +180,7 @@ async function attachMapCoordinates(items) {
 }
 
 export const listListings = asyncHandler(async (req, res) => {
-  const displayCurrency = isValidCurrency(req.query.currency) ? req.query.currency : 'EUR';
+  const displayCurrency = isValidCurrency(req.query.currency) ? req.query.currency : 'TND';
   const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
   const isMap = req.query.map === 'true';
   const maxLimit = isMap ? 200 : 24;

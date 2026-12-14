@@ -29,12 +29,12 @@ export default function SearchBar({ compact = false, initialQuery = '', initialC
         <input
           value={query}
           onChange={(event) => setQuery(event.target.value)}
-          placeholder="Search gear…"
+          placeholder="قلّب على حاجة…"
           className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-muted/60"
-          aria-label="Search gear"
+          aria-label="قلّب على حاجة"
         />
         <button type="submit" className="text-xs font-semibold text-ink hover:underline">
-          Search
+          قلّب
         </button>
       </form>
     );
@@ -48,15 +48,15 @@ export default function SearchBar({ compact = false, initialQuery = '', initialC
       <label className="flex min-w-0 flex-1 items-center gap-2.5 rounded-2xl px-4 py-2.5 transition hover:bg-bone/60 sm:py-1.5">
         <Search size={18} className="shrink-0 text-muted" />
         <span className="min-w-0 flex-1">
-          <span className="block text-[10px] font-semibold uppercase tracking-[0.16em] text-muted">
-            What
+          <span className="block text-[10px] font-semibold text-muted">
+            شنوّة
           </span>
           <input
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Camera, tent…"
+            placeholder="كاميرا، خيمة…"
             className="w-full bg-transparent text-sm font-medium outline-none placeholder:font-normal placeholder:text-muted/60"
-            aria-label="Search gear"
+            aria-label="قلّب على حاجة"
           />
         </span>
       </label>
@@ -64,19 +64,19 @@ export default function SearchBar({ compact = false, initialQuery = '', initialC
       <span className="hidden h-9 w-px bg-line sm:block" />
 
       <label className="min-w-0 rounded-2xl px-4 py-2.5 transition hover:bg-bone/60 sm:w-32 sm:py-1.5">
-        <span className="block text-[10px] font-semibold uppercase tracking-[0.16em] text-muted">
-          Category
+        <span className="block text-[10px] font-semibold text-muted">
+          النوع
         </span>
         <select
           value={category}
           onChange={(event) => setCategory(event.target.value)}
           className="w-full cursor-pointer bg-transparent text-sm font-medium outline-none"
-          aria-label="Category"
+          aria-label="النوع"
         >
-          <option value="">All gear</option>
+          <option value="">كل الحوايج</option>
           {categories.map((item) => (
             <option key={item.value} value={item.value}>
-              {item.value}
+              {item.label || item.value}
             </option>
           ))}
         </select>
@@ -87,15 +87,15 @@ export default function SearchBar({ compact = false, initialQuery = '', initialC
       <label className="flex min-w-0 items-center gap-2.5 rounded-2xl px-4 py-2.5 transition hover:bg-bone/60 sm:w-36 sm:py-1.5">
         <MapPin size={17} className="shrink-0 text-muted" />
         <span className="min-w-0 flex-1">
-          <span className="block text-[10px] font-semibold uppercase tracking-[0.16em] text-muted">
-            Where
+          <span className="block text-[10px] font-semibold text-muted">
+            وين
           </span>
           <input
             value={city}
             onChange={(event) => setCity(event.target.value)}
-            placeholder="Any city"
+            placeholder="أي مدينة"
             className="w-full bg-transparent text-sm font-medium outline-none placeholder:font-normal placeholder:text-muted/60"
-            aria-label="City"
+            aria-label="المدينة"
           />
         </span>
       </label>
@@ -103,10 +103,10 @@ export default function SearchBar({ compact = false, initialQuery = '', initialC
       <button
         type="submit"
         className="btn btn-primary btn-md h-12 w-full shrink-0 px-5 sm:h-14 sm:w-14 sm:rounded-full sm:p-0"
-        aria-label="Search"
+        aria-label="قلّب"
       >
         <Search size={19} className="hidden sm:block" />
-        <span className="sm:hidden">Search</span>
+        <span className="sm:hidden">قلّب</span>
       </button>
     </form>
   );

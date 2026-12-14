@@ -8,9 +8,17 @@ import { useAuth } from '../../context/AuthContext.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
 import { formatDateRange } from '../../lib/dates.js';
 
+const STATUS_LABELS = {
+  pending: 'في الانتظار',
+  accepted: 'مقبول',
+  rejected: 'مرفوض',
+  cancelled: 'ملغي',
+  completed: 'مكمّل',
+};
+
 function formatTime(value) {
   if (!value) return '';
-  return new Date(value).toLocaleString('en-GB', {
+  return new Date(value).toLocaleString('ar-TN', {
     day: 'numeric',
     month: 'short',
     hour: '2-digit',
@@ -86,10 +94,10 @@ export default function MessageThread({ open, booking, onClose }) {
     <Modal
       open={open}
       onClose={onClose}
-      title="Messages"
+      title="الرسائل"
       description={
         booking
-          ? `${booking.listing?.title || 'Rental'} · ${formatDateRange(booking.startDate, booking.endDate)}`
+          ? `${booking.listing?.title || 'كراء'} · ${formatDateRange(booking.startDate, booking.endDate)}`
           : undefined
       }
       size="lg"
@@ -101,13 +109,13 @@ export default function MessageThread({ open, booking, onClose }) {
               <Avatar name={counterpart.name} src={counterpart.avatar} size="sm" />
             )}
             <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-semibold">{counterpart?.name || 'HobbyShare member'}</p>
+              <p className="truncate text-sm font-semibold">{counterpart?.name || 'عضو HobbyShare'}</p>
               <p className="truncate text-[11px] text-muted">
-                {isOwner ? 'Renter' : 'Owner'} · Keep pickup details in this thread
+                {isOwner ? 'المستأجر' : 'صاحب الحاجة'} · خلّي تفاصيل الاستلام في المحادثة
               </p>
             </div>
-            <span className="rounded-full bg-lime-soft px-2.5 py-1 text-[10px] font-semibold capitalize">
-              {booking.status}
+            <span className="rounded-full bg-lime-soft px-2.5 py-1 text-[10px] font-semibold">
+              {STATUS_LABELS[booking.status] || booking.status}
             </span>
           </div>
 
@@ -123,9 +131,9 @@ export default function MessageThread({ open, booking, onClose }) {
                 <span className="grid h-12 w-12 place-items-center rounded-full bg-surface">
                   <MessageSquare size={20} className="text-muted" />
                 </span>
-                <p className="mt-3 text-sm font-semibold">Start the conversation</p>
+                <p className="mt-3 text-sm font-semibold">ابدا المحادثة</p>
                 <p className="mt-1 max-w-xs text-xs leading-5 text-muted">
-                  Agree on a handover time and place. Never share payment details outside the platform.
+                  اتّفقو على وقت وبلاصة التسليم. عمرك ما تشارك تفاصيل دفع برّا المنصّة.
                 </p>
               </div>
             ) : (
@@ -137,14 +145,14 @@ export default function MessageThread({ open, booking, onClose }) {
                       <div
                         className={`rounded-2xl px-3.5 py-2.5 text-sm leading-6 ${
                           mine
-                            ? 'rounded-br-md bg-ink text-bone'
-                            : 'rounded-bl-md border border-line bg-surface text-ink'
+                            ? 'rounded-ee-md bg-ink text-bone'
+                            : 'rounded-es-md border border-line bg-surface text-ink'
                         }`}
                       >
                         {message.body}
                       </div>
-                      <p className={`mt-1 text-[10px] text-muted ${mine ? 'text-right' : ''}`}>
-                        {mine ? 'You' : message.sender?.name?.split(' ')[0] || 'Them'} ·{' '}
+                      <p className={`mt-1 text-[10px] text-muted ${mine ? 'text-end' : ''}`}>
+                        {mine ? 'انت' : message.sender?.name?.split(' ')[0] || 'هوما'} ·{' '}
                         {formatTime(message.createdAt)}
                       </p>
                     </div>
@@ -156,7 +164,7 @@ export default function MessageThread({ open, booking, onClose }) {
 
           {closed ? (
             <div className="border-t border-line/70 bg-surface px-4 py-3 text-center text-xs text-muted">
-              This rental is {booking.status}. Messaging is closed.
+              الكراء هذا {STATUS_LABELS[booking.status] || booking.status}. الرسائل مسدودة.
             </div>
           ) : (
             <form onSubmit={send} className="flex items-end gap-2 border-t border-line/70 bg-surface p-3">
@@ -171,11 +179,11 @@ export default function MessageThread({ open, booking, onClose }) {
                 }}
                 rows={1}
                 maxLength={2000}
-                placeholder="Write a message…"
+                placeholder="اكتب رسالة…"
                 className="max-h-32 min-h-11 flex-1 resize-none rounded-2xl border border-line bg-bone/40 px-3.5 py-3 text-sm outline-none transition focus:border-ink/30 focus:ring-4 focus:ring-lime/25"
               />
               <Button type="submit" icon={Send} loading={sending} disabled={!body.trim()}>
-                Send
+                ابعث
               </Button>
             </form>
           )}

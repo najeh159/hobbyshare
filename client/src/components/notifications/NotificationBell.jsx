@@ -23,13 +23,13 @@ function relativeTime(value) {
   if (!value) return '';
   const diff = Date.now() - new Date(value).getTime();
   const minutes = Math.floor(diff / 60000);
-  if (minutes < 1) return 'Just now';
-  if (minutes < 60) return `${minutes}m ago`;
+  if (minutes < 1) return 'توّا';
+  if (minutes < 60) return `قبل ${minutes} دقيقة`;
   const hours = Math.floor(minutes / 60);
-  if (hours < 24) return `${hours}h ago`;
+  if (hours < 24) return `قبل ${hours} ساعة`;
   const days = Math.floor(hours / 24);
-  if (days < 7) return `${days}d ago`;
-  return new Date(value).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+  if (days < 7) return `قبل ${days} ${days === 1 ? 'نهار' : 'أيام'}`;
+  return new Date(value).toLocaleDateString('ar-TN', { day: 'numeric', month: 'short' });
 }
 
 export default function NotificationBell() {
@@ -70,28 +70,28 @@ export default function NotificationBell() {
           if (!open) refresh();
         }}
         className="relative grid h-9 w-9 place-items-center rounded-full border border-line bg-white/60 text-ink transition hover:border-ink/20"
-        aria-label={unreadCount ? `Notifications, ${unreadCount} unread` : 'Notifications'}
+        aria-label={unreadCount ? `إشعارات، ${unreadCount} ما تقراوش` : 'إشعارات'}
         aria-expanded={open}
       >
         <Bell size={17} />
         {unreadCount > 0 && (
-          <span className="absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-danger px-1 text-[10px] font-bold text-white">
+          <span className="absolute -end-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-danger px-1 text-[10px] font-bold text-white">
             {unreadCount > 9 ? '9+' : unreadCount}
           </span>
         )}
       </button>
 
       {open && (
-        <div className="absolute right-0 mt-2 w-[calc(100vw-2rem)] max-w-sm overflow-hidden rounded-2xl border border-line bg-surface shadow-lift animate-pop-in">
+        <div className="absolute end-0 mt-2 w-[calc(100vw-2rem)] max-w-sm overflow-hidden rounded-2xl border border-line bg-surface shadow-lift animate-pop-in">
           <div className="flex items-center justify-between border-b border-line/70 px-4 py-3">
-            <p className="text-sm font-semibold">Notifications</p>
+            <p className="text-sm font-semibold">الإشعارات</p>
             {unreadCount > 0 && (
               <button
                 type="button"
                 onClick={() => markAllRead().catch(() => {})}
                 className="inline-flex items-center gap-1 text-[11px] font-medium text-muted transition hover:text-ink"
               >
-                <CheckCheck size={12} /> Mark all read
+                <CheckCheck size={12} /> علّم الكل مقروء
               </button>
             )}
           </div>
@@ -100,8 +100,8 @@ export default function NotificationBell() {
             {!notifications.length ? (
               <div className="px-4 py-10 text-center">
                 <Bell size={22} className="mx-auto text-muted/50" />
-                <p className="mt-2 text-sm font-medium">You’re all caught up</p>
-                <p className="mt-1 text-xs text-muted">Rental updates will appear here.</p>
+                <p className="mt-2 text-sm font-medium">ما فمّاش جديد</p>
+                <p className="mt-1 text-xs text-muted">تحديثات الكراء تظهر هنا.</p>
               </div>
             ) : (
               notifications.map((notification) => {
@@ -111,7 +111,7 @@ export default function NotificationBell() {
                     key={notification.id}
                     type="button"
                     onClick={() => openNotification(notification)}
-                    className={`flex w-full items-start gap-3 border-b border-line/50 px-4 py-3 text-left transition hover:bg-bone/70 ${
+                    className={`flex w-full items-start gap-3 border-b border-line/50 px-4 py-3 text-start transition hover:bg-bone/70 ${
                       notification.read ? '' : 'bg-lime-soft/40'
                     }`}
                   >
@@ -145,7 +145,7 @@ export default function NotificationBell() {
             onClick={() => setOpen(false)}
             className="block border-t border-line/70 px-4 py-3 text-center text-xs font-semibold transition hover:bg-bone"
           >
-            View all notifications
+            شوف كل الإشعارات
           </Link>
         </div>
       )}

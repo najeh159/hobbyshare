@@ -1,35 +1,29 @@
 import { CURRENCIES } from './constants.js';
 
-export function convertCurrency(amount, from = 'EUR', to = 'EUR') {
-  if (!Number.isFinite(Number(amount))) return 0;
-  const fromRate = CURRENCIES[from]?.rate ?? 1;
-  const toRate = CURRENCIES[to]?.rate ?? 1;
-  return (Number(amount) / fromRate) * toRate;
+// Single-currency marketplace: rentals are priced and paid in Tunisian dinars.
+export function convertCurrency(amount) {
+  return Number.isFinite(Number(amount)) ? Number(amount) : 0;
 }
 
-export function formatCurrency(amount, currency = 'EUR') {
+export function formatCurrency(amount, currency = 'TND') {
   const value = Number(amount) || 0;
+  const rounded = Math.round(value * 100) / 100;
   try {
-    return new Intl.NumberFormat('en-IE', {
-      style: 'currency',
-      currency,
-      currencyDisplay: 'narrowSymbol',
-      minimumFractionDigits: Number.isInteger(value) ? 0 : 2,
+    const number = new Intl.NumberFormat('fr-TN', {
+      minimumFractionDigits: Number.isInteger(rounded) ? 0 : 2,
       maximumFractionDigits: 2,
-    }).format(value);
+    }).format(rounded);
+    const symbol = CURRENCIES[currency]?.symbol || 'د.ت';
+    return `${number} ${symbol}`;
   } catch {
-    return `${value.toFixed(2)} ${currency}`;
+    return `${rounded} د.ت`;
   }
 }
 
-export function formatListingPrice(amount, listingCurrency, displayCurrency) {
-  const converted = listingCurrency !== displayCurrency;
-  const value = converted
-    ? convertCurrency(amount, listingCurrency, displayCurrency)
-    : Number(amount) || 0;
+export function formatListingPrice(amount, listingCurrency, displayCurrency = 'TND') {
   return {
-    formatted: `${converted ? '≈ ' : ''}${formatCurrency(value, displayCurrency)}`,
-    converted,
-    value,
+    formatted: formatCurrency(amount, listingCurrency || displayCurrency),
+    converted: false,
+    value: Number(amount) || 0,
   };
 }

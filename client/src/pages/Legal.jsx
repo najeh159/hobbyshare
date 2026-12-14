@@ -1,423 +1,423 @@
 import { Link, useLocation } from 'react-router-dom';
-import { ArrowLeft, FileText } from 'lucide-react';
+import { ArrowRight, FileText } from 'lucide-react';
 import { buttonClass } from '../components/ui/Button.jsx';
 import { CONTACT_EMAIL } from '../lib/constants.js';
 import { useSeo } from '../lib/seo.js';
 
-const UPDATED = '11 December 2026';
+const UPDATED = '14 ديسمبر 2026';
 
 const LEGAL_LINKS = [
-  { to: '/terms', label: 'Terms of service' },
-  { to: '/privacy', label: 'Privacy policy' },
-  { to: '/cookies', label: 'Cookie policy' },
+  { to: '/terms', label: 'شروط الاستعمال' },
+  { to: '/privacy', label: 'سياسة الخصوصية' },
+  { to: '/cookies', label: 'سياسة الكوكيز' },
 ];
 
 const CONTENT = {
   '/terms': {
-    eyebrow: 'Legal',
-    title: 'Terms of service',
+    eyebrow: 'قانوني',
+    title: 'شروط الاستعمال',
     updated: UPDATED,
     intro:
-      'These terms govern your use of HobbyShare, a peer-to-peer marketplace where people in Europe list and rent hobby equipment to each other. HobbyShare is operated from the Netherlands. By creating an account, publishing a listing or requesting a rental, you agree to these terms. If you do not agree, please do not use HobbyShare.',
+      'الشروط هذي تنظّم استعمالك لـ HobbyShare، سوق بين الناس باش يكرّيو ويستأجرو حوايج الهوايات. HobbyShare مشروع فردي يتسيّر من جربة، ولاية مدنين، تونس، ومازال ماشي مسجّل كشركة. كيف تعمل حساب، تنشر إعلان ولا تطلب كراء، انتَ توافق على الشروط هذي. إذا ما توافقتش، ما تستعملش الموقع.',
     sections: [
       {
-        heading: '1. Who we are and how to reach us',
+        heading: '1. شكون احنا وكيفاش تتواصل معانا',
         paragraphs: [
-          'HobbyShare (“HobbyShare”, “we”, “us” or “our”) is an independent online marketplace operated from the Netherlands. These terms apply to everyone who visits the website, creates an account, publishes a listing or requests a rental.',
-          `You can contact us at ${CONTACT_EMAIL} for questions about these terms, complaints, moderation appeals and legal notices. Our postal address is available on request. We communicate in English.`,
-          'If you act as a consumer, you keep every right given to you by mandatory consumer law. If you rent out equipment in the course of a business, you act as a business user and section 15 also applies.',
+          'HobbyShare («HobbyShare»، «احنا»، «متاعنا») مشروع فردي يتسيّر من جربة، ولاية مدنين، تونس. الشروط هذي تنطبق على كل واحد يزور الموقع، يعمل حساب، ينشر إعلان ولا يطلب كراء.',
+          `تنجم تكتبلنا على ${CONTACT_EMAIL} في أي سؤال على الشروط، شكوى، اعتراض على قرار إشراف ولا إشعار قانوني. العنوان البريدي متوفر عند الطلب. نتواصلو بالعربي التونسي والفرنساوي؛ العربية هي اللغة الأساسية.`,
+          'إذا كنت مستهلك، تحفظلك كل الحقوق اللي يعطيهالك القانون التونسي الإجباري. إذا تكرّي الحوايج في إطار نشاط تجاري، انتَ مستعمل تجاري والقسم 15 زادة ينطبق عليك.',
         ],
       },
       {
-        heading: '2. What HobbyShare is — and what it is not',
+        heading: '2. شنوّة HobbyShare — وشنوّة ماشي',
         paragraphs: [
-          'An “owner” publishes equipment. A “renter” requests it. A “member” is either an owner or a renter.',
-          'HobbyShare is a hosting platform. We provide the website, accounts, listings, messaging, booking requests, reviews and notifications. We are not the owner, renter, seller, insurer, payment provider, carrier or agent of any member. We never take possession of equipment, inspect it, set its price or guarantee that it exists, is safe or may lawfully be rented out.',
-          'A rental contract is formed directly between the owner and the renter when the owner accepts a request. HobbyShare is not a party to that contract and does not mediate, arbitrate or enforce it.',
-          'HobbyShare does not process payments. Prices shown on listings are set by owners and are for information. Owners and renters agree directly how and when payment, any deposit and the handover happen. Never send card details, bank credentials or one-time codes to anyone through HobbyShare.',
+          '«صاحب الحاجة» ينشر حوايج. «المستأجر» يطلبها. «العضو» ينجم يكون صاحب حاجة ولا مستأجر.',
+          'HobbyShare منصّة استضافة. نوفّرو الموقع، الحسابات، الإعلانات، الرسائل، طلبات الكراء، التقييمات والإشعارات. احنا ماشي صاحب الحاجة، ماشي المستأجر، ماشي البياع، ماشي المؤمّن، ماشي مزوّد الدفع، ماشي الناقل وماشي وكيل أي عضو. عمرنا ما ناخذو الحوايج في يدنا، ما نفحصوهاش، ما نحدّدوش سعرها وما نضمنوش اللي موجودة، آمنة ولا قانونية.',
+          'عقد الكراء يتكوّن مباشرة بين صاحب الحاجة والمستأجر كيف يقبل صاحب الحاجة الطلب. HobbyShare ماشي طرف في العقد هذا وما يتوسّطش، ما يحكّمش وما ينفّذش.',
+          'HobbyShare ما يعالجش الدفع. الأسعار اللي تظهر في الإعلانات يحدّدها أصحاب الحوايج وهي للمعلومة. صاحب الحاجة والمستأجر يتّفقو مباشرة على كيفاش ووقتاش يتم الدفع، الضمانة والتسليم. عمرك ما تبعث معلومات كارطة، معطيات بنكية ولا أكواد لمرة وحدة لأي حد عبر HobbyShare.',
         ],
       },
       {
-        heading: '3. Eligibility and your account',
+        heading: '3. الأهلية والحساب',
         paragraphs: [
-          'You must be at least 18 years old and legally able to enter into contracts to use HobbyShare.',
-          'You are responsible for the information on your account and for keeping it accurate and up to date. Accounts are personal: do not create an account for someone else, impersonate anyone, or open extra accounts to evade moderation.',
-          'Keep your password confidential. You are responsible for activity under your account until you tell us that it has been compromised. Contact us immediately if you suspect unauthorised access.',
-          'We may ask you to verify your email address or other details. We do not routinely verify the identity, ownership, insurance or criminal record of members, so you should make your own checks before a handover.',
-          'You can close your account at any time by writing to us. We may suspend or close an account under section 16.',
+          'لازم يكون عمرك 18 سنة على الأقل وتنجم قانونًا تعمل عقود باش تستعمل HobbyShare.',
+          'انتَ مسؤول على المعلومات في حسابك وعلى تحديثها. الحساب شخصي: ما تعملش حساب لغيرك، ما تنتحلش شخصية حد وما تفتحش حسابات زايدة باش تتفادى الإشراف.',
+          'خلّي كلمة السر سرية. انتَ مسؤول على النشاط اللي يصير في حسابك حتى تعلّمنا اللي تسرّبت. كلّمنا دغيا إذا شكّيت في دخول غير مرخّص.',
+          'نجمو نطلبو منك تأكيد الإيميل ولا تفاصيل أخرى. ما نتحققوش عادة من الهوية، الملكية، التأمين ولا السجل العدلي متاع الأعضاء، لذلك اعمل التحقيقات متاعك قبل التسليم.',
+          'تنجم تسدّ حسابك وقت ما تحب بمراسلتنا. نجمو نعلّقو ولا نسدّو حساب حسب القسم 16.',
         ],
       },
       {
-        heading: '4. Listings published by owners',
+        heading: '4. الإعلانات اللي ينشروها أصحاب الحوايج',
         paragraphs: [
-          'Owners are solely responsible for their listings. By publishing a listing, you confirm that:',
+          'أصحاب الحوايج مسؤولين لوحدهم على إعلاناتهم. كيف تنشر إعلان، انتَ تأكّد اللي:',
         ],
         bullets: [
-          'you own the item or have the owner’s permission to rent it out;',
-          'the description, photos, condition, location, price, currency and availability are accurate and not misleading;',
-          'the item is safe, clean, complete and in the condition described;',
-          'you comply with every law, licence, insurance, registration, tax and safety rule that applies to the rental;',
-          'you will honour accepted bookings and keep your availability calendar up to date.',
+          'انتَ مالك الحاجة ولا عندك إذن صاحبها باش تكرّيها؛',
+          'الوصف، التصاور، الحالة، البلاصة، السعر، العملة والتوفر صحيحين وما يضلّوش؛',
+          'الحاجة آمنة، منظّفة، كاملة وفي الحالة اللي وصفتهاش؛',
+          'تحترم كل قانون، رخصة، تأمين، تسجيل، ضريبة وقاعدة سلامة تنطبق على الكراء؛',
+          'توفّي الحجوزات المقبولة وتحدّث روزنامة التوفر.',
         ],
         paragraphsAfter: [
-          'You may not list illegal, stolen, counterfeit, recalled or dangerous items. This includes weapons, ammunition, explosives, drugs, hazardous or radioactive materials, live animals, and anything that requires a licence or insurance you do not hold.',
-          'We may remove or hide a listing that breaches these terms, is reported, or creates a safety or legal risk. We tell you why and how to appeal under section 11. Removing a listing does not entitle you to compensation.',
+          'ما تنجمش تنشر حوايج ممنوعة، مسروقة، مزيّفة، معيوبة ولا خطيرة. هذا يشمل الأسلحة، الذخيرة، المتفجرات، المخدرات، المواد الخطرة ولا المشعّة، الحيوانات الحيّة، وأي حاجة تحتاج رخصة ولا تأمين ما عندكش.',
+          'نجمو نحيّدو ولا نخبّيو إعلان يخالف الشروط، يتبلّغ عليه ولا يخلق خطر أمان ولا قانون. نقولولك علاش وكيفاش تعترض حسب القسم 11. حيّد الإعلان ما يعطيكش حق في تعويض.',
         ],
       },
       {
-        heading: '5. Requests, bookings and the rental contract',
+        heading: '5. الطلبات والحجوزات وعقد الكراء',
         paragraphs: [
-          'A renter sends a request for specific dates. The owner may accept or decline it. When the owner accepts, a rental contract is formed directly between the owner and the renter, on the terms they agreed plus these terms where relevant.',
-          'Rental days are counted inclusively: the pick-up day and the return day both count. An accepted booking blocks those dates. A request that overlaps an accepted booking cannot be accepted, and pending requests that overlap are automatically declined.',
-          'Before the handover, check the item and the other member’s identity, agree the condition and return arrangements, and take photos if helpful. Keep booking arrangements in platform messages so both sides have a record.',
-          'If a member cancels, damages an item, returns it late or does not return it, the other member’s claim is against that member, not against HobbyShare. We may provide information to help resolve a dispute, but we are not obliged to do so and we do not decide who is right.',
+          'المستأجر يبعث طلب لتواريخ معيّنة. صاحب الحاجة ينجم يقبل ولا يرفض. كيف يقبل، عقد كراء يتكوّن مباشرة بين صاحب الحاجة والمستأجر، حسب اللي اتّفقو عليه مع الشروط هذي وقت ما يلزم.',
+          'أيام الكراء تتحسب بالنهارين: نهار الاستلام ونهار الإرجاع الكل يتحسبو. الحجز المقبول يسدّ التواريخ هذي. الطلب اللي يتعارض مع حجز مقبول ما ينجمش يتقبل، والطلبات في الانتظار اللي تتعارض تترفض تلقائيًا.',
+          'قبل التسليم، شوف الحاجة وهوية الطرف الآخر، اتّفقو على الحالة وطريقة الإرجاع، وصوّر إذا يعاون. خلّي ترتيبات الحجز في رسائل المنصّة باش يكون عند الطرفين سجل.',
+          'إذا عضو ألغى، خرّب حاجة، رجّعها متأخّر ولا ما رجّعهاش، حق الطرف الآخر عليه، ماشي على HobbyShare. نجمو نعطيو معلومات تعاون في حل الخلاف، أما ماشي ملزومين وما نقرّروش شكون على حق.',
         ],
       },
       {
-        heading: '6. Handover, use, return, damage and loss',
+        heading: '6. التسليم والاستعمال والإرجاع والخراب والضياع',
         paragraphs: [
-          'A renter must use the item carefully, only for its intended purpose, follow the owner’s instructions, keep it secure, return it on time and return it in the same condition, allowing for fair wear and tear.',
-          'An owner must hand over the item in the agreed condition and provide any safety instructions and accessories that are needed. If the parties want a deposit or insurance, they must agree it directly. HobbyShare does not hold deposits, provide insurance, or reimburse damage, theft or loss.',
-          'If an item is damaged, lost or stolen, tell the other member promptly, report it to the police where appropriate, and settle compensation directly. You remain responsible for your own belongings and for any injury caused by your use of an item.',
+          'المستأجر لازم يستعمل الحاجة بعناية، غير للغرض اللي معمولة ليه، يتبع تعليمات صاحبها، يحفظها آمنة، يرجّعها في وقتها وفي نفس الحالة، مع مراعاة الاستعمال العادي.',
+          'صاحب الحاجة لازم يسلّم الحاجة في الحالة المتفق عليها ويعطي أي تعليمات سلامة وملحقات لازمة. إذا الطرفين يحبو ضمانة ولا تأمين، يتّفقو عليه مباشرة. HobbyShare ما يحبسش ضمانات، ما يوفّرش تأمين وما يعوّضش خراب، سرقة ولا ضياع.',
+          'إذا الحاجة تخربت، ضاعت ولا تسرقت، علّم الطرف الآخر دغيا، بلّغ للبوليس إذا يلزم، وتسوّو التعويض مباشرة. تبقى مسؤول على حوايجك وعلى أي إصابة من استعمالك للحاجة.',
         ],
       },
       {
-        heading: '7. Prices, payment, fees and taxes',
+        heading: '7. الأسعار والدفع والفلوس والضرائب',
         paragraphs: [
-          'Owners set prices in the currency shown on the listing. Currency conversions on the site are indicative and may change. The binding amount is the price in the listing currency that the members agreed. Your bank or payment provider may apply its own exchange rate and fees.',
-          'HobbyShare currently charges no commission, booking fee or subscription. We may introduce fees in the future with at least 30 days’ notice. New fees will not apply retroactively to bookings that were already accepted. Because we do not handle payments, we cannot refund, reverse or hold money.',
-          'Each member is responsible for their own taxes, declarations and any licence or registration needed to rent out equipment. Owners acting as businesses must show prices and provide the information required by consumer law.',
+          'أصحاب الحوايج يحدّدو الأسعار بالدينار التونسي (TND) اللي يظهر في الإعلان. السعر الملزم هو اللي اتّفقو عليه الطرفين. البنك ولا مزوّد الدفع ينجم يطبّق أسعار صرف ومصاريف متاعو، خاصة إذا كنت برّا تونس.',
+          'HobbyShare حاليًا ما ياخذش كوميسيون، ما ياخذش معلومية حجز وما ياخذش اشتراك. نجمو نضيفو معلوميات في المستقبل بإشعار 30 يوم على الأقل. المعلوميات الجديدة ما تنطبقش على الحجوزات اللي تقبلت قبل. حيت ما نتعاملوش مع الدفع، ما ننجموش نرجّعو، نعكسو ولا نحبسو فلوس.',
+          'كل عضو مسؤول على ضرائبه، تصاريحه وأي رخصة ولا تسجيل يلزم باش يكرّي حوايج. أصحاب الحوايج اللي يخدمون في إطار تجاري لازم يبيّنو الأسعار ويعطيو المعلومات اللي يفرضها قانون حماية المستهلك.',
         ],
       },
       {
-        heading: '8. Cancellations and no-shows',
+        heading: '8. الإلغاء وعدم الحضور',
         paragraphs: [
-          'Either member can cancel an accepted booking from the dashboard. The other member is notified automatically. Cancel as early as possible so the other person can make other arrangements.',
-          'If an owner cancels, the renter’s rights against the owner under their contract and the law are unaffected. HobbyShare does not owe compensation for a cancelled rental, travel, a lost opportunity or substitute hire. Repeated cancellations, no-shows or late returns may lead to restrictions under section 16.',
-          'If you are a consumer, you may have a statutory right to withdraw from a distance contract within 14 days. That right applies to the rental contract between the members. Owners acting in the course of a business must give any legally required withdrawal information and must respect any exception that applies, for example leisure services supplied on a specific date. Private owners acting outside a business are not subject to consumer distance-selling rules. HobbyShare is not the trader and does not receive payments.',
+          'أي طرف ينجم يلغي حجز مقبول من لوحته. الطرف الآخر يتعلّم تلقائيًا. الغي في أقرب وقت باش الآخر ينجم يرتّب بديل.',
+          'إذا صاحب الحاجة لغى، حقوق المستأجر عليه حسب العقد والقانون ما تتأثرش. HobbyShare ما يدينش تعويض على كراء ملغي، سفر، فرصة ضايعة ولا كراء بديل. الإلغاءات المتكرّرة، عدم الحضور والإرجاع المتأخّر ينجمو يوصّلو لقيود حسب القسم 16.',
+          'إذا كنت مستهلك، القانون التونسي ينجم يعطيك حقوق إجبارية في عقود الاستهلاك عن بعد، حسب القانون عدد 92-117 المتعلق بحماية المستهلك كما تم تنقيحه. الحقوق هذي تخص عقد الكراء بين الأعضاء. أصحاب الحوايج اللي يخدمون في إطار تجاري لازم يعطيو المعلومات القانونية اللازمة ويحترمو أي استثناء ينطبق. HobbyShare ماشي التاجر وما يستقبلش الدفع.',
         ],
       },
       {
-        heading: '9. Reviews and other content',
+        heading: '9. التقييمات والمحتوى',
         paragraphs: [
-          'Only a renter who completed a rental can leave a review, and only once per rental. Reviews must be honest, based on your own experience, and must not contain personal data, threats, hate, spam or illegal content. Do not offer or accept payment or other rewards for a review.',
-          'You keep ownership of the content you upload. You grant us a non-exclusive, worldwide, royalty-free licence to store, reproduce, display, resize and make your content available as needed to operate and provide HobbyShare, including showing listings and reviews to other members. This licence ends when you delete the content, except for backup copies and content that other members have already shared.',
-          'We may remove content that breaches these terms or the law, and we tell you why. You can appeal under section 11. If you send us feedback, we may use it without obligation or payment.',
+          'غير المستأجر اللي كمّل كراء ينجم يخلّي تقييم، ومرة وحدة لكل كراء. التقييمات لازم تكون صادقة، مبنية على تجربتك، وما تحتويش معطيات شخصية، تهديد، كراهية، سبام ولا محتوى غير قانوني. ما تعرضش ولا تقبلش فلوس ولا مكافآت مقابل تقييم.',
+          'تبقى مالك المحتوى اللي تحمّلو. تعطينا رخصة غير حصرية، عالمية ومجانية باش نخزّنو، ننسخو، نعرضو، نبدّلو الحجم ونوفّرو المحتوى حسب ما يلزم لتشغيل HobbyShare، بما فيه عرض الإعلانات والتقييمات للأعضاء. الرخصة تتوقف كيف تحيّد المحتوى، باستثناء النسخ الاحتياطية والمحتوى اللي شاركو أعضاء آخرين.',
+          'نجمو نحيّدو محتوى يخالف الشروط ولا القانون، ونقولولك علاش. تنجم تعترض حسب القسم 11. إذا بعثتلنا ملاحظات، نجمو نستعملوها بلا التزام ولا دفع.',
         ],
       },
       {
-        heading: '10. Prohibited items and conduct',
-        paragraphs: ['You must not use HobbyShare to:'],
+        heading: '10. الحوايج الممنوعة والسلوك',
+        paragraphs: ['ما تستعملش HobbyShare باش:'],
         bullets: [
-          'list or rent illegal, stolen, counterfeit, recalled or unsafe items;',
-          'list weapons, ammunition, explosives, drugs, hazardous or radioactive materials, live animals, or anything requiring a licence or insurance you do not hold;',
-          'publish false, misleading or fraudulent listings, or impersonate any person or organisation;',
-          'harass, threaten, stalk, defame, discriminate against or expose the private information of anyone;',
-          'send spam, chain messages, unsolicited advertising or malware;',
-          'scrape, crawl, overload, probe or bypass security, or use bots without our written permission;',
-          'manipulate reviews, bookings, reports or ratings;',
-          'use the platform for transactions that circumvent safety or moderation, or for any other unlawful purpose;',
-          'infringe anyone’s intellectual property, privacy or other rights.',
+          'تنشر ولا تكرّي حوايج غير قانونية، مسروقة، مزيّفة، معيوبة ولا خطيرة؛',
+          'تنشر أسلحة، ذخيرة، متفجرات، مخدرات، مواد خطرة ولا مشعّة، حيوانات حيّة، ولا أي حاجة تحتاج رخصة ولا تأمين ما عندكش؛',
+          'تنشر إعلانات كاذبة، مضلّلة ولا نصب، ولا تنتحل شخصية أي حد ولا مؤسسة؛',
+          'تحرّش، تهدّد، تتبع، تشهّر، تميّز ولا تنشر معلومات خاصة على حد؛',
+          'تبعث سبام، رسائل متسلسلة، إشهار غير مطلوب ولا برمجيات خبيثة؛',
+          'تعمل scrape، crawl، تحمّل السيرفر، تفحّص ولا تتجاوز الأمان، ولا تستعمل bots بلا إذن مكتوب منّا؛',
+          'تلاعب في التقييمات، الحجوزات، البلاغات ولا التصنيفات؛',
+          'تستعمل المنصّة لمعاملات تتفادى الأمان ولا الإشراف، ولا لأي غرض غير قانوني؛',
+          'تنتهك حقوق الملكية الفكرية، الخصوصية ولا حقوق أخرى متاع أي حد.',
         ],
         paragraphsAfter: [
-          'We may investigate, remove content, restrict accounts and report suspected crimes to the authorities. We may preserve and disclose data where the law requires it.',
+          'نجمو نحقّقو، نحيّدو محتوى، نقيّدو حسابات ونبلّغو السلطات على جرائم محتملة. نجمو نحفظو ونكشفو بيانات كيف ما يفرض القانون.',
         ],
       },
       {
-        heading: '11. Moderation, reports and appeals',
+        heading: '11. الإشراف والبلاغات والاعتراضات',
         paragraphs: [
-          'Every listing, profile and review can be reported. Reports are reviewed by a person as soon as reasonably possible, taking account of severity, urgency and our legal obligations. You can report content that you believe is illegal or breaches these terms.',
-          'When we hide or remove content, or restrict an account, we send a statement of reasons: what we did, why, which term or law applies, and how to appeal. To appeal, reply to that email or write to the contact address above with your account email, a link to the content and your explanation. A person reviews the appeal; we aim to respond within 14 days. We may reverse, confirm or modify the decision.',
-          `Our contact point for members and authorities under the Digital Services Act is ${CONTACT_EMAIL}. We communicate in English and cooperate with regulators, courts and law enforcement. We may use automated filters for spam and malware, but decisions that significantly affect a member are reviewed by a person.`,
-          'Please do not abuse the report function. False or malicious reports may lead to restrictions.',
+          'كل إعلان، بروفايل وتقييم ينجم يتبلّغ عليه. البلاغات يراجعها شخص في أقرب وقت معقول، حسب الخطورة والاستعجال والالتزامات القانونية. تنجم تبلّغ على محتوى تعتبرو غير قانوني ولا يخالف الشروط.',
+          'كيف نخبّيو ولا نحيّدو محتوى، ولا نقيّدو حساب، نبعثو بيان أسباب: شنوّة عملنا، علاش، أي شرط ولا قانون ينطبق، وكيفاش تعترض. باش تعترض، ردّ على الإيميل هذا ولا اكتب للعنوان فوق مع إيميل حسابك، رابط المحتوى وشرحك. شخص يراجع الاعتراض؛ نهدفوا نردّو في 14 يوم. نجمو نرجّعو، نأكّدو ولا نبدّلو القرار.',
+          `نقطة التواصل متاعنا للأعضاء والسلطات هي ${CONTACT_EMAIL}. نتواصلو بالعربي والفرنساوي ونتعاونو مع الهيئات والمحاكم والسلطات. نجمو نستعملو فلاتر آلية للسبام والبرمجيات الخبيثة، أما القرارات اللي تأثر بقوة على عضو يراجعها شخص.`,
+          'ما تستغلّش زر البلاغ. البلاغات الكاذبة ولا الكيدية تنجم توصّل لقيود.',
         ],
       },
       {
-        heading: '12. Intellectual property',
+        heading: '12. الملكية الفكرية',
         paragraphs: [
-          'The HobbyShare name, logo, website, software, design and content we create are owned by us or our licensors and are protected by intellectual property law. You may use the service only as these terms allow. You may not copy, modify, distribute, sell, reverse engineer or create derivative works, except for your own personal, non-commercial use of listings or where the law expressly permits it.',
-          `If you believe content infringes your rights, email ${CONTACT_EMAIL} with details and supporting evidence. We may remove the content and notify the member who uploaded it.`,
+          'اسم HobbyShare، الشعار، الموقع، البرمجيات، التصميم والمحتوى اللي نعملوه ملكنا ولا ملك المرخّصين لنا ومحميين بقانون الملكية الفكرية. تنجم تستعمل الخدمة غير حسب ما تسمح الشروط هذي. ما تنجمش تنسخ، تبدّل، توزّع، تبيع، تعمل هندسة عكسية ولا تخلق أعمال مشتقة، إلا للاستعمال الشخصي غير التجاري للإعلانات ولا كيف ما يسمح القانون صراحة.',
+          `إذا تعتقد اللي محتوى ينتهك حقوقك، ابعث إيميل لـ ${CONTACT_EMAIL} بالتفاصيل والدليل. نجمو نحيّدو المحتوى ونعلّمو العضو اللي حمّلو.`,
         ],
       },
       {
-        heading: '13. Availability and changes to the service',
+        heading: '13. التوفر والتغييرات والإشهار',
         paragraphs: [
-          'HobbyShare is free and provided on an “as available” basis. We do not guarantee uninterrupted or error-free operation, that a listing will be available, or that a member will respond. Maintenance, third-party outages and technical limits may cause downtime.',
-          'Some pages may show third-party advertisements, including Google AdSense. Advertisements are selected and served by the provider, not by us, and we do not endorse the advertised products or services. Ads do not influence listing order, reviews or moderation decisions. Where advertising is enabled, Google’s certified consent message lets you accept or reject advertising cookies, and you can change that choice later through “Privacy settings” in the footer.',
-          'We may change, suspend or discontinue features and may set reasonable technical limits. Where practicable, we give notice of material changes that affect active bookings.',
+          'HobbyShare مجاني ومتوفّر «حسب ما هو». ما نضمنوش خدمة بلا انقطاع ولا بلا أخطاء، ولا اللي إعلان باش يكون متوفّر، ولا اللي عضو باش يردّ. الصيانة، انقطاعات المزوّدين والحدود التقنية ينجمو يوقّفو الخدمة.',
+          'بعض الصفحات تنجم تعرض إشهار من طرف ثالث، بما فيه Google AdSense. الإشهار يختارو ويقدّمو المزوّد، ماشي احنا، واحنا ما نأيّدوش المنتجات ولا الخدمات المعلنة. الإشهار ما يأثرش على ترتيب الإعلانات، التقييمات ولا قرارات الإشراف. كيف الإشهار مفعّل، رسالة الموافقة متاع Google تخلّيك تقبل ولا ترفض كوكيز الإشهار، وتنجم تبدّل اختيارك من «إعدادات الخصوصية» في الفوتر.',
+          'نجمو نبدّلو، نوقّفو ولا نحيّدو ميزات ونجمو نحطّو حدود تقنية معقولة. كيف يسهّل، نعلّمو على التغييرات المهمة اللي تأثر على حجوزات نشطة.',
         ],
       },
       {
-        heading: '14. Our liability',
+        heading: '14. المسؤولية',
         paragraphs: [
-          'Nothing in these terms excludes or limits our liability for death or personal injury caused by our negligence, fraud, intentional misconduct, gross negligence, or any liability that cannot be limited by law. Nothing in these terms affects your mandatory consumer rights.',
-          'To the fullest extent permitted by law, HobbyShare is not liable for: the conduct of members; the quality, safety, legality, condition or availability of items; damage, theft, loss, injury or accidents during a rental; cancellations, no-shows or late returns; payment or deposit disputes; content posted by members; or third-party services and links.',
-          'For other direct loss caused by our breach of these terms, our total liability is limited to €100 per member in any 12-month period, or the fees you paid to us in that period if that amount is higher. We are not liable for indirect or consequential loss, lost profits, lost opportunity, loss of reputation or loss of data.',
-          'You are liable to other members for your own breaches, damage and losses. If you are a consumer, this section applies only to the extent permitted by mandatory law.',
+          'ما فمّا حتى حاجة في الشروط هذي تستثني ولا تحدّ من مسؤوليتنا على الموت ولا الإصابة الشخصية اللي تسببها إهمالنا، النصب، الفعل المتعمّد، الإهمال الجسيم، ولا أي مسؤولية ما ينجمش القانون يحدّها. ما فمّا حتى حاجة في الشروط هذي تأثر على حقوقك الإجبارية كمستهلك.',
+          'بالقدر اللي يسمح بيه القانون، HobbyShare ماشي مسؤول على: سلوك الأعضاء؛ جودة، أمان، قانونية، حالة ولا توفر الحوايج؛ خراب، سرقة، ضياع، إصابة ولا حوادث وقت الكراء؛ إلغاءات، عدم حضور ولا إرجاع متأخّر؛ خلافات الدفع ولا الضمانة؛ المحتوى اللي ينشرو الأعضاء؛ ولا خدمات وروابط طرف ثالث.',
+          'على أي خسارة مباشرة أخرى سببها خرقنا للشروط هذي، المسؤولية الكلية متاعنا محدودة بـ 100 دينار تونسي لكل عضو في أي فترة 12 شهر، ولا المعلوميات اللي خلّصتها لنا في الفترة هذي إذا كانت أكثر. ما ناش مسؤولين على خسارة غير مباشرة ولا تبعية، أرباح ضايعة، فرصة ضايعة، خسارة سمعة ولا خسارة بيانات.',
+          'انتَ مسؤول تجاه الأعضاء الآخرين على خرقك، الخراب والخسائر متاعك. إذا كنت مستهلك، القسم هذا ينطبق غير بالقدر اللي يسمح بيه القانون الإجباري.',
         ],
       },
       {
-        heading: '15. Business users',
+        heading: '15. المستعملين التجاريين',
         paragraphs: [
-          'If you rent out or use HobbyShare in the course of a business, you confirm that you have authority to bind that business. You must comply with all applicable business, consumer, advertising, tax and safety rules, provide the pre-contract information the law requires, and maintain appropriate insurance.',
-          'Business users indemnify HobbyShare against third-party claims, losses and reasonable legal costs arising from their listings, content, rentals or breach of these terms, except to the extent caused by our negligence or wilful misconduct. Consumer members are liable only to the extent permitted by law.',
+          'إذا تكرّي ولا تستعمل HobbyShare في إطار نشاط تجاري، انتَ تأكّد اللي عندك صلاحية تربط النشاط هذا. لازم تحترم كل قواعد النشاط، الاستهلاك، الإشهار، الضرائب والسلامة اللي تنطبق، تعطي المعلومات القبل-تعاقدية اللي يفرضها القانون، وتحافظ على تأمين مناسب.',
+          'المستعملين التجاريين يعوّضو HobbyShare على مطالب طرف ثالث، خسائر ومصاريف قانونية معقولة ناتجة على إعلاناتهم، محتواهم، كراءاتهم ولا خرقهم للشروط هذي، إلا بالقدر اللي سببه إهمالنا ولا فعلنا المتعمّد. الأعضاء المستهلكين مسؤولين غير بالقدر اللي يسمح بيه القانون.',
         ],
       },
       {
-        heading: '16. Suspension and closure',
+        heading: '16. تعليق الحساب وسدّه',
         paragraphs: [
-          'You may stop using HobbyShare at any time and ask us to close your account. We may suspend or close an account, remove content or cancel pending requests if you materially or repeatedly breach these terms, if we are required to do so by law or a court, or if there is a serious safety, fraud or security risk. We give notice and reasons, except where immediate action is necessary to prevent harm or comply with the law.',
-          'On closure, accepted bookings may be completed or cancelled and we will inform the other member. Content may be removed. We keep data as described in the privacy policy. Sections that by their nature should survive, including liability, intellectual property, disputes and general provisions, continue to apply.',
+          'تنجم توقّف استعمال HobbyShare وقت ما تحب وتطلب منّا نسدّو حسابك. نجمو نعلّقو ولا نسدّو حساب، نحيّدو محتوى ولا نلغيو طلبات في الانتظار إذا خرقت الشروط هذي بشكل جسيم ولا متكرّر، إذا فرض علينا القانون ولا محكمة نعملو هكّا، ولا إذا فمّا خطر جدّي على الأمان، النصب ولا الاختراق. نعطيو إشعار وأسباب، إلا إذا التدخل الفوري ضروري باش نمنعو ضرر ولا نحترمو القانون.',
+          'وقت السدّ، الحجوزات المقبولة تنجم تتكمّل ولا تتلغى ونعلّمو الطرف الآخر. المحتوى ينجم يتحيّد. نحفظو البيانات حسب سياسة الخصوصية. الأقسام اللي بطبيعتها لازم تبقى، بما فيها المسؤولية، الملكية الفكرية، الخلافات والأحكام العامة، تبقى سارية.',
         ],
       },
       {
-        heading: '17. Changes to these terms',
+        heading: '17. تغييرات الشروط',
         paragraphs: [
-          'We may update these terms to reflect changes in law, our features or how we operate. For material changes, we notify you by email or in-app at least 15 days before the new terms take effect, unless the law or a safety issue requires a shorter period. If you do not agree, stop using HobbyShare and close your account before the effective date. Continued use after that date means you accept the updated terms.',
-          'Changes do not affect rights or obligations for bookings accepted before the change, unless the law requires otherwise. The date at the top of this page shows the last update. Previous versions are available on request.',
+          'نجمو نحدّثو الشروط هذي باش نعكسو تغييرات في القانون، الميزات ولا طريقة الخدمة. للتغييرات المهمة، نعلّموك بالإيميل ولا في التطبيق 15 يوم على الأقل قبل ما تدخل حيّز التنفيذ، إلا إذا القانون ولا مشكل أمان يفرض مدة أقصر. إذا ما توافقتش، وقّف استعمال HobbyShare وسدّ حسابك قبل تاريخ التنفيذ. الاستعمال المستمر بعد التاريخ هذا يعني قبولك للشروط المحدّثة.',
+          'التغييرات ما تأثرش على الحقوق ولا الالتزامات لحجوزات تقبلت قبل التغيير، إلا إذا القانون يفرض العكس. التاريخ فوق الصفحة يبيّن آخر تحديث. النسخ القديمة متوفرة عند الطلب.',
         ],
       },
       {
-        heading: '18. Complaints, applicable law and disputes',
+        heading: '18. الشكاوى والقانون والمحاكم',
         paragraphs: [
-          `If you have a complaint, contact ${CONTACT_EMAIL} first with the details. We aim to acknowledge it within 5 business days and to resolve it within 30 days. Many issues can be solved quickly this way.`,
-          'These terms are governed by the laws of the Netherlands. If you are a consumer, you keep the protection of the mandatory rules of the country where you live, and you may bring a claim in the courts of your country of residence. Otherwise, disputes are subject to the courts of Amsterdam, the Netherlands.',
-          'We are not currently affiliated with an alternative dispute resolution (ADR) body. Consumers in the EU can seek free advice from the European Consumer Centre in their country. Consumers in the Netherlands can contact ACM ConsuWijzer. These services can help but do not decide your case. Nothing prevents you from reporting a breach of consumer law to a regulator.',
+          `إذا عندك شكوى، كلّمنا الأول على ${CONTACT_EMAIL} بالتفاصيل. نهدفوا نأكّدو الاستلام في 5 أيام خدمة ونحلّوها في 30 يوم. برشة مشاكل تتحلّ بالطريقة هذي بسرعة.`,
+          'الشروط هذي تحكمها القوانين التونسية. إذا كنت مستهلك، تحفظلك الحماية اللي تعطيهالك القواعد الإجبارية في بلد إقامتك، وتنجم ترفع قضية في المحاكم اللي يسمح بيها القانون. غير هكّا، الخلافات تخص محاكم مدنين، تونس.',
+          'ما احنا مربوطين حاليًا بأي هيئة بديلة لحل الخلافات. المستهلك ينجم يطلب النصح من الهيئات المختصة ولا من الإدارة الجهوية للتجارة. الخدمات هذي تنجم تعاون أما ما تقرّرش قضيتك. ما فمّا حتى حاجة تمنعك من تبليغ خرق لقانون حماية المستهلك لجهة مختصة.',
         ],
       },
       {
-        heading: '19. General',
-        paragraphs: ['These general provisions apply to these terms:'],
+        heading: '19. أحكام عامة',
+        paragraphs: ['الأحكام العامة هذي تنطبق على الشروط:'],
         bullets: [
-          'If a provision is invalid or unenforceable, the rest remains in force and the invalid provision is replaced by a valid one that comes closest to its purpose.',
-          'If we do not enforce a provision once, that is not a waiver of our right to enforce it later.',
-          'You may not assign or transfer your rights or obligations without our written consent. We may assign them to an affiliate or successor, with notice to you.',
-          'We are not liable for delay or failure caused by events beyond our reasonable control, such as natural disasters, network failures, strikes or government action.',
-          'Notices to you may be sent by email or in-app. Notices to us must be sent to the contact address above.',
-          'These terms, the privacy policy, the cookie policy and the details of a booking form the entire agreement between you and us.',
-          'Headings are for convenience only. “Including” means “including without limitation”.',
-          'The English version of these terms prevails. Any translation is provided for information only.',
+          'إذا حكم ولا بند باطل ولا ما ينجمش يتنفّذ، الباقي يبقى ساري والحكم الباطل يتبدّل بواحد صحيح أقرب لغرضو.',
+          'إذا ما نفّذناش بند مرة، هذا ماشي تنازل على حقنا في تنفيذو بعد.',
+          'ما تنجمش تحوّل ولا تنقل حقوقك ولا التزاماتك بلا موافقتنا المكتوبة. نجمو نحولوهم لشركة تابعة ولا خلف بإشعار ليك.',
+          'ما ناش مسؤولين على تأخير ولا فشل سببو أحداث خارج سيطرتنا المعقولة، كيف الكوارث الطبيعية، فشل الشبكة، الإضرابات ولا قرار حكومي.',
+          'الإشعارات ليك تنجم تتبعث بالإيميل ولا في التطبيق. الإشعارات لينا لازم تتبعث للعنوان فوق.',
+          'الشروط هذي، سياسة الخصوصية، سياسة الكوكيز وتفاصيل الحجز يشكّلو الاتفاق الكامل بينك وبيننا.',
+          'العناوين للراحة فقط. «بما فيه» معناها «بما فيه بلا حدود».',
+          'النسخة العربية من الشروط هي المرجع. أي ترجمة للمعلومة فقط.',
         ],
       },
       {
-        heading: '20. Contact',
+        heading: '20. التواصل',
         paragraphs: [
-          `HobbyShare — email ${CONTACT_EMAIL}. For privacy requests, see the privacy policy. For moderation appeals, include the reference from the statement of reasons so we can find your case quickly.`,
+          `HobbyShare — إيميل ${CONTACT_EMAIL}. لطلبات الخصوصية، شوف سياسة الخصوصية. لاعتراضات الإشراف، زيد الرقم المرجعي من بيان الأسباب باش نلقاو قضيتك بسرعة.`,
         ],
       },
     ],
   },
   '/privacy': {
-    eyebrow: 'Legal',
-    title: 'Privacy policy',
+    eyebrow: 'قانوني',
+    title: 'سياسة الخصوصية',
     updated: UPDATED,
     intro:
-      'This policy explains what personal data HobbyShare collects, why we use it, who we share it with, how long we keep it and the rights you have under the EU General Data Protection Regulation (GDPR). We keep the service simple, do not sell your data, and show third-party ads only where advertising is enabled and subject to your consent choices.',
+      'السياسة هذي تشرح شنوّة معطيات شخصية يجمع HobbyShare، علاش يستعملها، مع شكون يشاركها، قداش يحفظها وشنوّة حقوقك حسب القانون الأساسي عدد 2004-63 المتعلق بحماية المعطيات الشخصية. نخليو الخدمة بسيطة، ما نبيعوش بياناتك، وما نعرضوش إشهار طرف ثالث غير كيف الإشهار مفعّل وحسب اختيارات موافقتك.',
     sections: [
       {
-        heading: '1. Who is responsible for your data',
+        heading: '1. شكون مسؤول على بياناتك',
         paragraphs: [
-          `HobbyShare, established in the Netherlands, is the controller of personal data processed through HobbyShare and related services. You can reach us at ${CONTACT_EMAIL}. Our postal address is available on request.`,
-          'We have not appointed a Data Protection Officer because we do not carry out large-scale systematic monitoring or large-scale processing of special categories of data. Privacy questions and requests go to the contact address above.',
-          'This policy applies to visitors, members, owners and renters. It does not cover third-party websites or services that we do not control.',
+          `HobbyShare، مشروع فردي يتسيّر من جربة، ولاية مدنين، تونس، هو المسؤول على المعطيات الشخصية اللي تتعالج عبر HobbyShare والخدمات المرتبطة بيه. تنجم توصلنا على ${CONTACT_EMAIL}. العنوان البريدي متوفر عند الطلب.`,
+          'ما عيّنّاش مسؤول حماية بيانات حيت ما نقوموش بمراقبة منهجية واسعة النطاق ولا بمعالجة واسعة النطاق لفئات خاصة من البيانات. أسئلة الخصوصية والطلبات تمشي للعنوان فوق.',
+          'السياسة هذي تنطبق على الزوار، الأعضاء، أصحاب الحوايج والمستأجرين. ما تغطّيش مواقع ولا خدمات طرف ثالث ما نتحكّمش فيها.',
         ],
       },
       {
-        heading: '2. What data we collect',
-        paragraphs: ['We collect the following categories of data:'],
+        heading: '2. شنوّة معطيات نجمعو',
+        paragraphs: ['نجمعو الفئات هذي من البيانات:'],
         bullets: [
-          'Account and profile: your name, email address, hashed password, optional phone number, city and country, profile photo, bio, preferred display currency, email notification setting, role and admin permissions, and account timestamps.',
-          'Listings: title, description, category, condition, daily price and currency, photos, location, availability window and blocked dates.',
-          'Bookings and activity: rental dates (counted inclusively), number of days, total price and currency, booking status, the other member, related messages, reviews and favourites.',
-          'Messages and notifications: the content you send, sender and recipient, timestamps, read status and links.',
-          'Reports and moderation: the reported listing, profile or review, the reason and description you provide, evidence, resolution notes and the decision.',
-          'Email delivery: recipient address and name, subject, delivery status, email provider, provider message id, error details and timestamps.',
-          'Technical and security data: IP address, browser and user-agent information, requested pages, timestamps, error events and security events in server logs.',
-          'Advertising data (only where advertising is enabled and subject to your consent choices): Google may process your IP address, device and browser information, approximate location, the page you are viewing and your interactions with an ad. See section 4 and the cookie policy.',
-          'Communications with us: emails, support requests, complaints and appeals, including any attachments you send.',
+          'الحساب والبروفايل: اسمك، إيميلك، كلمة سر مشفّرة، رقم تليفون اختياري، المدينة والبلد، صورة البروفايل، البيو، عملة العرض المفضّلة، إعداد إشعارات الإيميل، الدور والصلاحيات الإدارية وتواريخ الحساب.',
+          'الإعلانات: العنوان، الوصف، النوع، الحالة، سعر النهار والعملة، التصاور، البلاصة، مدة التوفر والتواريخ المسدودة.',
+          'الحجوزات والنشاط: تواريخ الكراء (بالنهارين)، عدد الأيام، السعر الكلي والعملة، حالة الحجز، الطرف الآخر، الرسائل المرتبطة، التقييمات والمفضّلة.',
+          'الرسائل والإشعارات: المحتوى اللي تبعثو، المرسل والمستقبل، التواريخ، حالة القراءة والروابط.',
+          'البلاغات والإشراف: الإعلان، البروفايل ولا التقييم المبلّغ عليه، السبب والوصف اللي تعطيهم، الأدلة، ملاحظات الحل والقرار.',
+          'توصيل الإيميل: عنوان المستلم واسمه، الموضوع، حالة التوصيل، مزوّد الإيميل، رقم رسالة المزوّد، تفاصيل الخطأ والتواريخ.',
+          'البيانات التقنية والأمنية: عنوان IP، معلومات المتصفح والـ user-agent، الصفحات المطلوبة، التواريخ، أحداث الأخطاء والأحداث الأمنية في سجلات السيرفر.',
+          'بيانات الإشهار (غير كيف الإشهار مفعّل وحسب اختيارات موافقتك): Google ينجم يعالج عنوان IP متاعك، معلومات الجهاز والمتصفح، البلاصة التقريبية، رابط الصفحة وتفاعلاتك مع الإشهار. شوف القسم 4 وسياسة الكوكيز.',
+          'التواصل معانا: إيميلات، طلبات دعم، شكاوى واعتراضات، بما فيه أي مرفقات تبعثها.',
         ],
         paragraphsAfter: [
-          'We do not collect payment card numbers, bank credentials or payment account details because HobbyShare does not process payments. Never send such details through the platform.',
-          'Please do not post identity documents, health data, precise home addresses or other sensitive information in public fields or messages. If you include such information in free-text content, you do so voluntarily; we may remove it and process it only as part of that content.',
+          'ما نجمعوش أرقام كارطات الدفع، معطيات بنكية ولا تفاصيل حساب دفع حيت HobbyShare ما يعالجش الدفع. عمرك ما تبعث التفاصيل هذي عبر المنصّة.',
+          'ما تنشرش وثائق هوية، بيانات صحية، عناوين دار دقيقة ولا معلومات حساسة أخرى في حقول عمومية ولا رسائل. إذا حطّيت المعلومات هذي في محتوى حر، انتَ تعملها باختيارك؛ نجمو نحيّدوها ونعالجوها غير كجزء من المحتوى هذا.',
         ],
       },
       {
-        heading: '3. Why we use your data and our legal bases',
-        paragraphs: ['We use personal data only when we have a legal basis under Article 6 GDPR:'],
+        heading: '3. علاش نستعملو بياناتك والأساس القانوني',
+        paragraphs: ['نستعملو المعطيات الشخصية غير كيف عندنا أساس قانوني حسب القانون التونسي:'],
         bullets: [
-          'To create and manage your account, publish listings, process booking requests, enable messaging, reviews and notifications — performance of our contract with you (Article 6(1)(b)).',
-          'To send transactional notifications by email, which you can turn off in your profile settings — performance of our contract and our legitimate interest in keeping members informed.',
-          'To operate, maintain and troubleshoot the service, secure it, prevent fraud and abuse, enforce our terms and moderate content — our legitimate interests (Article 6(1)(f)).',
-          'To comply with legal obligations, respond to authorities and courts, and keep required records — legal obligation (Article 6(1)(c)).',
-          'To establish, exercise or defend legal claims — our legitimate interests.',
-          'To understand aggregate usage and improve the service — our legitimate interests, using aggregated information rather than internal advertising profiles.',
-          'To show third-party advertisements on listing pages when advertising is enabled and subject to your consent choices — your consent (Article 6(1)(a)), collected through Google’s certified consent message for EEA and UK visitors.',
-          'To provide optional features or send marketing where the law requires consent — your consent (Article 6(1)(a)), which you can withdraw at any time.',
+          'باش نعملو وندبّرو حسابك، ننشرو الإعلانات، نعالجو طلبات الكراء، نفعّلو الرسائل، التقييمات والإشعارات — تنفيذ العقد معاك.',
+          'باش نبعثو إشعارات معاملات بالإيميل، اللي تنجم توقّفها في إعدادات بروفايلك — تنفيذ العقد ومصلحتنا المشروعة في إبقاء الأعضاء على علم.',
+          'باش نشغّلو، نحافظو على الخدمة، نصلّحوها، نأمّنوها، نمنعو النصب والإساءة، ننفّذو الشروط ونشرفو على المحتوى — مصالحنا المشروعة.',
+          'باش نحترمو الالتزامات القانونية، نردّو على السلطات والمحاكم ونحفظو السجلات اللازمة — التزام قانوني.',
+          'باش نثبّتو، نمارسو ولا ندافعو على حقوق قانونية — مصالحنا المشروعة.',
+          'باش نفهمو الاستعمال المجمّع ونحسّنو الخدمة — مصالحنا المشروعة، باستعمال معلومات مجمّعة ماشي بروفايلات إشهار داخلية.',
+          'باش نعرضو إشهار طرف ثالث في صفحات الإعلانات كيف الإشهار مفعّل وحسب اختيارات موافقتك — موافقتك، اللي تنجم ترجع فيها وقت ما تحب.',
+          'باش نوفّرو ميزات اختيارية ولا نبعثو تسويق كيف القانون يفرض موافقة — موافقتك، اللي تنجم ترجع فيها وقت ما تحب.',
         ],
         paragraphsAfter: [
-          'We do not sell personal data, build advertising profiles or make automated decisions that have legal or similarly significant effects on you. Third-party ads are served by Google only in line with your consent choices; we do not send your name, email address or phone number to Google for advertising. Where we rely on legitimate interests, we balance those interests against your rights and you can object as explained in section 8.',
-          'We do not use your data for unrelated purposes without a legal basis. If we want to use data for a new purpose, we will tell you first and, where required, ask for consent.',
+          'ما نبيعوش المعطيات الشخصية، ما نبنيوش بروفايلات إشهار وما ناخذوش قرارات آلية اللي عندها أثر قانوني ولا أثر مشابه مهم عليك. إشهار الطرف الثالث يقدّمو Google غير حسب اختيارات موافقتك؛ ما نبعثوش اسمك، إيميلك ولا رقم تليفونك لـ Google للإشهار. كيف نعتمدو على مصالح مشروعة، نوازنو بين المصالح هذي وحقوقك وتنجم تعترض حسب القسم 8.',
+          'ما نستعملوش بياناتك لأغراض غير مرتبطة بلا أساس قانوني. إذا نحبو نستعملو البيانات لغرض جديد، نقولولك الأول ونطلبو موافقة كيف يلزم.',
         ],
       },
       {
-        heading: '4. Who we share data with',
-        paragraphs: ['We share personal data only where necessary:'],
+        heading: '4. مع شكون نشاركو البيانات',
+        paragraphs: ['نشاركو المعطيات الشخصية غير كيف يلزم:'],
         bullets: [
-          'Other members: your public profile shows your name, photo, city, country, bio, listings, reviews and the date you joined. A booking counterpart sees your name, photo, city, country and the rental details. We do not publish your email address or phone number; contact happens through platform messages.',
-          'Authorised HobbyShare administrators: the owner and administrators whose role requires it can access account, listing, booking, message, report and email-delivery data when needed for support, moderation, security or legal compliance. Access is role-based and logged by our systems where applicable.',
-          'Hosting: Render hosts the website and API, processes requests and keeps server logs. Render is based in the United States and acts under a data processing agreement with appropriate safeguards.',
-          'Database: MongoDB Atlas stores account, listing, booking and message data under a data processing agreement, with access restricted to authorised administrators.',
-          'Images: Cloudinary hosts listing photos and avatars and delivers them through its CDN. Cloudinary receives the image you upload and, when the image is displayed, your IP address and user-agent information. It acts under a data processing agreement.',
-          'Email delivery: Google’s Gmail API sends notification, email-verification and password-reset emails and processes the recipient address, name and message content under Google Cloud’s data processing terms. Google may process data outside the EEA.',
-          'Advertising: where advertising is enabled, Google AdSense (Google Ireland Limited and Google LLC) serves ads on listing pages and may process your IP address, device and browser information, approximate location, the page URL and your interactions with ads under Google’s terms. For EEA and UK visitors, Google’s certified consent message collects your advertising consent before advertising cookies are used. We do not pass your name, email address or phone number to Google for advertising.',
-          'Professional advisers, auditors and insurers where necessary, under confidentiality obligations.',
-          'Authorities, courts and regulators where required by law, or where necessary to protect our rights, safety or the rights of others.',
-          'A successor in a merger, acquisition or transfer of the service, subject to this policy and prior notice.',
+          'الأعضاء الآخرين: بروفايلك العمومي يبيّن اسمك، صورتك، مدينتك، بلدك، البيو، الإعلانات، التقييمات وتاريخ انضمامك. الطرف الآخر في الحجز يشوف اسمك، صورتك، مدينتك، بلدك وتفاصيل الكراء. ما ننشروش إيميلك ولا رقم تليفونك؛ التواصل يصير عبر رسائل المنصّة.',
+          'مسؤولو HobbyShare المصرّح لهم: المالك والمسؤولين اللي دورهم يفرض ذلك ينجمو يوصلو لبيانات الحساب، الإعلان، الحجز، الرسالة، البلاغ وتوصيل الإيميل كيف يلزم للدعم، الإشراف، الأمان ولا الامتثال القانوني. الوصول حسب الدور ويتسجّل في أنظمتنا كيف يلزم.',
+          'الاستضافة: Render يستضيف الموقع وواجهة البرمجة (API)، يعالج الطلبات ويحفظ سجلات السيرفر. Render موجود في الولايات المتحدة ويعمل حسب اتفاقية معالجة بيانات مع ضمانات مناسبة.',
+          'قاعدة البيانات: MongoDB Atlas يخزّن بيانات الحساب، الإعلان، الحجز والرسالة حسب اتفاقية معالجة بيانات، والوصول محدود للمسؤولين المصرّح لهم.',
+          'التصاور: Cloudinary يستضيف تصاور الإعلانات وصور البروفايل ويوصّلها عبر شبكة توزيعو. Cloudinary يستقبل الصورة اللي تحمّلها، وكيف تتعرّض الصورة، عنوان IP ومعلومات الـ user-agent. يعمل حسب اتفاقية معالجة بيانات.',
+          'توصيل الإيميل: Google Gmail API يبعث إيميلات الإشعار، تأكيد الإيميل وإعادة تعيين كلمة السر ويعالج عنوان المستلم، الاسم ومحتوى الرسالة حسب شروط معالجة بيانات Google Cloud. Google ينجم يعالج بيانات خارج تونس.',
+          'الإشهار: كيف الإشهار مفعّل، Google AdSense (Google Ireland Limited وGoogle LLC) يقدّم إشهار في صفحات الإعلانات ونجم يعالج عنوان IP متاعك، معلومات الجهاز والمتصفح، البلاصة التقريبية، رابط الصفحة وتفاعلاتك مع الإشهار حسب شروط Google. للزوار في المنطقة الاقتصادية الأوروبية والمملكة المتحدة، رسالة الموافقة المعتمدة متاع Google تجمع موافقتك على الإشهار قبل استعمال كوكيز الإشهار. ما نبعثوش اسمك، إيميلك ولا رقم تليفونك لـ Google للإشهار.',
+          'المستشارين المهنيين، المدقّقين والمؤمّنين كيف يلزم، تحت التزام السرية.',
+          'السلطات، المحاكم والهيئات كيف ما يفرض القانون، ولا كيف يلزم باش نحميو حقوقنا، سلامتنا ولا حقوق الآخرين.',
+          'الخلف في حالة اندماج، اقتناء ولا نقل الخدمة، حسب السياسة هذي وإشعار مسبق.',
         ],
         paragraphsAfter: [
-          'We do not sell or rent personal data and do not share it with data brokers. The only advertising provider is Google AdSense, and it receives data only in line with your consent choices. Our other providers act on our instructions and must protect the data they process.',
-          'Some pages load images from Unsplash and illustrative avatars from randomuser.me. Those providers receive your IP address and user-agent information and apply their own privacy policies. We do not control them.',
-          'Listing photos and avatars are stored by Cloudinary. Basemap tiles come from the OpenStreetMap tile servers, with Esri as a fallback when those are unavailable; your browser requests tiles directly from those providers, which receive your IP address and user-agent information under their policies. When a listing city is not in our local table, the city and country are sent to the OpenStreetMap Nominatim service to obtain approximate coordinates; no account details are included.',
+          'ما نبيعوش ولا نكريوش المعطيات الشخصية وما نشاركوهاش مع وسطاء بيانات. مزوّد الإشهار الوحيد هو Google AdSense، ويستقبل بيانات غير حسب اختيارات موافقتك. المزوّدين الآخرين يخدمو حسب تعليماتنا ولازم يحمو البيانات اللي يعالجوها.',
+          'بعض الصفحات تحمّل تصاور من Unsplash وصور تمثيلية من randomuser.me. المزوّدين هذول يستقبلو عنوان IP متاعك ومعلومات الـ user-agent ويطبّقو سياسات الخصوصية متاعهم. ما نتحكّموش فيهم.',
+          'تصاور الإعلانات وصور البروفايل يخزّنهم Cloudinary. بلاطات الخريطة تجي من سيرفرات OpenStreetMap، مع Esri كبديل كيف ما تتوفرش؛ المتصفح متاعك يطلب البلاطات مباشرة من المزوّدين هذول، اللي يستقبلو عنوان IP متاعك ومعلومات الـ user-agent حسب سياساتهم. كيف مدينة إعلان ما تكونش في الجدول المحلي متاعنا، المدينة والبلد يتبعثو لخدمة OpenStreetMap Nominatim باش نجيبو إحداثيات تقريبية؛ ما فمّاش تفاصيل حساب.',
         ],
       },
       {
-        heading: '5. International transfers',
+        heading: '5. النقل خارج تونس',
         paragraphs: [
-          'We are established in the European Economic Area. Some of our providers, including Render, Google, MongoDB and Cloudinary, may process data in the United States or other countries outside the EEA.',
-          'Where data is transferred outside the EEA, we rely on the European Commission’s Standard Contractual Clauses and additional safeguards, and where applicable on the EU–US Data Privacy Framework for certified providers. You can ask us for a copy of the relevant safeguards at the contact address above.',
+          'احنا في تونس. بعض المزوّدين متاعنا، بما فيهم Render، Google، MongoDB وCloudinary، ينجمو يعالجو بيانات في الولايات المتحدة ولا بلدان أخرى خارج تونس.',
+          'قانون حماية المعطيات الشخصية التونسي ينظّم النقل خارج تونس ويطلب ترخيص من الهيئة الوطنية لحماية المعطيات الشخصية في الحالات اللي يحددها. نلتزمو نطلب الترخيص اللازم قبل النقل الدائم، ونوفّرو ضمانات مناسبة حسب ما يفرضه القانون. تنجم تطلب منّا معلومات على الضمانات المتوفرة على العنوان فوق.',
         ],
       },
       {
-        heading: '6. How long we keep data',
-        paragraphs: ['We keep personal data only as long as we need it:'],
+        heading: '6. قداش نحفظو البيانات',
+        paragraphs: ['نحفظو المعطيات الشخصية غير قد ما نحتاجوها:'],
         bullets: [
-          'Account, profile, listing, booking, message, review, favourite and notification data: while your account is active. After a verified deletion request, we delete or anonymise it within 30 days, unless we need it for a legal claim or a legal obligation.',
-          'Reports and moderation records: up to 2 years after the case is resolved, to prevent repeat abuse and to defend legal claims.',
-          'Email delivery logs: 90 days.',
-          'Email-verification and password-reset tokens: only a SHA-256 hash is stored; verification tokens expire after 24 hours and reset tokens after one hour, and both are deleted when used.',
-          'Server and security logs: generally up to 30 days. Our hosting provider may keep its own logs under its policies.',
-          'Backups: up to 30 days after deletion.',
-          'Records we must keep by law, such as tax or accounting records: for the period the law requires, which can be up to 7 years where applicable.',
-          'Aggregated or anonymised information that can no longer identify you: kept indefinitely for statistics and service improvement.',
+          'بيانات الحساب، البروفايل، الإعلان، الحجز، الرسالة، التقييم، المفضّلة والإشعار: ما دام حسابك نشط. بعد طلب حذف متحقّق، نحيّدوها ولا نخليوها مجهولة في 30 يوم، إلا إذا نحتاجوها لمطالبة قانونية ولا التزام قانوني.',
+          'البلاغات وسجلات الإشراف: حتى سنتين بعد حل القضية، باش نمنعو تكرار الإساءة وندافعو على مطالبات قانونية.',
+          'سجلات توصيل الإيميل: 90 يوم.',
+          'رموز تأكيد الإيميل وإعادة تعيين كلمة السر: نخزّنو غير hash SHA-256؛ رموز التأكيد تنتهي بعد 24 ساعة ورموز إعادة التعيين بعد ساعة، والاثنين يتحيّدو كيف يستعملو.',
+          'سجلات السيرفر والأمان: عادة حتى 30 يوم. مزوّد الاستضافة ينجم يحفظ سجلاتو حسب سياساتو.',
+          'النسخ الاحتياطية: حتى 30 يوم بعد الحذف.',
+          'السجلات اللي لازم نحفظوها قانونًا، كيف السجلات الضريبية والمحاسبية: للمدة اللي يفرضها القانون، اللي تنجم توصل 7 سنين كيف ينطبق.',
+          'المعلومات المجمّعة ولا المجهولة اللي ما عادش تنجم تعرّف بيك: تتحفظ بلا حدود للإحصائيات وتحسين الخدمة.',
         ],
         paragraphsAfter: [
-          'When a retention period ends, we delete or anonymise the data. Deletion from backups may take a little longer, and we may keep data where there is a legal hold or an active dispute.',
-          'Advertising data processed by Google is retained under Google’s own retention policies. Your advertising consent choice is managed by Google’s consent tooling and can be changed at any time.',
+          'كيف تنتهي مدة الحفظ، نحيّدو البيانات ولا نخليوها مجهولة. الحذف من النسخ الاحتياطية ينجم ياخذ شوية وقت، ونجمو نحفظو بيانات كيف فمّا حجز قانوني ولا خلاف نشط.',
+          'بيانات الإشهار اللي يعالجها Google تتحفظ حسب سياسات Google. اختيار موافقتك على الإشهار يدبّرو أدوات الموافقة متاع Google وتنجم تبدّلو وقت ما تحب.',
         ],
       },
       {
-        heading: '7. How we protect your data',
+        heading: '7. كيفاش نحميو بياناتك',
         paragraphs: [
-          'We use HTTPS/TLS for data in transit, bcrypt hashing for passwords, an httpOnly SameSite session cookie, signed session tokens, role-based access controls, least-privilege access for administrators, rate limiting and the security measures of our hosting and database providers.',
-          'No system is completely secure. Use a strong, unique password, keep it private, log out on shared devices, and tell us immediately if you suspect unauthorised access to your account.',
-          'If a personal data breach is likely to put your rights and freedoms at risk, we notify the Dutch Data Protection Authority within 72 hours where required and inform affected members without undue delay, explaining what happened and what you can do.',
+          'نستعملو HTTPS/TLS للبيانات في النقل، bcrypt لتشفير كلمات السر، كوكي جلسة httpOnly SameSite، رموز جلسة موقّعة، تحكّم في الوصول حسب الدور، أقل صلاحية للمسؤولين، تحديد معدّل الطلبات وإجراءات الأمان متاع مزوّدي الاستضافة وقاعدة البيانات.',
+          'ما فمّا نظام آمن 100%. استعمل كلمة سر قوية وفريدة، خلّيها سرية، اخرج من الأجهزة المشتركة، وعلّمنا دغيا إذا شكّيت في دخول غير مرخّص لحسابك.',
+          'إذا تسريب معطيات شخصية ينجم يعرّض حقوقك وحرياتك للخطر، نبلّغو الهيئة الوطنية لحماية المعطيات الشخصية في 72 ساعة كيف يلزم ونعلّمو الأعضاء المتأثرين بلا تأخير غير مبرّر، ونشرحو شنوّة صار وشنوّة تنجم تعمل.',
         ],
       },
       {
-        heading: '8. Your rights',
-        paragraphs: ['Under the GDPR you have the right to:'],
+        heading: '8. حقوقك',
+        paragraphs: ['حسب القانون التونسي عندك الحق:'],
         bullets: [
-          'access your personal data and receive information about how we process it;',
-          'rectify inaccurate or incomplete data;',
-          'erase your data (the right to be forgotten), subject to legal obligations and legal claims;',
-          'restrict processing while a dispute is being checked;',
-          'data portability: receive a structured, machine-readable copy of the data you provided, or have it transmitted where technically feasible;',
-          'object to processing based on our legitimate interests, including direct marketing (we do not send marketing emails);',
-          'withdraw consent at any time, without affecting processing that already took place; where advertising is enabled, you can withdraw advertising consent through “Privacy settings” in the footer or Google’s consent message;',
-          'not be subject to a decision based solely on automated processing that has legal or similarly significant effects (we do not make such decisions);',
-          'lodge a complaint with a supervisory authority.',
+          'توصل لمعطياتك الشخصية وتاخذ معلومات على كيفاش نعالجوها؛',
+          'تصحّح بيانات غالطة ولا ناقصة؛',
+          'تحيّد بياناتك، مع مراعاة الالتزامات القانونية والمطالبات القانونية؛',
+          'تحدّد المعالجة وقتاش تكون قضية تحت الفحص؛',
+          'تنقل بياناتك: تاخذ نسخة منظمة وقابلة للقراءة آليًا من البيانات اللي عطيتها، ولا تطلب نقلها كيف يسهّل تقنيًا؛',
+          'تعترض على المعالجة المبنية على مصالحنا المشروعة، بما فيه التسويق المباشر (ما نبعثوش إيميلات تسويق)؛',
+          'ترجع في موافقتك وقت ما تحب، بلا ما تأثر على المعالجة اللي صارت؛ كيف الإشهار مفعّل، تنجم ترجع في موافقة الإشهار من «إعدادات الخصوصية» في الفوتر ولا رسالة الموافقة متاع Google؛',
+          'ما تكونش موضوع قرار مبني غير على معالجة آلية اللي عندو أثر قانوني ولا أثر مشابه مهم (ما ناخذوش قرارات هكّا)؛',
+          'تقدّم شكوى للهيئة الوطنية لحماية المعطيات الشخصية (INPDP).',
         ],
         paragraphsAfter: [
-          `To exercise a right, email ${CONTACT_EMAIL} from your account address and tell us which right you want to use and what it concerns. We may ask you to verify your identity. We respond within one month, and may extend that by two months for complex requests with notice. Exercising your rights is free unless a request is manifestly unfounded or excessive.`,
-          'You can complain to the Dutch Data Protection Authority (Autoriteit Persoonsgegevens), PO Box 93374, 2509 AJ The Hague, Netherlands, at autoriteitpersoonsgegevens.nl, or to the supervisory authority in your country of residence. We would appreciate the chance to resolve the issue first.',
+          `باش تمارس حق، ابعث إيميل لـ ${CONTACT_EMAIL} من عنوان حسابك وقوللنا أي حق تحب تستعمل وشنوّة يخص. نجمو نطلبو منك تأكيد هويتك. نردّو في شهر، ونجمو نمدّدو شهرين للطلبات المعقّدة بإشعار. ممارسة حقوقك مجانية إلا إذا الطلب واضح بلا أساس ولا مبالغ فيه.`,
+          'تنجم تشكي للهيئة الوطنية لحماية المعطيات الشخصية (INPDP)، وتنجم تلقى معلومات التواصل في موقعها الرسمي. نفضّلو نعطوك فرصة نحلّو المشكل الأول.',
         ],
       },
       {
-        heading: '9. Children',
+        heading: '9. الصغار',
         paragraphs: [
-          'HobbyShare is for people aged 18 and over. We do not knowingly collect personal data from children. If you believe a minor has created an account, email us and we will delete the account and its data promptly. If you are under 18, please do not use HobbyShare.',
+          'HobbyShare للناس اللي عمرهم 18 سنة وأكثر. ما نجمعوش بمعرفة معطيات شخصية من صغار. إذا تعتقد اللي قاصر عمل حساب، ابعثلنا إيميل ونحيّدو الحساب وبياناتو دغيا. إذا عمرك أقل من 18، ما تستعملش HobbyShare.',
         ],
       },
       {
-        heading: '10. Cookies and local storage',
+        heading: '10. الكوكيز والتخزين المحلي',
         paragraphs: [
-          'We use one essential cookie to keep you signed in and browser local storage for your display currency. Where advertising is enabled, Google AdSense may set advertising cookies on listing pages, subject to the choices you make in Google’s certified consent message. The cookie policy explains what is stored and how to change your choice.',
+          'نستعملو كوكي ضروري واحد باش تبقى داخل بحسابك وتخزين محلي في المتصفح لعملة العرض. كيف الإشهار مفعّل، Google AdSense ينجم يحطّ كوكيز إشهار في صفحات الإعلانات، حسب الاختيارات اللي تعملها في رسالة الموافقة متاع Google. سياسة الكوكيز تشرح شنوّة يتخزّن وكيفاش تبدّل اختيارك.',
         ],
       },
       {
-        heading: '11. Changes to this policy',
+        heading: '11. تغييرات السياسة',
         paragraphs: [
-          'We may update this policy to reflect changes in law, our providers or our features. For material changes, we notify you by email or in-app before the new policy takes effect. The date at the top of this page shows the last update, and previous versions are available on request.',
-          'Where the law requires consent for a new use of your data, we ask for it separately and you can refuse or withdraw it.',
+          'نجمو نحدّثو السياسة هذي باش نعكسو تغييرات في القانون، المزوّدين ولا الميزات. للتغييرات المهمة، نعلّموك بالإيميل ولا في التطبيق قبل ما تدخل السياسة الجديدة حيّز التنفيذ. التاريخ فوق الصفحة يبيّن آخر تحديث، والنسخ القديمة متوفرة عند الطلب.',
+          'كيف القانون يفرض موافقة على استعمال جديد لبياناتك، نطلبوها بوحدها وتنجم ترفضها ولا ترجع فيها.',
         ],
       },
       {
-        heading: '12. Contact',
+        heading: '12. التواصل',
         paragraphs: [
-          `Privacy questions and requests: ${CONTACT_EMAIL}. We aim to respond within one month. For security concerns, use the same address with “Security” in the subject line.`,
+          `أسئلة الخصوصية والطلبات: ${CONTACT_EMAIL}. نهدفوا نردّو في شهر. لمسائل الأمان، استعمل نفس العنوان مع «Security» في الموضوع.`,
         ],
       },
     ],
   },
   '/cookies': {
-    eyebrow: 'Legal',
-    title: 'Cookie policy',
+    eyebrow: 'قانوني',
+    title: 'سياسة الكوكيز',
     updated: UPDATED,
     intro:
-      'HobbyShare keeps cookies to a minimum. We use one essential first-party cookie to keep you signed in and local storage for your currency. Where advertising is enabled, Google AdSense may set advertising cookies on listing pages, subject to your consent choices.',
+      'HobbyShare يخلّي الكوكيز في الحد الأدنى. نستعملو كوكي أول ضروري واحد باش تبقى داخل بحسابك وتخزين محلي لعملة العرض. كيف الإشهار مفعّل، Google AdSense ينجم يحطّ كوكيز إشهار في صفحات الإعلانات، حسب اختيارات موافقتك.',
     sections: [
       {
-        heading: '1. What cookies and local storage are',
+        heading: '1. شنوّة الكوكيز والتخزين المحلي',
         paragraphs: [
-          'Cookies are small files that a website stores in your browser. Local storage is similar, but it keeps data in your browser without sending it with every request. We use both to run HobbyShare and, where advertising is enabled, to show ads in line with your consent choices.',
+          'الكوكيز ملفات صغيرة يحفظها موقع في المتصفح متاعك. التخزين المحلي يشبهو، أما يحفظ البيانات في المتصفح بلا ما تتبعث مع كل طلب. نستعملو الاثنين باش نشغّلو HobbyShare، وكيف الإشهار مفعّل، باش نعرضو إشهار حسب اختيارات موافقتك.',
         ],
       },
       {
-        heading: '2. The essential cookie we use',
-        paragraphs: ['HobbyShare sets a single first-party cookie:'],
+        heading: '2. الكوكي الضروري اللي نستعملو',
+        paragraphs: ['HobbyShare يحطّ كوكي أول واحد:'],
         bullets: [
-          'hs_token — a signed session token that keeps you logged in. It is httpOnly (not readable by JavaScript), SameSite=Lax, Secure on HTTPS, and expires after 7 days or when you log out. It is strictly necessary to provide the service.',
+          'hs_token — رمز جلسة موقّع يخلّيك داخل بحسابك. httpOnly (ما ينجمش JavaScript يقراه)، SameSite=Lax، Secure على HTTPS، وينتهي بعد 7 أيام ولا كيف تخرج. ضروري بشكل صارم باش نوفّرو الخدمة.',
         ],
         paragraphsAfter: [
-          'Because this cookie is strictly necessary, it is set without asking for consent. If you block it, you cannot log in or use your account.',
+          'حيت الكوكي هذا ضروري بشكل صارم، يتحطّ بلا ما نطلبو موافقة. إذا تعرقلو، ما تنجمش تدخل ولا تستعمل حسابك.',
         ],
       },
       {
-        heading: '3. Local storage',
-        paragraphs: ['We store this preference on your device:'],
+        heading: '3. التخزين المحلي',
+        paragraphs: ['نحفظو التفضيل هذا في جهازك:'],
         bullets: [
-          'hs_currency — your chosen display currency. The app reads it to show prices in that currency. It stays on your device until you clear it and is not shared with third parties.',
+          'hs_currency — عملة العرض اللي اخترتها. التطبيق يقراه باش يبيّن الأسعار بالعملة هذي. يبقى في جهازك حتى تمسحو وما يتشاركش مع أطراف ثالثة.',
         ],
         paragraphsAfter: [
-          'This preference is stored because you chose a display currency. No other local-storage keys are used.',
+          'التفضيل هذا يتحفظ حيت انتَ اخترت عملة العرض. ما نستعملوش مفاتيح تخزين محلي أخرى.',
         ],
       },
       {
-        heading: '4. Advertising cookies and consent',
+        heading: '4. كوكيز الإشهار والموافقة',
         paragraphs: [
-          'On listing detail pages, where advertising is enabled, we load Google AdSense. For visitors in the EEA and UK, Google shows a certified consent message before using advertising cookies or personalized advertising. Google may process your IP address, device and browser information, approximate location, the page URL and your interactions with ads to serve and measure them. We do not control Google’s cookies.',
-          'You can accept, reject or customise advertising cookies in Google’s consent message. Your choice is remembered by Google’s consent tooling. To change it later, use “Privacy settings” in the footer where available, or the privacy settings link in Google’s message. If you do not consent, Google does not use advertising cookies or personalized advertising for you; ads may be limited or not shown.',
-          'Google and its partners may use advertising cookies to show ads based on your visits to this and other websites. You can also opt out of personalized advertising in Google Ads Settings at adssettings.google.com, or manage cookies in your browser. Opting out may make ads non-personalized rather than removing them.',
-          'We do not use Google Analytics, social plugins, affiliate trackers or browser fingerprinting.',
+          'في صفحات تفاصيل الإعلانات، كيف الإشهار مفعّل، نحمّلو Google AdSense. للزوار في المنطقة الاقتصادية الأوروبية والمملكة المتحدة، Google يبيّن رسالة موافقة معتمدة قبل استعمال كوكيز الإشهار ولا الإشهار المخصّص. Google ينجم يعالج عنوان IP متاعك، معلومات الجهاز والمتصفح، البلاصة التقريبية، رابط الصفحة وتفاعلاتك مع الإشهار باش يقدّمهم ويقيسهم. ما نتحكّموش في كوكيز Google.',
+          'تنجم تقبل، ترفض ولا تخصّص كوكيز الإشهار في رسالة الموافقة متاع Google. اختيارك يتحفظ في أدوات الموافقة متاع Google. باش تبدّلو بعد، استعمل «إعدادات الخصوصية» في الفوتر كيف ما تتوفر، ولا رابط إعدادات الخصوصية في رسالة Google. إذا ما توافقتش، Google ما يستعملش كوكيز الإشهار ولا الإشهار المخصّص ليك؛ الإشهار ينجم يكون محدود ولا ما يظهرش.',
+          'Google وشركاؤه ينجمو يستعملو كوكيز الإشهار باش يعرضو إشهار مبني على زياراتك للموقع هذا ومواقع أخرى. تنجم زادة تختار ما تحبش الإشهار المخصّص في إعدادات إعلانات Google على adssettings.google.com، ولا تدبّر الكوكيز في المتصفح متاعك. الاختيار هذا ينجم يخلّي الإشهار غير مخصّص بدل ما يتحيّد.',
+          'ما نستعملوش Google Analytics، إضافات اجتماعية، متتبّعات أفلييت ولا بصمة متصفح.',
         ],
       },
       {
-        heading: '5. Other third-party content',
+        heading: '5. محتوى طرف ثالث آخر',
         paragraphs: [
-          'Some pages load photos from Unsplash, illustrative avatars from randomuser.me and map tiles from OpenStreetMap or, as a fallback, Esri. Those requests go to the providers’ servers, which receive your IP address and user-agent information and may set their own cookies under their policies. We do not control those cookies. If you prefer, block third-party images and map tiles in your browser; the rest of the site still works.',
+          'بعض الصفحات تحمّل تصاور من Unsplash، صور تمثيلية من randomuser.me وبلاطات خريطة من OpenStreetMap ولا، كبديل، Esri. الطلبات هذي تمشي لسيرفرات المزوّدين، اللي يستقبلو عنوان IP متاعك ومعلومات الـ user-agent ونجمو يحطّو كوكيز متاعهم حسب سياساتهم. ما نتحكّموش في الكوكيز هذي. إذا تحب، عرقل تصاور وبلاطات الخريطة متاع طرف ثالث في المتصفح؛ باقي الموقع يخدم.',
         ],
       },
       {
-        heading: '6. Managing cookies and local storage',
+        heading: '6. كيفاش تدبّر الكوكيز والتخزين المحلي',
         paragraphs: [
-          'You can view, delete and block cookies and clear local storage in your browser settings. Clearing hs_token logs you out. Clearing hs_currency resets your display currency to EUR. Blocking the essential cookie prevents login.',
-          'Use “Privacy settings” in the footer (shown when advertising is enabled) or the privacy settings link in Google’s consent message to change your advertising choice at any time. To remove cookies Google may already have set, clear them in your browser or use Google Ads Settings.',
+          'تنجم تشوف، تحيّد وتعرقل الكوكيز وتمسح التخزين المحلي في إعدادات المتصفح. مسح hs_token يخرّجك. مسح hs_currency يرجّع عملة العرض للدينار التونسي. عرقل الكوكي الضروري يمنع الدخول.',
+          'استعمل «إعدادات الخصوصية» في الفوتر (تظهر كيف الإشهار مفعّل) ولا رابط إعدادات الخصوصية في رسالة Google باش تبدّل اختيار الإشهار وقت ما تحب. باش تحيّد كوكيز Google اللي تنجم تكون تحطّت، امسحهم في المتصفح ولا استعمل إعدادات إعلانات Google.',
         ],
       },
       {
-        heading: '7. Changes and contact',
+        heading: '7. التغييرات والتواصل',
         paragraphs: [
-          `We will update this policy if our use of cookies changes, and we will notify you of material changes and ask for consent again where required. Questions about cookies or privacy: ${CONTACT_EMAIL}.`,
+          `باش نحدّثو السياسة هذي إذا تبدّل استعمالنا للكوكيز، ونعلّموك على التغييرات المهمة ونطلب موافقة جديدة كيف يلزم. أسئلة على الكوكيز ولا الخصوصية: ${CONTACT_EMAIL}.`,
         ],
       },
     ],
@@ -432,10 +432,10 @@ export default function Legal() {
     title: `${content.title} · HobbyShare`,
     description:
       pathname === '/terms'
-        ? 'The rules for renting and listing gear on HobbyShare.'
+        ? 'القواعد لكراء ونشر الحوايج في HobbyShare.'
         : pathname === '/privacy'
-          ? 'How HobbyShare collects, uses and protects your personal data.'
-          : 'The cookies and similar technologies used by HobbyShare.',
+          ? 'كيفاش يجمع HobbyShare بياناتك الشخصية ويستعملها ويحميها.'
+          : 'الكوكيز والتقنيات المشابهة اللي يستعملها HobbyShare.',
   });
 
   return (
@@ -445,7 +445,7 @@ export default function Legal() {
           to="/"
           className="inline-flex items-center gap-2 text-xs font-medium text-muted transition hover:text-ink"
         >
-          <ArrowLeft size={14} /> Back to HobbyShare
+          <ArrowRight size={14} /> رجّع لـ HobbyShare
         </Link>
 
         <div className="mt-6 flex items-center gap-3">
@@ -460,7 +460,7 @@ export default function Legal() {
           </div>
         </div>
 
-        <p className="mt-2 text-xs text-muted">Last updated {content.updated}</p>
+        <p className="mt-2 text-xs text-muted">آخر تحديث {content.updated}</p>
 
         <div className="mt-6 flex flex-wrap gap-2">
           {LEGAL_LINKS.map((item) => (
@@ -505,7 +505,7 @@ export default function Legal() {
 
         <div className="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-line pt-6">
           <p className="text-xs leading-6 text-muted">
-            Questions about these policies? Email{' '}
+            عندك سؤال على السياسات؟ اكتبلنا على{' '}
             <a
               href={`mailto:${CONTACT_EMAIL}`}
               className="font-medium text-ink underline underline-offset-2"
@@ -515,7 +515,7 @@ export default function Legal() {
             .
           </p>
           <Link to="/explore" className={buttonClass('dark', 'sm')}>
-            Explore gear
+            قلّب على حوايج
           </Link>
         </div>
       </div>

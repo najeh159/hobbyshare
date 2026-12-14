@@ -10,7 +10,7 @@ export default function HandoverChecklist({ booking, role = 'renter', onChanged 
   const items = HANDOVER_CHECKLISTS[role] || [];
   const done = booking?.handover?.[role] || {};
   const completed = items.filter((item) => done[item.key]).length;
-  const label = role === 'owner' ? 'Your handover checklist' : 'Your pick-up checklist';
+  const label = role === 'owner' ? 'قائمة التسليم متاعك' : 'قائمة الاستلام متاعك';
 
   async function toggle(item) {
     if (busy) return;
@@ -53,7 +53,7 @@ export default function HandoverChecklist({ booking, role = 'renter', onChanged 
                 type="button"
                 onClick={() => toggle(item)}
                 disabled={Boolean(busy)}
-                className="flex w-full items-start gap-2.5 rounded-xl px-1 py-2 text-left transition hover:bg-surface/70 disabled:opacity-60"
+                className="flex w-full items-start gap-2.5 rounded-xl px-1 py-2 text-start transition hover:bg-surface/70 disabled:opacity-60"
                 aria-pressed={checked}
               >
                 <span
@@ -81,8 +81,7 @@ export default function HandoverChecklist({ booking, role = 'renter', onChanged 
       </ul>
 
       <p className="mt-1 border-t border-line/60 pt-2 text-[10px] leading-4 text-muted">
-        Each side ticks their own list. This is a shared record of what was agreed, not a contract
-        and not proof of condition.
+        كل طرف يعمّر قائمته. هذا سجل مشترك على اللي اتفقنا عليه، ماشي عقد وماشي إثبات حالة.
       </p>
     </details>
   );

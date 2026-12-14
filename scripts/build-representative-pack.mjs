@@ -16,7 +16,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 
 const city = process.env.PACK_CITY || 'Lisbon';
 const countryCode = (process.env.PACK_COUNTRY || 'PT').toUpperCase();
-const currency = process.env.PACK_CURRENCY || 'EUR';
+const currency = process.env.PACK_CURRENCY || 'TND';
 const outFile = process.env.PACK_OUT || 'content/listings.json';
 
 const photos = JSON.parse(readFileSync('content/photo-candidates.json', 'utf8'));
@@ -193,7 +193,6 @@ const items = [
   ],
   [
     'All-mountain skis, freshly waxed',
-    'Snow Sports',
     24,
     'Good',
     'skis-real',

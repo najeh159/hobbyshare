@@ -24,13 +24,13 @@ export default function ReviewModal({ open, booking, role = 'renter', onClose, o
 
   async function handleSubmit() {
     if (comment.trim().length < 4) {
-      setError('Write a few words about the rental.');
+      setError('اكتب كلمات على الكراء.');
       return;
     }    setSubmitting(true);
     setError('');
     try {
       await api.post('/reviews', { bookingId: booking.id, rating, comment: comment.trim() });
-      toast.success('Thanks — your review is live.');
+      toast.success('شكرا — تقييمك تنشر.');
       onSubmitted?.();
       onClose?.();
     } catch (submitError) {
@@ -45,15 +45,15 @@ export default function ReviewModal({ open, booking, role = 'renter', onClose, o
     <Modal
       open={open}
       onClose={onClose}
-      title={role === 'owner' ? 'Review the renter' : 'Review the owner'}
+      title={role === 'owner' ? 'قيّم المستأجر' : 'قيّم صاحب الحاجة'}
       description={booking?.listing?.title}
       footer={
         <>
           <Button variant="ghost" onClick={onClose}>
-            Cancel
+            الغي
           </Button>
           <Button loading={submitting} onClick={handleSubmit}>
-            Publish review
+            انشر التقييم
           </Button>
         </>
       }
@@ -69,7 +69,7 @@ export default function ReviewModal({ open, booking, role = 'renter', onClose, o
               onMouseEnter={() => setHover(star)}
               onMouseLeave={() => setHover(0)}
               className="rounded-full p-1 transition hover:scale-110"
-              aria-label={`${star} star${star === 1 ? '' : 's'}`}
+              aria-label={`${star} نجوم`}
             >
               <Star
                 size={30}
@@ -82,18 +82,18 @@ export default function ReviewModal({ open, booking, role = 'renter', onClose, o
       </div>
       <p className="text-center text-xs text-muted">
         {rating === 5
-          ? 'Excellent'
+          ? 'ممتاز'
           : rating === 4
-            ? 'Great'
+            ? 'باهي برشة'
             : rating === 3
-              ? 'Good'
+              ? 'باهي'
               : rating === 2
-                ? 'Fair'
-                : 'Poor'}
+                ? 'مقبول'
+                : 'ضعيف'}
       </p>
 
       <label htmlFor="review-comment" className="mt-5 block text-sm font-medium">
-        {role === 'owner' ? 'How was this rental?' : 'Your experience'}
+        {role === 'owner' ? 'كيفاش كان الكراء؟' : 'تجربتك'}
       </label>
       <Textarea
         id="review-comment"
@@ -104,14 +104,14 @@ export default function ReviewModal({ open, booking, role = 'renter', onClose, o
         }}
         placeholder={
           role === 'owner'
-            ? 'Was the item returned on time and in good condition? How was the communication?'
-            : 'How was the gear, the handover and the owner’s communication?'
+            ? 'رجعت الحاجة في وقتها وفي حالة مليحة؟ كيفاش كان التواصل؟'
+            : 'كيفاش كانت الحاجة، التسليم والتواصل مع صاحبها؟'
         }
         className="mt-2"
         maxLength={600}
       />
       <div className="mt-1 flex justify-between text-xs text-muted">
-        <span>{error ? <span className="text-danger">{error}</span> : 'Reviews are public.'}</span>
+        <span>{error ? <span className="text-danger">{error}</span> : 'التقييمات علنية.'}</span>
         <span>{comment.length}/600</span>
       </div>
     </Modal>

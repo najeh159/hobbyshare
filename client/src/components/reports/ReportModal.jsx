@@ -27,7 +27,7 @@ export default function ReportModal({ open, onClose, targetType, targetId, targe
     setError('');
     try {
       await api.post('/reports', { targetType, targetId, reason, details });
-      toast.success('Thanks — our team will review this report.');
+      toast.success('شكرا — الفريق باش يراجع البلاغ.');
       onClose();
     } catch (submitError) {
       setError(submitError.message);
@@ -40,22 +40,22 @@ export default function ReportModal({ open, onClose, targetType, targetId, targe
     <Modal
       open={open}
       onClose={busy ? () => {} : onClose}
-      title="Report a concern"
-      description={targetLabel ? `Reporting: ${targetLabel}` : 'Help keep HobbyShare safe.'}
+      title="بلّغ على مشكل"
+      description={targetLabel ? `بلاغ على: ${targetLabel}` : 'عاون باش يبقى HobbyShare آمن.'}
       size="sm"
       footer={
         <>
           <Button variant="ghost" onClick={onClose} disabled={busy}>
-            Cancel
+            الغي
           </Button>
           <Button variant="danger" icon={Flag} loading={busy} onClick={submit}>
-            Submit report
+            ابعث البلاغ
           </Button>
         </>
       }
     >
       <div className="space-y-4">
-        <Field label="What is the issue?" htmlFor="report-reason" required>
+        <Field label="شنوّة المشكل؟" htmlFor="report-reason" required>
           <Select
             id="report-reason"
             value={reason}
@@ -70,9 +70,9 @@ export default function ReportModal({ open, onClose, targetType, targetId, targe
         </Field>
 
         <Field
-          label="Details"
+          label="التفاصيل"
           htmlFor="report-details"
-          hint="Optional, but useful for our moderation team."
+          hint="اختياري، أما يعاون فريق الإشراف."
         >
           <Textarea
             id="report-details"
@@ -80,7 +80,7 @@ export default function ReportModal({ open, onClose, targetType, targetId, targe
             value={details}
             maxLength={600}
             onChange={(event) => setDetails(event.target.value)}
-            placeholder="Tell us what happened…"
+            placeholder="قوللنا شنوّة صار…"
           />
         </Field>
 
@@ -89,8 +89,7 @@ export default function ReportModal({ open, onClose, targetType, targetId, targe
         )}
 
         <p className="rounded-xl bg-bone/70 px-3 py-2 text-[11px] leading-5 text-muted">
-          False reports can lead to account restrictions. Reports are private and reviewed by a
-          moderator.
+          البلاغات الكاذبة تنجم تسدّ الحساب. البلاغات خاصة ويراجعها مشرف.
         </p>
       </div>
     </Modal>

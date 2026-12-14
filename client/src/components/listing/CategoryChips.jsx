@@ -2,7 +2,10 @@ import { useCategories } from '../../context/CategoryContext.jsx';
 
 export default function CategoryChips({ value = '', onChange, className = '' }) {
   const { categories } = useCategories();
-  const items = [{ value: '', label: 'All gear' }, ...categories.map((c) => ({ value: c.value, label: c.value }))];
+  const items = [
+    { value: '', label: 'كل الحوايج' },
+    ...categories.map((c) => ({ value: c.value, label: c.label || c.value })),
+  ];
   return (
     <div className={`no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1 pb-1 ${className}`}>
       {items.map((item) => {

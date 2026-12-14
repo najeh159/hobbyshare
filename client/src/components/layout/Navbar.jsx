@@ -14,7 +14,6 @@ import {
 } from 'lucide-react';
 import Logo from '../ui/Logo.jsx';
 import Avatar from '../ui/Avatar.jsx';
-import CurrencySelect from '../ui/CurrencySelect.jsx';
 import NotificationBell from '../notifications/NotificationBell.jsx';
 import { buttonClass } from '../ui/Button.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
@@ -52,10 +51,10 @@ export default function Navbar() {
   async function handleLogout() {
     try {
       await logout();
-      toast.success('You are logged out. See you soon.');
+      toast.success('خرجت. نراك قريب.');
       navigate('/');
     } catch {
-      toast.error('Could not log out. Please try again.');
+      toast.error('ما نجّمناش نخرّجوك. عاود المحاولة.');
     }
   }
 
@@ -67,17 +66,17 @@ export default function Navbar() {
         <div className="container-page flex h-[72px] items-center justify-between gap-4">
           <Logo />
 
-          <nav className="hidden items-center gap-7 lg:flex" aria-label="Main navigation">
+          <nav className="hidden items-center gap-7 lg:flex" aria-label="التنقّل الرئيسي">
             <Link
               to="/explore"
               className={`text-sm font-medium transition hover:text-ink ${
                 location.pathname === '/explore' ? 'text-ink' : 'text-muted'
               }`}
             >
-              Explore
+              استكشف
             </Link>
             <Link to="/#how-it-works" className="text-sm font-medium text-muted transition hover:text-ink">
-              How it works
+              كيفاش يخدم
             </Link>
             <Link
               to="/guides"
@@ -85,21 +84,17 @@ export default function Navbar() {
                 location.pathname.startsWith('/guides') ? 'text-ink' : 'text-muted'
               }`}
             >
-              Guides
+              أدلّة
             </Link>
             <Link
               to="/explore?sort=newest"
               className="text-sm font-medium text-muted transition hover:text-ink"
             >
-              New this week
+              جديد السيمانة
             </Link>
           </nav>
 
           <div className="flex items-center gap-2 sm:gap-3">
-            <div className="hidden md:block">
-              <CurrencySelect />
-            </div>
-
             <NotificationBell />
 
             <Link
@@ -107,7 +102,7 @@ export default function Navbar() {
               className={buttonClass('outline', 'sm', 'hidden md:inline-flex')}
             >
               <Plus size={15} />
-              List your gear
+              كرّي حوايجك
             </Link>
 
             {loading ? (
@@ -117,7 +112,7 @@ export default function Navbar() {
                 <button
                   type="button"
                   onClick={() => setMenuOpen((open) => !open)}
-                  className="flex items-center gap-2 rounded-full border border-line bg-white/70 p-1 pr-2.5 transition hover:border-ink/20 hover:shadow-sm"
+                  className="flex items-center gap-2 rounded-full border border-line bg-white/70 p-1 pe-2.5 transition hover:border-ink/20 hover:shadow-sm"
                   aria-expanded={menuOpen}
                   aria-haspopup="menu"
                 >
@@ -129,7 +124,7 @@ export default function Navbar() {
                 {menuOpen && (
                   <div
                     role="menu"
-                    className="absolute right-0 mt-2 w-60 overflow-hidden rounded-2xl border border-line bg-surface p-2 shadow-lift animate-pop-in"
+                    className="absolute end-0 mt-2 w-60 overflow-hidden rounded-2xl border border-line bg-surface p-2 shadow-lift animate-pop-in"
                   >
                     <div className="border-b border-line/70 px-3 py-2.5">
                       <p className="truncate text-sm font-semibold">{user.name}</p>
@@ -140,28 +135,28 @@ export default function Navbar() {
                       className="mt-1 flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm transition hover:bg-bone"
                       role="menuitem"
                     >
-                      <LayoutDashboard size={16} /> Dashboard
+                      <LayoutDashboard size={16} /> لوحتي
                     </Link>
                     <Link
                       to={`/profile/${user.id}`}
                       className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm transition hover:bg-bone"
                       role="menuitem"
                     >
-                      <UserRound size={16} /> My profile
+                      <UserRound size={16} /> بروفايلي
                     </Link>
                     <Link
                       to="/dashboard?tab=saved"
                       className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm transition hover:bg-bone"
                       role="menuitem"
                     >
-                      <Heart size={16} /> Saved gear
+                      <Heart size={16} /> المفضّلة
                     </Link>
                     <Link
                       to="/notifications"
                       className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm transition hover:bg-bone"
                       role="menuitem"
                     >
-                      <Bell size={16} /> Notifications
+                      <Bell size={16} /> إشعارات
                     </Link>
                     {(user.role === 'admin' || user.role === 'owner') && (
                       <Link
@@ -169,7 +164,7 @@ export default function Navbar() {
                         className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm transition hover:bg-bone"
                         role="menuitem"
                       >
-                        <ShieldCheck size={16} /> Admin console
+                        <ShieldCheck size={16} /> الإدارة
                       </Link>
                     )}
                     <button
@@ -178,7 +173,7 @@ export default function Navbar() {
                       className="mt-1 flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm text-danger transition hover:bg-danger-soft"
                       role="menuitem"
                     >
-                      <LogOut size={16} /> Log out
+                      <LogOut size={16} /> اخرج
                     </button>
                   </div>
                 )}
@@ -189,10 +184,10 @@ export default function Navbar() {
                   to="/login"
                   className="hidden rounded-full px-3 py-2 text-sm font-medium text-ink transition hover:bg-ink/[0.05] sm:block"
                 >
-                  Log in
+                  دخول
                 </Link>
                 <Link to="/signup" className={buttonClass('primary', 'sm')}>
-                  Join free
+                  سجّل مجانًا
                 </Link>
               </>
             )}
@@ -228,25 +223,25 @@ export default function Navbar() {
                 to="/explore"
                 className="rounded-2xl px-3 py-3.5 font-display text-2xl font-semibold transition hover:bg-white"
               >
-                Explore gear
+                استكشف الحوايج
               </Link>
               <Link
                 to="/#how-it-works"
                 className="rounded-2xl px-3 py-3.5 font-display text-2xl font-semibold transition hover:bg-white"
               >
-                How it works
+                كيفاش يخدم
               </Link>
               <Link
                 to="/guides"
                 className="rounded-2xl px-3 py-3.5 font-display text-2xl font-semibold transition hover:bg-white"
               >
-                Guides
+                أدلّة
               </Link>
               <Link
                 to="/create-listing"
                 className="rounded-2xl px-3 py-3.5 font-display text-2xl font-semibold transition hover:bg-white"
               >
-                List your gear
+                كرّي حوايجك
               </Link>
             </nav>
 
@@ -258,32 +253,32 @@ export default function Navbar() {
                   to="/dashboard"
                   className="flex items-center gap-3 rounded-2xl px-3 py-3 text-[15px] font-medium transition hover:bg-white"
                 >
-                  <LayoutDashboard size={18} /> Dashboard
+                  <LayoutDashboard size={18} /> لوحتي
                 </Link>
                 <Link
                   to={`/profile/${user.id}`}
                   className="flex items-center gap-3 rounded-2xl px-3 py-3 text-[15px] font-medium transition hover:bg-white"
                 >
-                  <UserRound size={18} /> My profile
+                  <UserRound size={18} /> بروفايلي
                 </Link>
                 <Link
                   to="/dashboard?tab=saved"
                   className="flex items-center gap-3 rounded-2xl px-3 py-3 text-[15px] font-medium transition hover:bg-white"
                 >
-                  <Heart size={18} /> Saved gear
+                  <Heart size={18} /> المفضّلة
                 </Link>
                 <Link
                   to="/notifications"
                   className="flex items-center gap-3 rounded-2xl px-3 py-3 text-[15px] font-medium transition hover:bg-white"
                 >
-                  <Bell size={18} /> Notifications
+                  <Bell size={18} /> إشعارات
                 </Link>
                 {(user.role === 'admin' || user.role === 'owner') && (
                   <Link
                     to="/admin"
                     className="flex items-center gap-3 rounded-2xl px-3 py-3 text-[15px] font-medium transition hover:bg-white"
                   >
-                    <ShieldCheck size={18} /> Admin console
+                    <ShieldCheck size={18} /> الإدارة
                   </Link>
                 )}
                 <button
@@ -291,28 +286,28 @@ export default function Navbar() {
                   onClick={handleLogout}
                   className="flex w-full items-center gap-3 rounded-2xl px-3 py-3 text-[15px] font-medium text-danger transition hover:bg-danger-soft"
                 >
-                  <LogOut size={18} /> Log out
+                  <LogOut size={18} /> اخرج
                 </button>
               </div>
             ) : (
               <div className="grid grid-cols-2 gap-3">
                 <Link to="/login" className={buttonClass('outline', 'lg')}>
-                  Log in
+                  دخول
                 </Link>
                 <Link to="/signup" className={buttonClass('primary', 'lg')}>
-                  Join free
+                  سجّل مجانًا
                 </Link>
               </div>
             )}
 
             <div className="mt-8 flex items-center justify-between rounded-2xl border border-line bg-white/70 px-4 py-3">
-              <span className="text-sm font-medium">Display currency</span>
+              <span className="text-sm font-medium">عملة العرض</span>
               <CurrencySelect />
             </div>
 
             <p className="mt-8 text-xs leading-5 text-muted">
-              HobbyShare is a peer-to-peer rental marketplace for Europe. Prices are converted at
-              indicative rates; payment is arranged directly between members.
+              HobbyShare سوق تونسي بين الناس لكراء حوايج الهوايات. الأسعار بالدينار التونسي، والدفع
+              والضمانة يتّفقو عليهم الأعضاء مباشرة وقت التسليم.
             </p>
           </div>
         </div>

@@ -22,15 +22,15 @@ export default function ResetPassword() {
     event.preventDefault();
     setError('');
     if (!token) {
-      setError('This reset link is missing its token. Request a new email.');
+      setError('رابط التغيير ناقص. اطلب إيميل جديد.');
       return;
     }
     if (password.length < 8) {
-      setError('Use at least 8 characters.');
+      setError('استعمل 8 حروف على الأقل.');
       return;
     }
     if (password !== confirm) {
-      setError('The two passwords do not match.');
+      setError('كلمتين السر ما يتطابقوش.');
       return;
     }
     setSubmitting(true);
@@ -48,15 +48,15 @@ export default function ResetPassword() {
 
   return (
     <AuthLayout
-      eyebrow="Choose a new password"
-      title="Get back into your account."
-      subtitle="Pick something at least 8 characters long. All existing sessions will be signed out."
+      eyebrow="اختار كلمة سر جديدة"
+      title="ارجع لحسابك."
+      subtitle="اختار حاجة 8 حروف على الأقل. كل الجلسات الموجودة تتسدّ."
       image="https://images.unsplash.com/photo-1510915361894-db8b60106cb1?auto=format&fit=crop&w=1000&q=80"
       footer={
         <>
-          Need a fresh link?{' '}
+          تحتاج رابط جديد؟{' '}
           <Link to="/forgot-password" className="font-semibold text-ink underline-offset-4 hover:underline">
-            Request another
+            اطلب واحد آخر
           </Link>
         </>
       }
@@ -64,12 +64,12 @@ export default function ResetPassword() {
       {done ? (
         <div className="rounded-3xl border border-line bg-bone/40 p-6 text-center">
           <CheckCircle2 size={32} className="mx-auto text-lime" />
-          <h2 className="mt-3 font-display text-xl font-semibold">Password updated</h2>
+          <h2 className="mt-3 font-display text-xl font-semibold">كلمة السر تبدّلت</h2>
           <p className="mt-2 text-sm leading-6 text-muted">
-            You can now log in with your new password. Existing sessions have been signed out.
+            تنجم توّا تدخل بكلمة السر الجديدة. الجلسات القديمة تسدّت.
           </p>
           <Link to="/login" className={buttonClass('dark', 'md', 'mt-5')}>
-            Log in
+            دخول
           </Link>
         </div>
       ) : (
@@ -80,7 +80,7 @@ export default function ResetPassword() {
             </p>
           )}
 
-          <Field label="New password" htmlFor="reset-password" hint="At least 8 characters." required>
+          <Field label="كلمة سر جديدة" htmlFor="reset-password" hint="8 حروف على الأقل." required>
             <div className="relative">
               <Input
                 id="reset-password"
@@ -91,21 +91,21 @@ export default function ResetPassword() {
                   setPassword(event.target.value);
                   setError('');
                 }}
-                placeholder="Choose a new password"
-                className="pr-12"
+                placeholder="اختار كلمة سر جديدة"
+                className="pe-12"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword((visible) => !visible)}
-                className="absolute right-3 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-full text-muted transition hover:bg-bone hover:text-ink"
-                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                className="absolute end-3 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-full text-muted transition hover:bg-bone hover:text-ink"
+                aria-label={showPassword ? 'خبّي كلمة السر' : 'ورّي كلمة السر'}
               >
                 {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
               </button>
             </div>
           </Field>
 
-          <Field label="Confirm password" htmlFor="reset-confirm" required>
+          <Field label="أكّد كلمة السر" htmlFor="reset-confirm" required>
             <Input
               id="reset-confirm"
               type={showPassword ? 'text' : 'password'}
@@ -115,12 +115,12 @@ export default function ResetPassword() {
                 setConfirm(event.target.value);
                 setError('');
               }}
-              placeholder="Repeat your new password"
+              placeholder="عاود كلمة السر الجديدة"
             />
           </Field>
 
           <Button type="submit" size="lg" className="w-full" loading={submitting}>
-            Update password
+            بدّل كلمة السر
           </Button>
         </form>
       )}

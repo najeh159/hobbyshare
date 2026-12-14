@@ -1,8 +1,8 @@
 import { useEffect } from 'react';
 
-const DEFAULT_TITLE = 'HobbyShare — Rent hobby gear from people nearby';
+const DEFAULT_TITLE = 'HobbyShare — كرّي حوايج الهوايات من ناس قريبين منك';
 const DEFAULT_DESCRIPTION =
-  'Rent skateboards, cameras, guitars, camping gear and more from people nearby. Your next hobby starts here.';
+  'كرّي سكيت، كاميرات، ڨيتارات، حوايج التخييم وأكثر من ناس قريبين منك. هوايتك الجاية تبدا من هنا.';
 const JSON_LD_ID = 'hs-page-jsonld';
 
 function ensureMeta(attr, key) {
@@ -136,8 +136,8 @@ export function listingJsonLd(listing) {
       {
         '@type': 'BreadcrumbList',
         itemListElement: [
-          { '@type': 'ListItem', position: 1, name: 'Home', item: origin },
-          { '@type': 'ListItem', position: 2, name: 'Explore', item: `${origin}/explore` },
+          { '@type': 'ListItem', position: 1, name: 'الرئيسية', item: origin },
+          { '@type': 'ListItem', position: 2, name: 'استكشاف', item: `${origin}/explore` },
           { '@type': 'ListItem', position: 3, name: listing.title, item: url },
         ],
       },

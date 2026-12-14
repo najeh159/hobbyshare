@@ -1,13 +1,13 @@
 import { Link } from 'react-router-dom';
-import { ArrowLeft, Camera, Check, Euro, ShieldCheck } from 'lucide-react';
+import { ArrowRight, Camera, Check, ShieldCheck, Wallet } from 'lucide-react';
 import ListingForm from '../components/listing/ListingForm.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 
 const TIPS = [
-  'Photograph the gear in daylight and include everything in the box.',
-  'Describe any wear honestly — trust is what makes people book.',
-  'Pick a daily price that feels fair for a weekend rental.',
-  'Give a realistic availability window and keep it up to date.',
+  'صوّر الحاجة في النهار وورّي كل اللي داخل معاها.',
+  'وصف أي استعمال بصدق — الثقة هي اللي تخلّي الناس تكرّي.',
+  'حدّد سعر نهار معقول لكراء نهاية السيمانة.',
+  'حدّد مدة توفر واقعية وحدّثها دايما.',
 ];
 
 export default function CreateListing() {
@@ -19,17 +19,17 @@ export default function CreateListing() {
         to="/dashboard?tab=listings"
         className="inline-flex items-center gap-2 text-xs font-medium text-muted transition hover:text-ink"
       >
-        <ArrowLeft size={14} /> Back to dashboard
+        <ArrowRight size={14} /> رجّع للوحة
       </Link>
 
       <div className="mt-5 max-w-2xl">
-        <span className="eyebrow">Share your gear</span>
+        <span className="eyebrow">شارك حوايجك</span>
         <h1 className="mt-2 font-display text-4xl font-semibold tracking-[-0.04em] sm:text-5xl">
-          List something worth lending.
+          حطّ حاجة تستاهل تتكرّى.
         </h1>
         <p className="mt-3 text-sm leading-6 text-muted">
-          Add photos, describe the condition and set your price. You approve every request, so you
-          always stay in control of when your gear goes out.
+          زيد تصاور، وصف الحالة وحدّد سعرك. انتَ تقبل كل طلب، ودائما تبقى تتحكّم وقتاش
+          تخرج حوايجك.
         </p>
       </div>
 
@@ -44,7 +44,7 @@ export default function CreateListing() {
               <span className="grid h-9 w-9 place-items-center rounded-xl bg-lime-soft">
                 <ShieldCheck size={16} />
               </span>
-              <h2 className="font-display text-lg font-semibold">Listing tips</h2>
+              <h2 className="font-display text-lg font-semibold">نصائح الإعلان</h2>
             </div>
 
             <ul className="mt-4 space-y-3">
@@ -61,16 +61,16 @@ export default function CreateListing() {
             <div className="mt-5 space-y-3 border-t border-line/70 pt-4 text-[11px] leading-5 text-muted">
               <p className="flex items-start gap-2">
                 <Camera size={14} className="mt-0.5 shrink-0" />
-                Up to 6 photos, 5 MB each. The first photo becomes the cover.
+                حتى 6 تصاور، 5 ميغا لكل صورة. الصورة الأولى تولّي الغلاف.
               </p>
               <p className="flex items-start gap-2">
-                <Euro size={14} className="mt-0.5 shrink-0" />
-                Prices stay in your chosen currency. Renters may see an indicative conversion.
+                <Wallet size={14} className="mt-0.5 shrink-0" />
+                السعر بالدينار التونسي. الدفع والضمانة كاش وقت التسليم.
               </p>
             </div>
 
             <div className="mt-5 rounded-2xl bg-bone/70 p-3.5 text-[11px] leading-5 text-muted">
-              Listing as <span className="font-semibold text-ink">{user?.name}</span>
+              تنشر باسم <span className="font-semibold text-ink">{user?.name}</span>
               {user?.location?.city ? ` · ${user.location.city}` : ''}
             </div>
           </div>

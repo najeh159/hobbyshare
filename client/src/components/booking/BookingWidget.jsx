@@ -41,21 +41,21 @@ export default function BookingWidget({
   const days = daysInclusive(startDate, endDate);
   const total = days > 0 ? Number((listing.dailyPrice * days).toFixed(2)) : 0;
   const isOwner = user?.id === listing.ownerId;
-  const ownerFirstName = listing.owner?.name?.split(' ')[0] || 'the owner';
+  const ownerFirstName = listing.owner?.name?.split(' ')[0] || 'صاحب الحاجة';
 
   function validate() {
-    if (!startDate || !endDate) return 'Choose your pick-up and return dates.';
-    if (endDate < startDate) return 'The return date must be on or after the pick-up date.';
-    if (startDate < minStart) return 'Choose a start date within the availability window.';
-    if (endDate > maxDate) return 'Your return date is outside the availability window.';
+    if (!startDate || !endDate) return 'اختار نهار الاستلام ونهار الإرجاع.';
+    if (endDate < startDate) return 'نهار الإرجاع لازم يكون بعد نهار الاستلام ولا نفس النهار.';
+    if (startDate < minStart) return 'اختار نهار بداية داخل المدة المتاحة.';
+    if (endDate > maxDate) return 'نهار الإرجاع خارج المدة المتاحة.';
     const overlap = bookedRanges.some((range) =>
       rangesOverlap(startDate, endDate, range.startDate, range.endDate)
     );
-    if (overlap) return 'Those dates overlap an existing booking. Try another window.';
+    if (overlap) return 'التواريخ هذي متعارضة مع حجز موجود. جرّب مدة أخرى.';
     const ownerBlocked = blockedRanges.some((range) =>
       rangesOverlap(startDate, endDate, range.startDate, range.endDate)
     );
-    if (ownerBlocked) return 'The owner has blocked those dates. Try another window.';
+    if (ownerBlocked) return 'صاحب الحاجة سدّ التواريخ هذي. جرّب مدة أخرى.';
     return '';
   }
 
@@ -90,7 +90,7 @@ export default function BookingWidget({
       setCreatedBooking(data.booking);
       setConfirmOpen(false);
       setSuccessOpen(true);
-      toast.success('Rental request sent to the owner.');
+      toast.success('طلب الكراء توصل لصاحب الحاجة.');
       onBooked?.();
     } catch (requestError) {
       setConfirmOpen(false);
@@ -106,12 +106,12 @@ export default function BookingWidget({
       <aside className="rounded-3xl border border-line bg-surface p-6 shadow-lift">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <p className="eyebrow">Rent from {ownerFirstName}</p>
+            <p className="eyebrow">كرّي من {ownerFirstName}</p>
             <Price
               amount={listing.dailyPrice}
               currency={listing.currency}
               className="mt-2 block font-display text-3xl font-semibold tracking-tight"
-              suffix=" / day"
+              suffix=" / النهار"
             />
           </div>
           {listing.owner && <Avatar name={listing.owner.name} src={listing.owner.avatar} size="md" />}
@@ -120,35 +120,34 @@ export default function BookingWidget({
         {isOwner ? (
           <div className="mt-6 rounded-2xl border border-line bg-bone/60 p-4">
             <p className="flex items-center gap-2 text-sm font-semibold">
-              <ShieldCheck size={16} /> This is your listing
+              <ShieldCheck size={16} /> هذا إعلانك
             </p>
             <p className="mt-1 text-xs leading-5 text-muted">
-              Manage requests and dates from your dashboard.
+              دبّر الطلبات والتواريخ من لوحتك.
             </p>
             <div className="mt-4 flex flex-col gap-2">
               <Link to={`/listings/${listing.id}/edit`} className="btn btn-dark btn-md w-full">
-                Edit listing
+                عدّل الإعلان
               </Link>
               <Link to="/dashboard?tab=incoming" className="btn btn-outline btn-md w-full">
-                View incoming requests
+                شوف الطلبات الجاية
               </Link>
             </div>
           </div>
         ) : listing.status !== 'active' ? (
           <div className="mt-6 rounded-2xl border border-line bg-bone/60 p-4">
             <p className="flex items-center gap-2 text-sm font-semibold">
-              <PauseCircle size={16} /> Listing paused
+              <PauseCircle size={16} /> الإعلان موقّف
             </p>
             <p className="mt-1 text-xs leading-5 text-muted">
-              The owner has paused new requests for this item. It will return to the marketplace when
-              they reactivate it.
+              صاحب الحاجة وقّف الطلبات الجديدة على الحاجة هذي. ترجع للسوق وقت ما يعاود يشغّلها.
             </p>
             {listing.owner && (
               <Link
                 to={`/profile/${listing.ownerId}`}
                 className="mt-4 inline-flex text-xs font-semibold underline-offset-4 hover:underline"
               >
-                View the owner’s profile
+                شوف بروفايل صاحب الحاجة
               </Link>
             )}
           </div>
@@ -157,7 +156,7 @@ export default function BookingWidget({
             <div className="mt-6 grid grid-cols-2 gap-2">
               <label className="rounded-2xl border border-line bg-bone/40 px-3 py-2 transition focus-within:border-ink/30 focus-within:ring-4 focus-within:ring-lime/25">
                 <span className="block text-[10px] font-semibold uppercase tracking-[0.14em] text-muted">
-                  Pick-up
+                  الاستلام
                 </span>
                 <input
                   type="date"
@@ -171,12 +170,12 @@ export default function BookingWidget({
                     if (endDate && endDate < value) setEndDate(value);
                   }}
                   className="w-full bg-transparent pt-0.5 text-sm font-medium outline-none"
-                  aria-label="Pick-up date"
+                  aria-label="نهار الاستلام"
                 />
               </label>
               <label className="rounded-2xl border border-line bg-bone/40 px-3 py-2 transition focus-within:border-ink/30 focus-within:ring-4 focus-within:ring-lime/25">
                 <span className="block text-[10px] font-semibold uppercase tracking-[0.14em] text-muted">
-                  Return
+                  الإرجاع
                 </span>
                 <input
                   type="date"
@@ -188,7 +187,7 @@ export default function BookingWidget({
                     setError('');
                   }}
                   className="w-full bg-transparent pt-0.5 text-sm font-medium outline-none"
-                  aria-label="Return date"
+                  aria-label="نهار الإرجاع"
                 />
               </label>
             </div>
@@ -200,10 +199,10 @@ export default function BookingWidget({
                   {days > 0 ? (
                     <>
                       {' '}
-                      × {days} {days === 1 ? 'day' : 'days'}
+                      × {days} {days === 1 ? 'نهار' : 'أيام'}
                     </>
                   ) : (
-                    ' / day'
+                    ' / النهار'
                   )}
                 </span>
                 {days > 0 && (
@@ -211,11 +210,11 @@ export default function BookingWidget({
                 )}
               </div>
               <div className="flex items-center justify-between text-muted">
-                <span>Service fee</span>
-                <span className="font-medium text-ink">Free</span>
+                <span>معلومية الخدمة</span>
+                <span className="font-medium text-ink">مجانًا</span>
               </div>
               <div className="flex items-center justify-between border-t border-line pt-2.5">
-                <span className="font-medium">Total</span>
+                <span className="font-medium">التوتال</span>
                 {days > 0 ? (
                   <Price
                     amount={total}
@@ -223,7 +222,7 @@ export default function BookingWidget({
                     className="font-display text-xl font-semibold"
                   />
                 ) : (
-                  <span className="text-xs text-muted">Select dates</span>
+                  <span className="text-xs text-muted">اختار التواريخ</span>
                 )}
               </div>
             </div>
@@ -235,13 +234,13 @@ export default function BookingWidget({
             )}
 
             <Button onClick={handleRequest} size="lg" className="mt-4 w-full" icon={CalendarCheck2}>
-              Request rental
+              اطلب الكراء
             </Button>
 
             <p className="mt-3 flex items-start gap-1.5 text-[11px] leading-4 text-muted">
               <Info size={13} className="mt-0.5 shrink-0" />
-              You won’t be charged by HobbyShare. The owner accepts your request first; payment and
-              handover are arranged directly with them.
+              HobbyShare ما ياخذش منك فلوس. صاحب الحاجة يقبل طلبك الأول، وبعدها الدفع والتسليم
+              يتّفقوا مباشرة معاه.
             </p>
           </>
         )}
@@ -252,15 +251,15 @@ export default function BookingWidget({
       <Modal
         open={confirmOpen}
         onClose={() => setConfirmOpen(false)}
-        title="Review your request"
-        description="No payment is taken here. Check the dates and send your request to the owner."
+        title="راجع طلبك"
+        description="ما فمّاش دفع هنا. راجع التواريخ وابعث طلبك لصاحب الحاجة."
         footer={
           <>
             <Button variant="ghost" onClick={() => setConfirmOpen(false)}>
-              Go back
+              رجّع
             </Button>
             <Button loading={submitting} onClick={submitRequest} icon={CheckCircle2}>
-              Send request
+              ابعث الطلب
             </Button>
           </>
         }
@@ -281,21 +280,21 @@ export default function BookingWidget({
 
         <dl className="mt-4 space-y-2 text-sm">
           <div className="flex justify-between">
-            <dt className="text-muted">Pick-up</dt>
+            <dt className="text-muted">الاستلام</dt>
             <dd className="font-medium">{formatDate(startDate, { short: true })}</dd>
           </div>
           <div className="flex justify-between">
-            <dt className="text-muted">Return</dt>
+            <dt className="text-muted">الإرجاع</dt>
             <dd className="font-medium">{formatDate(endDate, { short: true })}</dd>
           </div>
           <div className="flex justify-between">
-            <dt className="text-muted">Duration</dt>
+            <dt className="text-muted">المدة</dt>
             <dd className="font-medium">
-              {days} {days === 1 ? 'day' : 'days'}
+              {days} {days === 1 ? 'نهار' : 'أيام'}
             </dd>
           </div>
           <div className="flex justify-between border-t border-line pt-2">
-            <dt className="font-medium">Total (payable to owner)</dt>
+            <dt className="font-medium">التوتال (يتخلّص لصاحب الحاجة)</dt>
             <dd>
               <Price
                 amount={total}
@@ -307,9 +306,8 @@ export default function BookingWidget({
         </dl>
 
         <p className="mt-4 rounded-xl bg-lime-soft/70 px-3 py-2 text-[11px] leading-5 text-ink/80">
-          HobbyShare does not process payments. The owner will accept or decline your request, then
-          you arrange payment, any deposit and the handover directly. The total shown is the rental
-          price for the selected dates.
+          HobbyShare ما يعالجش الدفع. صاحب الحاجة يقبل ولا يرفض طلبك، وبعدها الدفع والضمانة
+          والتسليم يتّفقوا مباشرة بيناتكم. التوتال الظاهر هو سعر الكراء للتواريخ المختارة.
         </p>
       </Modal>
 
@@ -320,10 +318,10 @@ export default function BookingWidget({
         footer={
           <>
             <Button variant="ghost" onClick={() => setSuccessOpen(false)}>
-              Keep browsing
+              كمّل التقليب
             </Button>
             <Link to="/dashboard?tab=requests" className="btn btn-dark btn-md">
-              View my requests
+              شوف طلباتي
             </Link>
           </>
         }
@@ -332,22 +330,21 @@ export default function BookingWidget({
           <span className="grid h-16 w-16 place-items-center rounded-full bg-lime-soft">
             <CheckCircle2 size={32} className="text-ink" />
           </span>
-          <h2 className="mt-5 font-display text-2xl font-semibold">Request sent!</h2>
+          <h2 className="mt-5 font-display text-2xl font-semibold">الطلب تبعث!</h2>
           <p className="mt-2 max-w-xs text-sm leading-6 text-muted">
-            {ownerFirstName} will review your dates. You can follow the status from your dashboard —
-            nothing has been charged.
+            {ownerFirstName} باش يراجع التواريخ. تنجم تتبع الحالة من لوحتك —ما تخّلص شي.
           </p>
           {createdBooking && (
-            <div className="mt-5 w-full rounded-2xl bg-bone/70 p-4 text-left text-sm">
+            <div className="mt-5 w-full rounded-2xl bg-bone/70 p-4 text-start text-sm">
               <div className="flex justify-between py-1">
-                <span className="text-muted">Dates</span>
+                <span className="text-muted">التواريخ</span>
                 <span className="font-medium">
                   {formatDate(createdBooking.startDate, { short: true })} –{' '}
                   {formatDate(createdBooking.endDate, { short: true })}
                 </span>
               </div>
               <div className="flex justify-between py-1">
-                <span className="text-muted">Total</span>
+                <span className="text-muted">التوتال</span>
                 <Price
                   amount={createdBooking.totalPrice}
                   currency={createdBooking.currency}
@@ -355,9 +352,9 @@ export default function BookingWidget({
                 />
               </div>
               <div className="flex justify-between py-1">
-                <span className="text-muted">Status</span>
+                <span className="text-muted">الحالة</span>
                 <span className="rounded-full bg-[#FFF3D6] px-2 py-0.5 text-[11px] font-semibold text-[#8A5C00]">
-                  Pending
+                  في الانتظار
                 </span>
               </div>
             </div>

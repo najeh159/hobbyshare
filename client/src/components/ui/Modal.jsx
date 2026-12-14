@@ -44,7 +44,7 @@ export default function Modal({
       <div
         role="dialog"
         aria-modal="true"
-        aria-label={title || 'Dialog'}
+        aria-label={title || 'نافذة'}
         className={`relative max-h-[92vh] w-full overflow-y-auto rounded-t-3xl bg-surface p-6 shadow-lift animate-pop-in sm:rounded-3xl sm:p-7 ${widths[size] || widths.md} ${className}`}
       >
         <div className="mb-5 flex items-start justify-between gap-4">
@@ -55,8 +55,8 @@ export default function Modal({
           <button
             type="button"
             onClick={onClose}
-            className="-mr-1 -mt-1 grid h-9 w-9 shrink-0 place-items-center rounded-full text-muted transition hover:bg-ink/[0.06] hover:text-ink"
-            aria-label="Close"
+            className="-me-1 -mt-1 grid h-9 w-9 shrink-0 place-items-center rounded-full text-muted transition hover:bg-ink/[0.06] hover:text-ink"
+            aria-label="سدّ"
           >
             <X size={18} />
           </button>

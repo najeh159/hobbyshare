@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, MailCheck } from 'lucide-react';
+import { ArrowRight, MailCheck } from 'lucide-react';
 import AuthLayout from '../components/layout/AuthLayout.jsx';
 import { Field, Input } from '../components/ui/Field.jsx';
 import Button from '../components/ui/Button.jsx';
@@ -16,7 +16,7 @@ export default function ForgotPassword() {
     event.preventDefault();
     setError('');
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-      setError('Enter a valid email address.');
+      setError('اكتب إيميل صحيح.');
       return;
     }
     setSubmitting(true);
@@ -32,15 +32,15 @@ export default function ForgotPassword() {
 
   return (
     <AuthLayout
-      eyebrow="Account recovery"
-      title="Forgot your password?"
-      subtitle="Enter the email on your account and we’ll send a one-hour reset link."
+      eyebrow="استرجاع الحساب"
+      title="نسيت كلمة السر؟"
+      subtitle="اكتب إيميل الحساب وباش نبعثولك رابط يتغيّر بعد ساعة."
       image="https://images.unsplash.com/photo-1510915361894-db8b60106cb1?auto=format&fit=crop&w=1000&q=80"
       footer={
         <>
-          Remembered it?{' '}
+          تفكّرتها؟{' '}
           <Link to="/login" className="font-semibold text-ink underline-offset-4 hover:underline">
-            Back to login
+            رجّع للدخول
           </Link>
         </>
       }
@@ -48,17 +48,16 @@ export default function ForgotPassword() {
       {sent ? (
         <div className="rounded-3xl border border-line bg-bone/40 p-6 text-center">
           <MailCheck size={32} className="mx-auto text-lime" />
-          <h2 className="mt-3 font-display text-xl font-semibold">Check your inbox</h2>
+          <h2 className="mt-3 font-display text-xl font-semibold">شوف الإيميل</h2>
           <p className="mt-2 text-sm leading-6 text-muted">
-            If an account exists for <strong className="text-ink">{email.trim()}</strong>, a reset
-            link is on its way. It expires in one hour.
+            إذا فمّا حساب بـ <strong className="text-ink">{email.trim()}</strong>، رابط التغيير
+            في الطريق. يتنهى بعد ساعة.
           </p>
           <p className="mt-3 text-[11px] leading-5 text-muted">
-            Can’t see it? Check spam or promotions, and make sure you used the same address you
-            signed up with.
+            ما لقيتهش؟ شوف السبام ولا الترويج، وتأكد اللي استعملت نفس العنوان اللي سجّلت بيه.
           </p>
           <Link to="/login" className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold underline-offset-4 hover:underline">
-            <ArrowLeft size={14} /> Back to login
+            <ArrowRight size={14} /> رجّع للدخول
           </Link>
         </div>
       ) : (
@@ -68,7 +67,7 @@ export default function ForgotPassword() {
               {error}
             </p>
           )}
-          <Field label="Email" htmlFor="forgot-email" required>
+          <Field label="الإيميل" htmlFor="forgot-email" required>
             <Input
               id="forgot-email"
               type="email"
@@ -78,11 +77,11 @@ export default function ForgotPassword() {
                 setEmail(event.target.value);
                 setError('');
               }}
-              placeholder="you@example.com"
+              placeholder="enta@example.com"
             />
           </Field>
           <Button type="submit" size="lg" className="w-full" loading={submitting}>
-            Send reset link
+            ابعث رابط التغيير
           </Button>
         </form>
       )}

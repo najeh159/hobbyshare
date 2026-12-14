@@ -33,7 +33,7 @@ export default function FavoriteButton({
     event.stopPropagation();
 
     if (!user) {
-      toast.info('Log in to save gear for later.');
+      toast.info('دخول باش تحفظ الحوايج للبعد.');
       navigate('/login', { state: { from: location.pathname } });
       return;
     }
@@ -48,7 +48,7 @@ export default function FavoriteButton({
       setFavorite(data.favorited);
       setCount(data.favoriteCount);
       onToggle?.(data.favorited);
-      if (data.favorited) toast.success('Saved to your gear.');
+      if (data.favorited) toast.success('تحفظت في المفضّلة.');
     } catch (error) {
       setFavorite(!next);
       setCount((value) => Math.max(0, value + (next ? -1 : 1)));
@@ -64,9 +64,9 @@ export default function FavoriteButton({
         type="button"
         onClick={toggle}
         disabled={busy}
-        aria-label={favorite ? 'Remove from saved gear' : 'Save this gear'}
+        aria-label={favorite ? 'حيّد من المفضّلة' : 'حفظ في المفضّلة'}
         aria-pressed={favorite}
-        className={`absolute bottom-3 right-3 z-10 grid h-9 w-9 place-items-center rounded-full border border-white/70 shadow-sm backdrop-blur transition hover:scale-105 disabled:opacity-60 ${
+        className={`absolute bottom-3 end-3 z-10 grid h-9 w-9 place-items-center rounded-full border border-white/70 shadow-sm backdrop-blur transition hover:scale-105 disabled:opacity-60 ${
           favorite ? 'bg-ink text-lime' : 'bg-white/90 text-ink hover:bg-white'
         } ${className}`}
       >
@@ -88,7 +88,7 @@ export default function FavoriteButton({
       } ${className}`}
     >
       <Heart size={14} fill={favorite ? 'currentColor' : 'none'} />
-      {favorite ? 'Saved' : 'Save'}
+      {favorite ? 'محفوظة' : 'حفظ'}
       {showCount && <span className="opacity-60">{count}</span>}
     </button>
   );

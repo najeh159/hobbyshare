@@ -16,7 +16,7 @@ export default function Rating({ value = 0, count, size = 14, className = '', sh
       </span>
       {showValue && (
         <span className="text-xs font-medium text-muted">
-          {value ? Number(value).toFixed(1) : 'New'}
+          {value ? Number(value).toFixed(1) : 'جديد'}
           {typeof count === 'number' && count > 0 && ` (${count})`}
         </span>
       )}

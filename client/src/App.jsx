@@ -25,21 +25,21 @@ import Legal from './pages/Legal.jsx';
 import NotFound from './pages/NotFound.jsx';
 
 const TITLES = {
-  '/': 'HobbyShare — Your next hobby starts here.',
-  '/explore': 'Explore gear · HobbyShare',
-  '/guides': 'Guides · HobbyShare',
-  '/login': 'Log in · HobbyShare',
-  '/signup': 'Join free · HobbyShare',
-  '/forgot-password': 'Reset your password · HobbyShare',
-  '/reset-password': 'Choose a new password · HobbyShare',
-  '/verify-email': 'Verify your email · HobbyShare',
-  '/dashboard': 'Dashboard · HobbyShare',
-  '/notifications': 'Notifications · HobbyShare',
-  '/admin': 'Admin console · HobbyShare',
-  '/create-listing': 'List your gear · HobbyShare',
-  '/terms': 'Terms of service · HobbyShare',
-  '/privacy': 'Privacy policy · HobbyShare',
-  '/cookies': 'Cookie policy · HobbyShare',
+  '/': 'HobbyShare — هوايتك الجاية تبدا من هنا',
+  '/explore': 'قلّب على حوايج · HobbyShare',
+  '/guides': 'أدلّة · HobbyShare',
+  '/login': 'دخول · HobbyShare',
+  '/signup': 'انضم مجانًا · HobbyShare',
+  '/forgot-password': 'رجّع كلمة السر · HobbyShare',
+  '/reset-password': 'اختار كلمة سر جديدة · HobbyShare',
+  '/verify-email': 'أكّد إيميلك · HobbyShare',
+  '/dashboard': 'لوحتي · HobbyShare',
+  '/notifications': 'الإشعارات · HobbyShare',
+  '/admin': 'لوحة الإشراف · HobbyShare',
+  '/create-listing': 'حطّ حوايجك · HobbyShare',
+  '/terms': 'شروط الاستعمال · HobbyShare',
+  '/privacy': 'سياسة الخصوصية · HobbyShare',
+  '/cookies': 'سياسة الكوكيز · HobbyShare',
 };
 
 function TitleManager() {

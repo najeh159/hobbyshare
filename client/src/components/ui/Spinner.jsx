@@ -4,7 +4,7 @@ export function Spinner({ size = 18, className = '' }) {
   return <Loader2 size={size} className={`animate-spin ${className}`} />;
 }
 
-export default function PageLoader({ label = 'Loading…' }) {
+export default function PageLoader({ label = 'نحمّلو…' }) {
   return (
     <div className="flex min-h-[50vh] flex-col items-center justify-center gap-3 text-muted">
       <Loader2 size={26} className="animate-spin text-ink" />

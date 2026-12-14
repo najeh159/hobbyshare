@@ -13,7 +13,7 @@ async function parseResponse(res) {
   const isJson = res.headers.get('content-type')?.includes('application/json');
   const data = isJson ? await res.json().catch(() => ({})) : {};
   if (!res.ok) {
-    throw new ApiError(data.message || 'Something went wrong. Please try again.', res.status, data.errors || []);
+    throw new ApiError(data.message || 'صار مشكل. عاود جرّب.', res.status, data.errors || []);
   }
   return data;
 }

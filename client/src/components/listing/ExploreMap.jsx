@@ -1,6 +1,12 @@
 import { useEffect, useRef } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
+import { MAP_CENTER, MAP_ZOOM } from '../../lib/constants.js';
+
+function formatDinar(amount) {
+  const value = Number(amount) || 0;
+  return `${new Intl.NumberFormat('fr-TN', { maximumFractionDigits: 2 }).format(value)} د.ت`;
+}
 
 function escapeHtml(value) {
   return String(value ?? '')
@@ -62,9 +68,9 @@ const pinIcon = L.divIcon({
   popupAnchor: [0, -12],
 });
 
-// Coordinates come from a city-level lookup, so every listing in Lisbon shares
-// one point. Stacking 28 identical pins hides 27 of them; group by rounded
-// coordinates instead and list the group in the popup.
+// Coordinates come from a city-level lookup, so every listing in Djerba shares
+// one point. Stacking the whole catalogue on one pin hides most of it; group by
+// rounded coordinates instead and list the group in the popup.
 function groupIcon(count) {
   return L.divIcon({
     className: 'hs-map-pin hs-map-cluster',
@@ -94,8 +100,8 @@ export default function ExploreMap({
     if (!containerRef.current || mapRef.current) return undefined;
 
     const map = L.map(containerRef.current, {
-      center: [50.2, 8.5],
-      zoom: 4,
+      center: MAP_CENTER,
+      zoom: MAP_ZOOM,
       scrollWheelZoom: false,
       zoomControl: true,
     });
@@ -179,31 +185,31 @@ export default function ExploreMap({
       const single = items.length === 1;
       const marker = L.marker([lat, lng], {
         icon: single ? pinIcon : groupIcon(items.length),
-        title: single ? items[0].title : `${items.length} listings in ${group.city}`,
+        title: single ? items[0].title : `${items.length} إعلانات في ${group.city}`,
       });
 
       if (single) {
         const listing = items[0];
-        const price = `${listing.currency} ${listing.dailyPrice}`;
+        const price = formatDinar(listing.dailyPrice);
         marker.bindPopup(
-          `<div style="min-width:190px;font-family:Inter,system-ui,sans-serif;">
-            <a href="/item/${escapeHtml(listing.id)}" style="font-weight:600;color:#161616;text-decoration:none;font-size:13px;line-height:18px;display:block;">${escapeHtml(listing.title)}</a>
+          `<div dir="rtl" style="min-width:190px;font-family:Cairo,Tajawal,system-ui,sans-serif;text-align:right;">
+            <a href="/item/${escapeHtml(listing.id)}" style="font-weight:600;color:#161616;text-decoration:none;font-size:13px;line-height:20px;display:block;">${escapeHtml(listing.title)}</a>
             <p style="margin:6px 0 0;font-size:11px;color:#6f6b63;">${escapeHtml(listing.location.city)}, ${escapeHtml(listing.location.country)}</p>
-            <p style="margin:4px 0 0;font-size:12px;font-weight:600;color:#161616;">${escapeHtml(price)} <span style="font-weight:400;color:#6f6b63;">/ day</span></p>
+            <p style="margin:4px 0 0;font-size:12px;font-weight:600;color:#161616;">${escapeHtml(price)} <span style="font-weight:400;color:#6f6b63;">/ النهار</span></p>
           </div>`
         );
       } else {
         const rows = items
           .map(
             (listing) =>
-              `<li style="margin:0 0 4px;"><a href="/item/${escapeHtml(listing.id)}" style="color:#161616;text-decoration:none;font-size:12px;line-height:16px;">${escapeHtml(listing.title)}</a> <span style="color:#6f6b63;font-size:11px;">${escapeHtml(`${listing.currency} ${listing.dailyPrice}`)}</span></li>`
+              `<li style="margin:0 0 5px;"><a href="/item/${escapeHtml(listing.id)}" style="color:#161616;text-decoration:none;font-size:12px;line-height:18px;">${escapeHtml(listing.title)}</a> <span style="color:#6f6b63;font-size:11px;white-space:nowrap;">${escapeHtml(formatDinar(listing.dailyPrice))}</span></li>`
           )
           .join('');
         marker.bindPopup(
-          `<div style="min-width:230px;font-family:Inter,system-ui,sans-serif;">
-            <p style="margin:0 0 6px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#6f6b63;">${escapeHtml(`${items.length} listings · ${group.city}, ${group.country}`)}</p>
-            <ul style="margin:0;padding:0 0 0 14px;max-height:220px;overflow:auto;">${rows}</ul>
-            <p style="margin:6px 0 0;font-size:10px;color:#6f6b63;">Prices are per day.</p>
+          `<div dir="rtl" style="min-width:230px;font-family:Cairo,Tajawal,system-ui,sans-serif;text-align:right;">
+            <p style="margin:0 0 6px;font-size:11px;color:#6f6b63;">${escapeHtml(`${items.length} إعلانات · ${group.city}, ${group.country}`)}</p>
+            <ul style="margin:0;padding:0 14px 0 0;max-height:220px;overflow:auto;">${rows}</ul>
+            <p style="margin:6px 0 0;font-size:10px;color:#6f6b63;">الأسعار في النهار.</p>
           </div>`
         );
       }
@@ -233,23 +239,23 @@ export default function ExploreMap({
   return (
     <div className="overflow-hidden rounded-3xl border border-line bg-surface shadow-soft">
       <div className="relative">
-        <div ref={containerRef} className="z-0 h-[520px] w-full" aria-label="Map of rental listings" />
+        <div ref={containerRef} className="z-0 h-[520px] w-full" aria-label="خريطة الإعلانات" />
         {loading && (
           <div className="absolute inset-0 z-10 grid place-items-center bg-surface/70 text-sm text-muted backdrop-blur-sm">
-            Loading map…
+            الخريطة تتحمّل…
           </div>
         )}
         {!loading && listings.length === 0 && (
           <div className="pointer-events-none absolute inset-0 z-10 grid place-items-center bg-surface/80 px-6 text-center text-sm text-muted backdrop-blur-sm">
-            No listings match these filters. Pan or zoom out to search a wider area.
+            ما فمّاش إعلانات في المنطقة هذي. حرّك الخريطة ولا صغّرها وقلّب أوسع.
           </div>
         )}
       </div>
       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line px-4 py-3 text-[11px] text-muted">
-        <span>Map data © OpenStreetMap contributors · markers link to each listing.</span>
+        <span>الخريطة © مساهمو OpenStreetMap · العلامات تودّي للإعلانات.</span>
         {missing > 0 && (
           <span>
-            {missing} {missing === 1 ? 'listing has' : 'listings have'} no map position yet.
+            {missing} {missing === 1 ? 'إعلان ما عندوش' : 'إعلانات ما عندهمش'} موقع في الخريطة.
           </span>
         )}
       </div>

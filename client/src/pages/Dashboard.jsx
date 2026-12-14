@@ -39,16 +39,17 @@ import { useAuth } from '../context/AuthContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
 import { api } from '../lib/api.js';
 import { downloadBookingIcs } from '../lib/ics.js';
+import { categoryLabel } from '../lib/constants.js';
 
 const TABS = [
-  { id: 'listings', label: 'My listings', icon: Package },
-  { id: 'saved', label: 'Saved gear', icon: Heart },
-  { id: 'messages', label: 'Messages', icon: MessageSquare },
-  { id: 'requests', label: 'My requests', icon: Clock },
-  { id: 'incoming', label: 'Incoming', icon: Inbox },
-  { id: 'active', label: 'Active rentals', icon: CalendarCheck2 },
-  { id: 'history', label: 'History', icon: History },
-  { id: 'settings', label: 'Profile settings', icon: Settings },
+  { id: 'listings', label: 'إعلاناتي', icon: Package },
+  { id: 'saved', label: 'المفضّلة', icon: Heart },
+  { id: 'messages', label: 'الرسائل', icon: MessageSquare },
+  { id: 'requests', label: 'طلباتي', icon: Clock },
+  { id: 'incoming', label: 'الطلبات الجاية', icon: Inbox },
+  { id: 'active', label: 'كراء نشط', icon: CalendarCheck2 },
+  { id: 'history', label: 'السجل', icon: History },
+  { id: 'settings', label: 'إعدادات البروفايل', icon: Settings },
 ];
 
 const TERMINAL = ['completed', 'rejected', 'cancelled'];
@@ -168,7 +169,7 @@ export default function Dashboard() {
     setBusy(`status:${listing.id}`);
     try {
       await api.patch(`/listings/${listing.id}/status`, { status: nextStatus });
-      toast.success(nextStatus === 'paused' ? 'Listing paused.' : 'Listing is live again.');
+      toast.success(nextStatus === 'paused' ? 'الإعلان توقّف.' : 'الإعلان رجع مباشر.');
       await load(true);
     } catch (error) {
       toast.error(error.message);
@@ -206,13 +207,13 @@ export default function Dashboard() {
     try {
       if (dialog.kind === 'delete') {
         await api.delete(`/listings/${dialog.id}`);
-        toast.success('Listing deleted.');
+        toast.success('الإعلان تحيّد.');
       } else if (dialog.kind === 'cancel') {
         await api.patch(`/bookings/${dialog.id}/cancel`);
-        toast.success('Rental cancelled.');
+        toast.success('الكراء تلغى.');
       } else if (dialog.kind === 'complete') {
         await api.patch(`/bookings/${dialog.id}/complete`);
-        toast.success('Rental marked as completed.');
+        toast.success('الكراء تسجّل كمكمّل.');
       }
       setDialog(null);
       await load(true);
@@ -227,9 +228,9 @@ export default function Dashboard() {
     setDialog({
       kind: 'cancel',
       id: booking.id,
-      title: 'Cancel this rental?',
-      description: `The rental of “${booking.listing?.title || 'this item'}” will be cancelled. This cannot be undone.`,
-      confirmLabel: 'Cancel rental',
+      title: 'تلغي الكراء هذا؟',
+      description: `كراء «${booking.listing?.title || 'الحاجة هذي'}» باش يتلغى. ما ينجمش يترجّع بعد.`,
+      confirmLabel: 'الغي الكراء',
       variant: 'danger',
     });
   }
@@ -238,9 +239,9 @@ export default function Dashboard() {
     setDialog({
       kind: 'complete',
       id: booking.id,
-      title: 'Mark as completed?',
-      description: 'Confirm that the gear was returned. The renter can then leave a review.',
-      confirmLabel: 'Mark completed',
+      title: 'تسجّلو كمكمّل؟',
+      description: 'أكّد اللي الحاجة رجعت. بعدها المستأجر ينجم يخلّي تقييم.',
+      confirmLabel: 'سجّل كمكمّل',
       variant: 'dark',
     });
   }
@@ -249,9 +250,9 @@ export default function Dashboard() {
     setDialog({
       kind: 'delete',
       id: listing.id,
-      title: 'Delete this listing?',
-      description: `“${listing.title}” will be removed from the marketplace. Listings with pending or active rentals cannot be deleted.`,
-      confirmLabel: 'Delete listing',
+      title: 'تحيّد الإعلان هذا؟',
+      description: `«${listing.title}» باش يتحيّد من السوق. الإعلانات اللي عندها طلبات في الانتظار ولا كراء نشط ما ينجمش تتحيّد.`,
+      confirmLabel: 'حيّد الإعلان',
       variant: 'danger',
     });
   }
@@ -263,7 +264,7 @@ export default function Dashboard() {
       icon={MessageSquare}
       onClick={() => setMessageBooking(booking)}
     >
-      Message{booking.unreadMessages > 0 ? ` (${booking.unreadMessages})` : ''}
+      راسل{booking.unreadMessages > 0 ? ` (${booking.unreadMessages})` : ''}
     </Button>
   );
 
@@ -274,11 +275,11 @@ export default function Dashboard() {
       icon={CalendarPlus}
       onClick={() => {
         if (!downloadBookingIcs(booking, role)) {
-          toast.error('This rental has no dates to export.');
+          toast.error('الكراء هذا ما عندوش تواريخ تتصدّر.');
         }
       }}
     >
-      Calendar
+      الروزنامة
     </Button>
   );
 
@@ -292,7 +293,7 @@ export default function Dashboard() {
           loading={busy === `${booking.id}:cancel`}
           onClick={() => askCancel(booking)}
         >
-          Cancel request
+          الغي الطلب
         </Button>
       </>
     ),
@@ -301,13 +302,13 @@ export default function Dashboard() {
         {messageButton(booking)}
         {calendarButton(booking, 'renter')}
         <Button variant="outline" size="sm" onClick={() => askCancel(booking)}>
-          Cancel rental
+          الغي الكراء
         </Button>
       </>
     ),
     review: (booking, role = 'renter') => (
       <Button size="sm" icon={Star} onClick={() => setReviewTarget({ booking, role })}>
-        Leave review
+        خلّي تقييم
       </Button>
     ),
     pendingOwner: (booking) => (
@@ -317,19 +318,19 @@ export default function Dashboard() {
           variant="outline"
           size="sm"
           loading={busy === `${booking.id}:reject`}
-          onClick={() => bookingAction(booking.id, 'reject', 'Request declined.')}
+          onClick={() => bookingAction(booking.id, 'reject', 'الطلب ترفض.')}
         >
-          Decline
+          ارفض
         </Button>
         <Button
           size="sm"
           icon={Check}
           loading={busy === `${booking.id}:accept`}
           onClick={() =>
-            bookingAction(booking.id, 'accept', 'Request accepted. The rental dates are now reserved.')
+            bookingAction(booking.id, 'accept', 'الطلب تقبل. تواريخ الكراء توّا محجوزة.')
           }
         >
-          Accept
+          اقبل
         </Button>
       </>
     ),
@@ -338,36 +339,36 @@ export default function Dashboard() {
         {messageButton(booking)}
         {calendarButton(booking, 'owner')}
         <Button variant="outline" size="sm" onClick={() => askCancel(booking)}>
-          Cancel
+          الغي
         </Button>
         <Button size="sm" icon={CheckCircle2} onClick={() => askComplete(booking)}>
-          Complete
+          كمّل
         </Button>
       </>
     ),
   };
 
-  if (loading) return <PageLoader label="Loading your dashboard…" />;
+  if (loading) return <PageLoader label="نحمّل في لوحتك…" />;
 
   return (
     <div className="container-page py-8 lg:py-12">
       <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
         <div>
-          <span className="eyebrow">Your space</span>
+          <span className="eyebrow">بلاصتك</span>
           <h1 className="mt-2 font-display text-4xl font-semibold tracking-[-0.04em] sm:text-5xl">
-            Dashboard
+            لوحتي
           </h1>
           <p className="mt-2 flex items-center gap-2 text-sm text-muted">
             <Avatar name={user.name} src={user.avatar} size="xs" />
-            {user.name} · {user.location?.city || 'Add your city'}
+            {user.name} · {user.location?.city || 'زيد مدينتك'}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
           <Link to={`/profile/${user.id}`} className={buttonClass('outline', 'md')}>
-            <Eye size={16} /> Public profile
+            <Eye size={16} /> البروفايل العمومي
           </Link>
           <Link to="/create-listing" className={buttonClass('primary', 'md')}>
-            <Plus size={16} /> New listing
+            <Plus size={16} /> إعلان جديد
           </Link>
         </div>
       </div>
@@ -376,16 +377,16 @@ export default function Dashboard() {
         <div className="mt-6 flex flex-col items-start justify-between gap-3 rounded-3xl border border-danger/20 bg-danger-soft/50 px-5 py-4 sm:flex-row sm:items-center">
           <p className="text-sm text-danger">{loadError}</p>
           <Button variant="outline" size="sm" onClick={() => setReloadKey((key) => key + 1)}>
-            Retry
+            عاود
           </Button>
         </div>
       )}
 
       <div className="mt-7 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatCard label="My listings" value={listings.length} icon={Package} />
-        <StatCard label="Active rentals" value={activeRentals.length} icon={CalendarCheck2} />
-        <StatCard label="Pending incoming" value={incomingPending.length} icon={Inbox} highlight={incomingPending.length > 0} />
-        <StatCard label="Completed rentals" value={completedCount} icon={CheckCircle2} />
+        <StatCard label="إعلاناتي" value={listings.length} icon={Package} />
+        <StatCard label="كراء نشط" value={activeRentals.length} icon={CalendarCheck2} />
+        <StatCard label="طلبات في الانتظار" value={incomingPending.length} icon={Inbox} highlight={incomingPending.length > 0} />
+        <StatCard label="كراء مكمّل" value={completedCount} icon={CheckCircle2} />
       </div>
 
       <div className="no-scrollbar mt-7 flex gap-1 overflow-x-auto rounded-2xl border border-line bg-surface p-1.5">
@@ -422,22 +423,22 @@ export default function Dashboard() {
         {tab === 'listings' && (
           <section>
             <SectionHeader
-              title="My listings"
-              description="Manage the gear you share, update prices or remove items."
+              title="إعلاناتي"
+              description="دبّر الحوايج اللي تشاركها، بدّل الأسعار ولا حيّد."
               action={
                 <Link to="/create-listing" className={buttonClass('dark', 'sm')}>
-                  <Plus size={14} /> Add listing
+                  <Plus size={14} /> زيد إعلان
                 </Link>
               }
             />
             {!listings.length ? (
               <EmptyState
                 icon={Package}
-                title="You have not listed any gear yet"
-                description="Turn the equipment in your cupboard into extra income. It takes a few minutes."
+                title="مازلت ما حطّيتش حتى إعلان"
+                description="حوّل الحوايج اللي في الخزانة لدخل زايد. ياخذ غير دقائق."
                 action={
                   <Link to="/create-listing" className={buttonClass('primary', 'md')}>
-                    Create your first listing
+                    حطّ أول إعلان
                   </Link>
                 }
               />
@@ -459,16 +460,16 @@ export default function Dashboard() {
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-1.5">
                           <span className="rounded-full bg-lime-soft px-2 py-0.5 text-[10px] font-semibold">
-                            {listing.category}
+                            {categoryLabel(listing.category)}
                           </span>
                           {listing.featured && (
                             <span className="rounded-full bg-ink px-2 py-0.5 text-[10px] font-semibold text-lime">
-                              Featured
+                              مختار
                             </span>
                           )}
                           {listing.status === 'paused' && (
                             <span className="rounded-full bg-[#FFF3D6] px-2 py-0.5 text-[10px] font-semibold text-[#8A5C00]">
-                              Paused
+                              موقّف
                             </span>
                           )}
                         </div>
@@ -483,16 +484,16 @@ export default function Dashboard() {
                         </p>
                         <p className="mt-1 flex items-center gap-3 text-[10px] text-muted">
                           <span className="inline-flex items-center gap-1">
-                            <Eye size={11} /> {listing.views || 0} views
+                            <Eye size={11} /> {listing.views || 0} مشاهدة
                           </span>
                           <span className="inline-flex items-center gap-1">
-                            <Heart size={11} /> {listing.favoriteCount || 0} saved
+                            <Heart size={11} /> {listing.favoriteCount || 0} مفضّلة
                           </span>
                         </p>
                         <Price
                           amount={listing.dailyPrice}
                           currency={listing.currency}
-                          suffix=" / day"
+                          suffix=" / النهار"
                           className="mt-2 block font-display text-lg font-semibold"
                         />
                       </div>
@@ -502,23 +503,23 @@ export default function Dashboard() {
                         to={`/listings/${listing.id}/edit`}
                         className={buttonClass('outline', 'sm', 'flex-1')}
                       >
-                        <Pencil size={13} /> Edit
+                        <Pencil size={13} /> عدّل
                       </Link>
                       <button
                         type="button"
                         onClick={() => setBlockedListing(listing)}
                         className={buttonClass('ghost', 'sm')}
-                        title="Block dates"
+                        title="سدّ تواريخ"
                       >
-                        <CalendarOff size={13} /> Dates
+                        <CalendarOff size={13} /> التواريخ
                       </button>
                       <button
                         type="button"
                         onClick={() => toggleListingStatus(listing)}
                         disabled={busy === `status:${listing.id}`}
                         className="grid h-9 w-9 place-items-center rounded-full text-muted transition hover:bg-bone hover:text-ink disabled:opacity-50"
-                        aria-label={listing.status === 'active' ? 'Pause listing' : 'Activate listing'}
-                        title={listing.status === 'active' ? 'Pause listing' : 'Activate listing'}
+                        aria-label={listing.status === 'active' ? 'وقّف الإعلان' : 'شغّل الإعلان'}
+                        title={listing.status === 'active' ? 'وقّف الإعلان' : 'شغّل الإعلان'}
                       >
                         {listing.status === 'active' ? <PauseCircle size={15} /> : <PlayCircle size={15} />}
                       </button>
@@ -526,7 +527,7 @@ export default function Dashboard() {
                         type="button"
                         onClick={() => askDelete(listing)}
                         className="grid h-9 w-9 place-items-center rounded-full text-muted transition hover:bg-danger-soft hover:text-danger"
-                        aria-label={`Delete ${listing.title}`}
+                        aria-label={`حيّد ${listing.title}`}
                       >
                         <Trash2 size={15} />
                       </button>
@@ -541,11 +542,11 @@ export default function Dashboard() {
         {tab === 'saved' && (
           <section>
             <SectionHeader
-              title="Saved gear"
-              description="Everything you bookmarked. Great for comparing options before you request dates."
+              title="المفضّلة"
+              description="كل حاجة حطّيتها في المفضّلة. تعاونك تقارن قبل ما تطلب تواريخ."
               action={
                 <Link to="/explore" className={buttonClass('dark', 'sm')}>
-                  Explore more
+                  قلّب أكثر
                 </Link>
               }
             />
@@ -553,11 +554,11 @@ export default function Dashboard() {
               <EmptyState
                 icon={Heart}
                 className="mt-5"
-                title="No saved gear yet"
-                description="Tap the heart on any listing to keep it here for later."
+                title="ما فمّاش حوايج في المفضّلة"
+                description="اضغط على القلب في أي إعلان باش تحفظو هنا للبعد."
                 action={
                   <Link to="/explore" className={buttonClass('primary', 'md')}>
-                    Browse the marketplace
+                    قلّب في السوق
                   </Link>
                 }
               />
@@ -582,18 +583,18 @@ export default function Dashboard() {
         {tab === 'messages' && (
           <section>
             <SectionHeader
-              title="Messages"
-              description="One private thread per rental. Agree on handover details without sharing phone numbers."
+              title="الرسائل"
+              description="محادثة خاصة لكل كراء. اتّفقو على تفاصيل التسليم بلا ما تشاركو أرقام التليفون."
             />
             {!conversations.length ? (
               <EmptyState
                 icon={MessageSquare}
                 className="mt-5"
-                title="No conversations yet"
-                description="Once you request an item or receive a request, you can message the other person here."
+                title="ما فمّاش محادثات"
+                description="كيف ما تطلب حاجة ولا توصلك طلب، تنجم تراسل الطرف الآخر من هنا."
                 action={
                   <Link to="/explore" className={buttonClass('primary', 'md')}>
-                    Find something to rent
+                    لقى حاجة تكرّيها
                   </Link>
                 }
               />
@@ -615,32 +616,31 @@ export default function Dashboard() {
         {tab === 'requests' && (
           <section>
             <SectionHeader
-              title="My rental requests"
-              description="Track requests you sent to owners and cancel while they are pending or active."
+              title="طلبات الكراء متاعي"
+              description="تابع الطلبات اللي بعثتها لأصحاب الحوايج والغِها ما دامت في الانتظار ولا نشطة."
             />
             {reviewable.length > 0 && (
               <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-lime-soft/70 px-4 py-3 text-sm">
                 <span>
-                  You have {reviewable.length} completed rental{reviewable.length === 1 ? '' : 's'} waiting
-                  for a review.
+                  عندك {reviewable.length} كراء مكمّل يستنّى في تقييم.
                 </span>
                 <button
                   type="button"
                   onClick={() => setReviewTarget({ booking: reviewable[0], role: 'renter' })}
                   className="btn btn-dark btn-sm"
                 >
-                  <Star size={14} /> Leave review
+                  <Star size={14} /> خلّي تقييم
                 </button>
               </div>
             )}
             {!renterBookings.length ? (
               <EmptyState
                 icon={Clock}
-                title="No requests yet"
-                description="Find something you would love to try and send your first rental request."
+                title="ما فمّاش طلبات"
+                description="لقى حاجة تحب تجرّبها وابعث أول طلب كراء."
                 action={
                   <Link to="/explore" className={buttonClass('primary', 'md')}>
-                    Explore gear
+                    قلّب على حوايج
                   </Link>
                 }
               />
@@ -668,19 +668,19 @@ export default function Dashboard() {
         {tab === 'incoming' && (
           <section>
             <SectionHeader
-              title="Incoming requests"
-              description="Accept a request to confirm the dates. Accepting automatically declines overlapping pending requests."
+              title="الطلبات الجاية"
+              description="اقبل الطلب باش تأكّد التواريخ. القبول يرفض وحدو الطلبات المتعارضة اللي في الانتظار."
             />
             {!incomingPending.length ? (
               <EmptyState
                 icon={Inbox}
                 className="mt-5"
-                title="No pending requests"
-                description="When someone asks to rent your gear, it appears here with their dates and total."
+                title="ما فمّاش طلبات في الانتظار"
+                description="كيف واحد يطلب يكرّي حوايجك، يظهر هنا بالتواريخ والتوتال."
                 action={
                   listings.length ? null : (
                     <Link to="/create-listing" className={buttonClass('primary', 'md')}>
-                      List some gear
+                      حطّ حوايج للكراء
                     </Link>
                   )
                 }
@@ -703,17 +703,17 @@ export default function Dashboard() {
         {tab === 'active' && (
           <section>
             <SectionHeader
-              title="Active rentals"
-              description="Accepted rentals as a renter or owner. Owners can mark a rental completed once the gear is back."
+              title="الكراء النشط"
+              description="الكراءات المقبولة كمستأجر ولا كصاحب حاجة. صاحب الحاجة ينجم يسجّل الكراء مكمّل كيف ترجع الحاجة."
             />
             {!activeRentals.length ? (
               <EmptyState
                 icon={CalendarCheck2}
-                title="No active rentals"
-                description="Accepted bookings will appear here with handover dates and totals."
+                title="ما فمّاش كراء نشط"
+                description="الحجوزات المقبولة تظهر هنا بتواريخ التسليم والتوتال."
                 action={
                   <Link to="/explore" className={buttonClass('primary', 'md')}>
-                    Find something to rent
+                    لقى حاجة تكرّيها
                   </Link>
                 }
               />
@@ -722,7 +722,7 @@ export default function Dashboard() {
                 {activeRentals.some((item) => item.role === 'renter') && (
                   <div>
                     <h3 className="mb-3 text-xs font-semibold uppercase tracking-[0.14em] text-muted">
-                      You are renting
+                      انتَ تكرّي
                     </h3>
                     <div className="space-y-3">
                       {activeRentals
@@ -749,7 +749,7 @@ export default function Dashboard() {
                 {activeRentals.some((item) => item.role === 'owner') && (
                   <div>
                     <h3 className="mb-3 text-xs font-semibold uppercase tracking-[0.14em] text-muted">
-                      Your gear is out
+                      حوايجك برّا
                     </h3>
                     <div className="space-y-3">
                       {activeRentals
@@ -780,14 +780,14 @@ export default function Dashboard() {
         {tab === 'history' && (
           <section>
             <SectionHeader
-              title="Rental history"
-              description="Completed, declined and cancelled rentals. Completed rentals can be reviewed once."
+              title="سجل الكراء"
+              description="الكراء المكمّل، المرفوض والملغي. الكراء المكمّل ينجم يتقيّم مرة وحدة."
             />
             {!history.length ? (
               <EmptyState
                 icon={History}
-                title="No history yet"
-                description="Finished rentals and previous requests will be archived here."
+                title="ما فمّاش سجل"
+                description="الكراءات اللي كمّلت والطلبات القديمة تتحفظ هنا."
               />
             ) : (
               <div className="mt-5 space-y-3">
@@ -820,24 +820,24 @@ export default function Dashboard() {
         footer={
           <>
             <Button variant="ghost" onClick={() => setDialog(null)} disabled={dialogBusy}>
-              Keep it
+              خلّيه
             </Button>
             <Button
               variant={dialog?.variant === 'danger' ? 'danger' : 'dark'}
               loading={dialogBusy}
               onClick={runDialogAction}
             >
-              {dialog?.confirmLabel || 'Confirm'}
+              {dialog?.confirmLabel || 'أكّد'}
             </Button>
           </>
         }
       >
         <div className="rounded-2xl bg-bone/70 px-4 py-3 text-xs leading-5 text-muted">
           {dialog?.kind === 'delete'
-            ? 'Items with pending or active bookings cannot be deleted. Resolve those requests first.'
+            ? 'الحوايج اللي عندها حجوزات في الانتظار ولا نشطة ما تنجمش تتحيّد. حلّ الطلبات هذي الأول.'
             : dialog?.kind === 'complete'
-              ? 'Only mark this completed after the item has been returned. This unlocks reviews.'
-              : 'Cancelling is final for this rental. The item will become available for those dates again.'}
+              ? 'سجّلو مكمّل غير بعد ما ترجع الحاجة. هذا يفتح التقييمات.'
+              : 'الإلغاء نهائي للكراء هذا. الحاجة ترجع متاحة للتواريخ هذي.'}
         </div>
       </Modal>
 

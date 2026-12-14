@@ -18,8 +18,8 @@ export default {
         'danger-soft': '#FBEBE9',
       },
       fontFamily: {
-        display: ['"Bricolage Grotesque"', 'system-ui', 'sans-serif'],
-        sans: ['Inter', 'system-ui', 'sans-serif'],
+        display: ['Tajawal', '"Bricolage Grotesque"', 'system-ui', 'sans-serif'],
+        sans: ['Cairo', 'Inter', 'system-ui', 'sans-serif'],
       },
       boxShadow: {
         soft: '0 2px 8px rgba(21, 22, 20, 0.04), 0 18px 40px -24px rgba(21, 22, 20, 0.25)',

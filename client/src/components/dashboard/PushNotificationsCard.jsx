@@ -11,11 +11,11 @@ import {
 } from '../../lib/push.js';
 
 const COPY = {
-  off: 'Off on this device',
-  available: 'Ready to enable',
-  subscribed: 'On for this device',
-  blocked: 'Blocked in browser settings',
-  unsupported: 'Not supported in this browser',
+  off: 'مطفي في الجهاز هذا',
+  available: 'واجد يتفعّل',
+  subscribed: 'مفعّل في الجهاز هذا',
+  blocked: 'مسدود في إعدادات المتصفح',
+  unsupported: 'ما مدعومش في المتصفح هذا',
 };
 
 export default function PushNotificationsCard() {
@@ -46,7 +46,7 @@ export default function PushNotificationsCard() {
     setError('');
     try {
       setStatus(await enablePush());
-      toast.success('Browser notifications enabled.');
+      toast.success('إشعارات المتصفح تفعّلت.');
     } catch (enableError) {
       setError(enableError.message);
       setStatus(await getPushStatus());
@@ -60,7 +60,7 @@ export default function PushNotificationsCard() {
     setError('');
     try {
       setStatus(await disablePush());
-      toast.success('Browser notifications turned off for this device.');
+      toast.success('إشعارات المتصفح تطفت في الجهاز هذا.');
     } catch (disableError) {
       setError(disableError.message);
     } finally {
@@ -73,7 +73,9 @@ export default function PushNotificationsCard() {
     setError('');
     try {
       const sent = await sendTestPush();
-      toast.success(`Test notification sent to ${sent} device${sent === 1 ? '' : 's'}.`);
+      toast.success(
+        `إشعار تجربة تبعث لـ ${sent} ${sent === 1 ? 'جهاز' : 'أجهزة'}.`
+      );
     } catch (testError) {
       setError(testError.message);
     } finally {
@@ -91,12 +93,12 @@ export default function PushNotificationsCard() {
             <BellRing size={15} />
           </span>
           <div>
-            <p className="text-sm font-semibold">Browser notifications</p>
+            <p className="text-sm font-semibold">إشعارات المتصفح</p>
             <p className="mt-0.5 text-[11px] leading-5 text-muted">
-              New requests, messages, reviews and pick-up reminders, even when HobbyShare is not
-              open. Free and optional.
+              طلبات، رسائل، تقييمات وتذكيرات استلام جديدة، حتى كيف HobbyShare مسكّر. مجاني
+              واختياري.
             </p>
-            <p className="mt-1 text-[10px] font-medium uppercase tracking-[0.1em] text-muted">
+            <p className="mt-1 text-[10px] font-medium text-muted">
               {COPY[status] || COPY.off}
             </p>
           </div>
@@ -111,23 +113,22 @@ export default function PushNotificationsCard() {
 
       {status === 'blocked' && (
         <p className="mt-3 rounded-xl bg-danger-soft/60 px-3 py-2 text-[11px] leading-5 text-danger">
-          Notifications are blocked for this site. Open your browser’s site settings, allow
-          notifications for HobbyShare, then reload this page.
+          الإشعارات مسدودة للموقع هذا. افتح إعدادات الموقع في المتصفح، اسمح بالإشعارات لـ
+          HobbyShare وعاود حمّل الصفحة.
         </p>
       )}
 
       {status === 'unsupported' && (
         <p className="mt-3 rounded-xl bg-surface px-3 py-2 text-[11px] leading-5 text-muted">
-          This browser does not support web push. You will still receive in-app notifications and
-          email.
+          المتصفح هذا ما يدعمش إشعارات الويب. مازلت باش توصلك إشعارات التطبيق والإيميل.
         </p>
       )}
 
       {isIos && !standalone && supported && (
         <p className="mt-3 flex items-start gap-2 rounded-xl bg-surface px-3 py-2 text-[11px] leading-5 text-muted">
           <Smartphone size={14} className="mt-0.5 shrink-0" />
-          On iPhone or iPad, first add HobbyShare to your Home Screen, then enable notifications
-          from the installed app.
+          في الآيفون ولا الآيباد، زيد HobbyShare للشاشة الرئيسية الأول، بعدها فعّل الإشعارات من
+          التطبيق المركّب.
         </p>
       )}
 
@@ -148,7 +149,7 @@ export default function PushNotificationsCard() {
               loading={busy === 'test'}
               onClick={test}
             >
-              Send test
+              ابعث تجربة
             </Button>
             <Button
               type="button"
@@ -157,7 +158,7 @@ export default function PushNotificationsCard() {
               loading={busy === 'disable'}
               onClick={disable}
             >
-              Turn off
+              طفّي
             </Button>
           </>
         ) : (
@@ -169,7 +170,7 @@ export default function PushNotificationsCard() {
             disabled={!supported || status === 'blocked'}
             onClick={enable}
           >
-            Enable notifications
+            فعّل الإشعارات
           </Button>
         )}
       </div>

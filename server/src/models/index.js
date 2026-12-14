@@ -53,7 +53,7 @@ const userSchema = new mongoose.Schema({
   location: { type: locationSchema, default: () => ({}) },
   bio: { type: String, default: '', maxlength: 500 },
   phone: { type: String, default: '' },
-  preferredCurrency: { type: String, enum: CURRENCY_CODES, default: 'EUR' },
+  preferredCurrency: { type: String, enum: CURRENCY_CODES, default: 'TND' },
   emailNotifications: { type: Boolean, default: true },
   emailVerified: { type: Boolean, default: false, index: true },
   emailVerifiedAt: { type: Date, default: null },

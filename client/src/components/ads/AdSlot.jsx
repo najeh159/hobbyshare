@@ -34,10 +34,8 @@ export default function AdSlot({ className = '' }) {
   if (!adsConfigured) return null;
 
   return (
-    <aside className={className} aria-label="Advertisement">
-      <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted">
-        Advertisement
-      </p>
+    <aside className={className} aria-label="إشهار">
+      <p className="mb-2 text-[10px] font-semibold text-muted">إشهار</p>
       <div className="overflow-hidden rounded-2xl border border-line bg-surface p-1">
         <ins
           ref={adRef}

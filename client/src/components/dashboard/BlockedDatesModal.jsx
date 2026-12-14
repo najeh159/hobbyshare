@@ -55,7 +55,7 @@ export default function BlockedDatesModal({ open, listing, onClose, onSaved }) {
 
     for (const range of cleaned) {
       if (range.endDate < range.startDate) {
-        setError('A blocked range cannot end before it starts.');
+        setError('الفترة المسدودة ما تنجمش تنتهي قبل ما تبدا.');
         return;
       }
     }
@@ -63,7 +63,7 @@ export default function BlockedDatesModal({ open, listing, onClose, onSaved }) {
     const sorted = [...cleaned].sort((a, b) => a.startDate.localeCompare(b.startDate));
     for (let i = 1; i < sorted.length; i += 1) {
       if (sorted[i].startDate <= sorted[i - 1].endDate) {
-        setError('Blocked ranges cannot overlap each other.');
+        setError('الفترات المسدودة ما ينجموش يتعارضو مع بعضهم.');
         return;
       }
     }
@@ -72,10 +72,10 @@ export default function BlockedDatesModal({ open, listing, onClose, onSaved }) {
     setError('');
     try {
       const data = await api.put(`/listings/${listing.id}/blocked-dates`, { ranges: cleaned });
-      toast.success('Blocked dates updated.');
+      toast.success('التواريخ المسدودة تحدّثت.');
       if (data.rejectedRequests > 0) {
         toast.info(
-          `${data.rejectedRequests} overlapping pending request${data.rejectedRequests === 1 ? '' : 's'} were declined.`
+          `${data.rejectedRequests} ${data.rejectedRequests === 1 ? 'طلب' : 'طلبات'} في الانتظار متعارض ترفض.`
         );
       }
       onSaved?.(data.listing);
@@ -90,20 +90,20 @@ export default function BlockedDatesModal({ open, listing, onClose, onSaved }) {
     <Modal
       open={open}
       onClose={busy ? () => {} : onClose}
-      title="Block dates"
+      title="سدّ تواريخ"
       description={
         listing
-          ? `Make “${listing.title}” unavailable for specific days, holidays or repairs.`
+          ? `خلّي «${listing.title}» ما تتوفرش في أيام معيّنة، عطلات ولا تصليح.`
           : undefined
       }
       size="md"
       footer={
         <>
           <Button variant="ghost" onClick={onClose} disabled={busy}>
-            Cancel
+            الغي
           </Button>
           <Button icon={CalendarOff} loading={busy} onClick={save}>
-            Save blocked dates
+            احفظ التواريخ المسدودة
           </Button>
         </>
       }
@@ -112,10 +112,9 @@ export default function BlockedDatesModal({ open, listing, onClose, onSaved }) {
         {!ranges.length ? (
           <div className="rounded-2xl border border-dashed border-line bg-bone/40 px-4 py-8 text-center">
             <CalendarOff size={22} className="mx-auto text-muted/60" />
-            <p className="mt-2 text-sm font-semibold">No blocked dates</p>
+            <p className="mt-2 text-sm font-semibold">ما فمّاش تواريخ مسدودة</p>
             <p className="mx-auto mt-1 max-w-xs text-xs leading-5 text-muted">
-              Your gear follows the availability window. Add blackout dates for trips, repairs or
-              personal use.
+              حوايجك تتبع مدة التوفر. زيد أيام مسدودة للسفر، التصليح ولا الاستعمال الشخصي.
             </p>
           </div>
         ) : (
@@ -123,9 +122,7 @@ export default function BlockedDatesModal({ open, listing, onClose, onSaved }) {
             <div key={index} className="rounded-2xl border border-line bg-bone/30 p-3">
               <div className="grid gap-2 sm:grid-cols-2">
                 <label className="block">
-                  <span className="mb-1 block text-[10px] font-semibold uppercase tracking-[0.12em] text-muted">
-                    From
-                  </span>
+                  <span className="mb-1 block text-[10px] font-semibold text-muted">من</span>
                   <Input
                     type="date"
                     value={range.startDate}
@@ -135,9 +132,7 @@ export default function BlockedDatesModal({ open, listing, onClose, onSaved }) {
                   />
                 </label>
                 <label className="block">
-                  <span className="mb-1 block text-[10px] font-semibold uppercase tracking-[0.12em] text-muted">
-                    Until
-                  </span>
+                  <span className="mb-1 block text-[10px] font-semibold text-muted">لحدود</span>
                   <Input
                     type="date"
                     value={range.endDate}
@@ -151,7 +146,7 @@ export default function BlockedDatesModal({ open, listing, onClose, onSaved }) {
                 <Input
                   value={range.note}
                   maxLength={120}
-                  placeholder="Reason (optional, private)"
+                  placeholder="السبب (اختياري، خاص)"
                   onChange={(event) => update(index, 'note', event.target.value)}
                   className="h-10 flex-1 text-sm"
                 />
@@ -159,7 +154,7 @@ export default function BlockedDatesModal({ open, listing, onClose, onSaved }) {
                   type="button"
                   onClick={() => removeRange(index)}
                   className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-muted transition hover:bg-danger-soft hover:text-danger"
-                  aria-label="Remove blocked range"
+                  aria-label="حيّد الفترة المسدودة"
                 >
                   <Trash2 size={15} />
                 </button>
@@ -169,7 +164,7 @@ export default function BlockedDatesModal({ open, listing, onClose, onSaved }) {
         )}
 
         <Button variant="outline" size="sm" icon={Plus} onClick={addRange}>
-          Add date range
+          زيد فترة
         </Button>
 
         {error && (
@@ -177,8 +172,8 @@ export default function BlockedDatesModal({ open, listing, onClose, onSaved }) {
         )}
 
         <p className="rounded-xl bg-lime-soft/60 px-3 py-2 text-[11px] leading-5 text-ink/75">
-          Pending requests that overlap a newly blocked range are declined automatically. Accepted
-          rentals must be resolved first.
+          الطلبات في الانتظار اللي تتعارض مع فترة جديدة تترفض تلقائيًا. الكراءات المقبولة لازم
+          تتحلّ الأول.
         </p>
       </div>
     </Modal>

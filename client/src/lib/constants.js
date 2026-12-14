@@ -1,132 +1,142 @@
 export const CONTACT_EMAIL = 'najehzayoud581@gmail.com';
 
+/**
+ * Category values stay in English because they are stored in MongoDB and used
+ * in query strings. Everything a member reads comes from `label` / `blurb`.
+ */
 export const CATEGORIES = [
-  { value: 'Skateboarding', icon: 'footprints', blurb: 'Cruise the city' },
-  { value: 'Music', icon: 'guitar', blurb: 'Play something new' },
-  { value: 'Photography', icon: 'camera', blurb: 'Shoot your story' },
-  { value: 'Camping & Outdoors', icon: 'tent', blurb: 'Sleep under the stars' },
-  { value: 'Sports', icon: 'trophy', blurb: 'Compete and explore' },
-  { value: 'Gaming', icon: 'gamepad', blurb: 'Level up for a week' },
-  { value: 'Creative', icon: 'palette', blurb: 'Make something real' },
-  { value: 'Cycling', icon: 'bike', blurb: 'Ride further' },
-  { value: 'Water Sports', icon: 'waves', blurb: 'Get on the water' },
-  { value: 'Snow Sports', icon: 'snowflake', blurb: 'Chase the powder' },
-  { value: 'Fitness', icon: 'dumbbell', blurb: 'Train at home' },
-  { value: 'Tools & DIY', icon: 'wrench', blurb: 'Build and repair' },
-  { value: 'Party & Events', icon: 'party-popper', blurb: 'Host something great' },
-  { value: 'Kids & Family', icon: 'puzzle', blurb: 'Play together' },
+  { value: 'Skateboarding', icon: 'footprints', label: 'سكيت', blurb: 'تمشّى في المدينة' },
+  { value: 'Music', icon: 'guitar', label: 'موسيقى', blurb: 'اعزف حاجة جديدة' },
+  { value: 'Photography', icon: 'camera', label: 'تصوير', blurb: 'صوّر حكايتك' },
+  { value: 'Camping & Outdoors', icon: 'tent', label: 'خيام وطبيعة', blurb: 'نعّس تحت النجوم' },
+  { value: 'Sports', icon: 'trophy', label: 'رياضة', blurb: 'نافس واستكشف' },
+  { value: 'Gaming', icon: 'gamepad', label: 'ألعاب', blurb: 'العب سيمانة' },
+  { value: 'Creative', icon: 'palette', label: 'إبداع', blurb: 'اعمل حاجة بيديك' },
+  { value: 'Cycling', icon: 'bike', label: 'بسكليت', blurb: 'امشِ أبعد' },
+  { value: 'Water Sports', icon: 'waves', label: 'رياضات الماء', blurb: 'انزل للماء' },
+  { value: 'Fitness', icon: 'dumbbell', label: 'لياقة', blurb: 'تمرّن في الدار' },
+  { value: 'Tools & DIY', icon: 'wrench', label: 'أدوات وإصلاح', blurb: 'ابني وصلّح' },
+  { value: 'Party & Events', icon: 'party-popper', label: 'حفلات ومناسبات', blurb: 'اعمل حفلة تتفكّر' },
+  { value: 'Kids & Family', icon: 'puzzle', label: 'صغار وعايلة', blurb: 'العبوا مع بعضكم' },
 ];
 
 export const CATEGORY_VALUES = CATEGORIES.map((category) => category.value);
 
+const CATEGORY_LABELS = Object.fromEntries(CATEGORIES.map((category) => [category.value, category.label]));
+
+export function categoryLabel(value) {
+  if (!value) return 'كل الحوايج';
+  return CATEGORY_LABELS[value] || value;
+}
+
 export const CONDITIONS = ['New', 'Like new', 'Good', 'Fair'];
+
+export const CONDITION_LABELS = {
+  New: 'جديد',
+  'Like new': 'كالجديد',
+  Good: 'مليح',
+  Fair: 'مقبول',
+};
+
+export function conditionLabel(value) {
+  return CONDITION_LABELS[value] || value;
+}
 
 export const HANDOVER_CHECKLISTS = {
   owner: [
-    { key: 'cleaned', label: 'Item cleaned and ready to use' },
-    { key: 'accessories', label: 'All accessories, keys and chargers packed' },
-    { key: 'condition', label: 'Photos of the current condition taken' },
-    { key: 'instructions', label: 'Usage, safety and return notes shared' },
+    { key: 'cleaned', label: 'الحاجة منظّفة وواجدة للاستعمال' },
+    { key: 'accessories', label: 'الملحقات والمفاتيح والشارجور الكل موجود' },
+    { key: 'condition', label: 'تصاور للحالة الحالية تاخذت' },
+    { key: 'instructions', label: 'شرح الاستعمال والسلامة والإرجاع تبعث' },
   ],
   renter: [
-    { key: 'inspected', label: 'Inspected the item at pick-up' },
-    { key: 'accessories', label: 'Checked accessories and charger are included' },
-    { key: 'return', label: 'Knows the return date, time and place' },
+    { key: 'inspected', label: 'شفت الحاجة وقت الاستلام' },
+    { key: 'accessories', label: 'تأكدت اللي الملحقات والشارجور موجودين' },
+    { key: 'return', label: 'تعرف نهار ووقت ومكان الإرجاع' },
   ],
 };
 
 export const CANCELLATION_POLICY = {
-  summary: 'Free cancellation while a request is pending.',
+  summary: 'إلغاء مجاني ما دام الطلب مازال في الانتظار.',
   points: [
-    'Pending request: cancel any time from your dashboard at no cost.',
-    'Accepted rental, more than 48 hours before pick-up: cancel free. The owner is notified and the dates reopen.',
-    'Accepted rental, within 48 hours of pick-up: you can still cancel, but message the owner first so they are not left waiting.',
-    'Owner cancellations: an owner can cancel at any time and you are notified immediately.',
-    'HobbyShare does not process payments, hold deposits or provide insurance. Any rental fee or deposit is agreed directly with the owner and is not refunded by HobbyShare.',
+    'الطلب في الانتظار: تنجم تلغي وقت ما تحب من لوحتك، بلا ما تخلّص شي.',
+    'الطلب مقبول وأكثر من 48 ساعة قبل الاستلام: تلغي مجانًا. صاحب الحاجة يتعلّم والتواريخ ترجع متاحة.',
+    'الطلب مقبول وأقل من 48 ساعة قبل الاستلام: تنجم تلغي، أما كلّم صاحب الحاجة قبل باش ما يبقاش يستنّى.',
+    'صاحب الحاجة ينجم يلغي وقت ما يحب، وانتَ تتعلّم بالوقت.',
+    'HobbyShare ما ياخذش فلوس وما يحبسش ضمانات. الكراء والضمانة يتّفقوا كاش مباشرة بين الناس.',
   ],
 };
 
 export const CURRENCIES = {
-  EUR: { code: 'EUR', name: 'Euro', symbol: '€', rate: 1 },
-  GBP: { code: 'GBP', name: 'British pound', symbol: '£', rate: 0.84 },
-  CHF: { code: 'CHF', name: 'Swiss franc', symbol: 'CHF', rate: 0.93 },
-  SEK: { code: 'SEK', name: 'Swedish krona', symbol: 'kr', rate: 11.0 },
-  NOK: { code: 'NOK', name: 'Norwegian krone', symbol: 'kr', rate: 11.7 },
-  DKK: { code: 'DKK', name: 'Danish krone', symbol: 'kr', rate: 7.46 },
-  PLN: { code: 'PLN', name: 'Polish złoty', symbol: 'zł', rate: 4.3 },
-  CZK: { code: 'CZK', name: 'Czech koruna', symbol: 'Kč', rate: 25.2 },
-  HUF: { code: 'HUF', name: 'Hungarian forint', symbol: 'Ft', rate: 400 },
-  RON: { code: 'RON', name: 'Romanian leu', symbol: 'lei', rate: 4.97 },
+  TND: { code: 'TND', name: 'دينار تونسي', symbol: 'د.ت', rate: 1 },
 };
 
 export const CURRENCY_CODES = Object.keys(CURRENCIES);
 
-export const COUNTRIES = [
-  { code: 'NL', name: 'Netherlands', currency: 'EUR', dial: '+31', flag: '🇳🇱' },
-  { code: 'BE', name: 'Belgium', currency: 'EUR', dial: '+32', flag: '🇧🇪' },
-  { code: 'DE', name: 'Germany', currency: 'EUR', dial: '+49', flag: '🇩🇪' },
-  { code: 'FR', name: 'France', currency: 'EUR', dial: '+33', flag: '🇫🇷' },
-  { code: 'ES', name: 'Spain', currency: 'EUR', dial: '+34', flag: '🇪🇸' },
-  { code: 'PT', name: 'Portugal', currency: 'EUR', dial: '+351', flag: '🇵🇹' },
-  { code: 'IT', name: 'Italy', currency: 'EUR', dial: '+39', flag: '🇮🇹' },
-  { code: 'IE', name: 'Ireland', currency: 'EUR', dial: '+353', flag: '🇮🇪' },
-  { code: 'AT', name: 'Austria', currency: 'EUR', dial: '+43', flag: '🇦🇹' },
-  { code: 'LU', name: 'Luxembourg', currency: 'EUR', dial: '+352', flag: '🇱🇺' },
-  { code: 'FI', name: 'Finland', currency: 'EUR', dial: '+358', flag: '🇫🇮' },
-  { code: 'GR', name: 'Greece', currency: 'EUR', dial: '+30', flag: '🇬🇷' },
-  { code: 'SI', name: 'Slovenia', currency: 'EUR', dial: '+386', flag: '🇸🇮' },
-  { code: 'HR', name: 'Croatia', currency: 'EUR', dial: '+385', flag: '🇭🇷' },
-  { code: 'EE', name: 'Estonia', currency: 'EUR', dial: '+372', flag: '🇪🇪' },
-  { code: 'LV', name: 'Latvia', currency: 'EUR', dial: '+371', flag: '🇱🇻' },
-  { code: 'LT', name: 'Lithuania', currency: 'EUR', dial: '+370', flag: '🇱🇹' },
-  { code: 'SK', name: 'Slovakia', currency: 'EUR', dial: '+421', flag: '🇸🇰' },
-  { code: 'GB', name: 'United Kingdom', currency: 'GBP', dial: '+44', flag: '🇬🇧' },
-  { code: 'CH', name: 'Switzerland', currency: 'CHF', dial: '+41', flag: '🇨🇭' },
-  { code: 'SE', name: 'Sweden', currency: 'SEK', dial: '+46', flag: '🇸🇪' },
-  { code: 'NO', name: 'Norway', currency: 'NOK', dial: '+47', flag: '🇳🇴' },
-  { code: 'DK', name: 'Denmark', currency: 'DKK', dial: '+45', flag: '🇩🇰' },
-  { code: 'PL', name: 'Poland', currency: 'PLN', dial: '+48', flag: '🇵🇱' },
-  { code: 'CZ', name: 'Czechia', currency: 'CZK', dial: '+420', flag: '🇨🇿' },
-  { code: 'HU', name: 'Hungary', currency: 'HUF', dial: '+36', flag: '🇭🇺' },
-  { code: 'RO', name: 'Romania', currency: 'RON', dial: '+40', flag: '🇷🇴' },
-];
+export const COUNTRIES = [{ code: 'TN', name: 'تونس', currency: 'TND', dial: '+216', flag: '🇹🇳' }];
 
-export const COUNTRY_MAP = Object.fromEntries(COUNTRIES.map((c) => [c.code, c]));
+export const COUNTRY_MAP = Object.fromEntries(COUNTRIES.map((country) => [country.code, country]));
 
 export const getCountry = (code) => COUNTRY_MAP[code] || null;
 
+export const CITY_SUGGESTIONS = [
+  'جربة',
+  'حمام سوق',
+  'ميدون',
+  'أجيم',
+  'مدنين',
+  'جرجيس',
+  'قابس',
+  'صفاقس',
+  'سوسة',
+  'المنستير',
+  'المهدية',
+  'القيروان',
+  'نابل',
+  'الحمامات',
+  'تونس',
+  'أريانة',
+  'بن عروس',
+  'منوبة',
+  'بنزرت',
+  'طبرقة',
+];
+
+export const MAP_CENTER = [33.8076, 10.8451];
+export const MAP_ZOOM = 9;
+
 export const SORT_OPTIONS = [
-  { value: 'newest', label: 'Newest first' },
-  { value: 'price_asc', label: 'Lowest price' },
-  { value: 'price_desc', label: 'Highest price' },
-  { value: 'popular', label: 'Most viewed' },
+  { value: 'newest', label: 'الأحدث' },
+  { value: 'price_asc', label: 'أرخص' },
+  { value: 'price_desc', label: 'أغلى' },
+  { value: 'popular', label: 'الأكثر مشاهدة' },
 ];
 
 export const REPORT_REASONS = [
-  'Prohibited or unsafe item',
-  'Scam or fraud',
-  'Inaccurate listing',
-  'Offensive content',
-  'Harassment',
-  'Spam',
-  'Something else',
+  'حاجة ممنوعة ولا ما فيهاش أمان',
+  'نصب ولا احتيال',
+  'الإعلان فيه معلومات غالطة',
+  'محتوى يزعّج',
+  'تحرّش',
+  'سبام',
+  'حاجة أخرى',
 ];
 
 export const LISTING_STATUSES = ['active', 'paused'];
 
-export const POPULAR_SEARCHES = ['Camera', 'Longboard', 'Guitar', 'Camping', 'PS5'];
+export const POPULAR_SEARCHES = ['كاميرا', 'بسكليت', 'ڨيتار', 'خيمة', 'بلايستيشن'];
 
 export const BENEFITS = {
   renters: [
-    'Try a hobby before investing in gear',
-    'Rent for a weekend, a week or a season',
-    'Meet local owners and get practical tips',
-    'Transparent daily prices in your currency',
+    'جرّب الهواية قبل ما تشري الحوايج الغالية',
+    'كرّي لنهاية السيمانة، لجمعة ولا للموسم',
+    'تعرّف على ناس من جهتك وتاخذ نصائح',
+    'أسعار واضحة بالدينار التونسي',
   ],
   owners: [
-    'Turn idle equipment into extra income',
-    'You set the price, dates and requests you accept',
-    'Keep every conversation and booking in one place',
-    'List in minutes with photos from your phone',
+    'حوّل الحوايج اللي راقدة لفلوس',
+    'انتَ تحدّد السعر والتواريخ والطلبات اللي تقبل',
+    'الرسائل والحجوزات الكل في بلاصة وحدة',
+    'أضف إعلانك في دقائق بتصاور من تليفونك',
   ],
 };

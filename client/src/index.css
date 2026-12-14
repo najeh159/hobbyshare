@@ -11,6 +11,42 @@
     @apply bg-bone font-sans text-ink antialiased;
   }
 
+  /* Arabic script breaks apart under letter-spacing, so the Latin display
+     tracking used by the marketing page is switched off for Arabic. */
+  [dir='rtl'] body,
+  [dir='rtl'] h1,
+  [dir='rtl'] h2,
+  [dir='rtl'] h3,
+  [dir='rtl'] .eyebrow,
+  [dir='rtl'] [class*='tracking-'] {
+    letter-spacing: 0 !important;
+  }
+
+  /* Direction-aware safety net for the utility classes used across pages. */
+  [dir='rtl'] .text-left {
+    text-align: right !important;
+  }
+  [dir='rtl'] .text-right {
+    text-align: left !important;
+  }
+  [dir='rtl'] .ml-auto {
+    margin-left: 0 !important;
+    margin-right: auto !important;
+  }
+  [dir='rtl'] .mr-auto {
+    margin-right: 0 !important;
+    margin-left: auto !important;
+  }
+  [dir='rtl'] input,
+  [dir='rtl'] textarea,
+  [dir='rtl'] select {
+    text-align: right;
+  }
+  [dir='rtl'] .legal-prose ul {
+    margin-left: 0;
+    margin-right: 1.25rem;
+  }
+
   h1,
   h2,
   h3 {

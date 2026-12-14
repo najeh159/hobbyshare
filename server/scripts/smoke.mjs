@@ -78,7 +78,7 @@ async function main() {
     check(response.ok && Array.isArray(body?.categories), 'GET /categories returns a list');
     check(body.categories.length >= 14, 'expanded category catalogue is available');
     check(
-      body.categories.includes('Cycling') && body.categories.includes('Snow Sports'),
+      body.categories.includes('Cycling') && body.categories.includes('Party & Events'),
       'new built-in categories are present'
     );
     check(

@@ -1,26 +1,24 @@
 import { RotateCcw } from 'lucide-react';
 import { Field, Input, Select } from '../ui/Field.jsx';
 import { useCategories } from '../../context/CategoryContext.jsx';
-import { useCurrency } from '../../context/CurrencyContext.jsx';
-import { COUNTRIES, SORT_OPTIONS } from '../../lib/constants.js';
+import { SORT_OPTIONS } from '../../lib/constants.js';
 import { todayISO } from '../../lib/dates.js';
 
 export default function ExploreFilters({ filters, onChange, onClear, activeCount = 0 }) {
-  const { currency } = useCurrency();
   const { categories } = useCategories();
 
   return (
     <div className="space-y-6">
       <div>
         <div className="mb-2.5 flex items-center justify-between">
-          <h3 className="text-sm font-semibold">Category</h3>
+          <h3 className="text-sm font-semibold">النوع</h3>
           {activeCount > 0 && (
             <button
               type="button"
               onClick={onClear}
               className="inline-flex items-center gap-1 text-[11px] font-medium text-muted transition hover:text-ink"
             >
-              <RotateCcw size={11} /> Reset
+              <RotateCcw size={11} /> رجّع
             </button>
           )}
         </div>
@@ -34,7 +32,7 @@ export default function ExploreFilters({ filters, onChange, onClear, activeCount
                 : 'border-line bg-surface hover:border-ink/25'
             }`}
           >
-            All
+            الكل
           </button>
           {categories.map((category) => (
             <button
@@ -47,7 +45,7 @@ export default function ExploreFilters({ filters, onChange, onClear, activeCount
                   : 'border-line bg-surface hover:border-ink/25'
               }`}
             >
-              {category.value}
+              {category.label || category.value}
             </button>
           ))}
         </div>
@@ -55,34 +53,19 @@ export default function ExploreFilters({ filters, onChange, onClear, activeCount
 
       <div className="h-px bg-line/80" />
 
-      <Field label="Country" htmlFor="filter-country">
-        <Select
-          id="filter-country"
-          value={filters.country || ''}
-          onChange={(event) => onChange({ country: event.target.value })}
-        >
-          <option value="">All countries</option>
-          {COUNTRIES.map((country) => (
-            <option key={country.code} value={country.code}>
-              {country.flag} {country.name}
-            </option>
-          ))}
-        </Select>
-      </Field>
-
-      <Field label="City" htmlFor="filter-city">
+      <Field label="المدينة" htmlFor="filter-city">
         <Input
           id="filter-city"
           value={filters.city || ''}
           onChange={(event) => onChange({ city: event.target.value })}
-          placeholder="Any city"
+          placeholder="جربة، مدنين، تونس…"
         />
       </Field>
 
       <div>
-        <h3 className="mb-2 text-sm font-medium">Available dates</h3>
+        <h3 className="mb-2 text-sm font-medium">التواريخ المتاحة</h3>
         <div className="grid grid-cols-2 gap-2">
-          <Field label="From" htmlFor="filter-from">
+          <Field label="من" htmlFor="filter-from">
             <Input
               id="filter-from"
               type="date"
@@ -95,7 +78,7 @@ export default function ExploreFilters({ filters, onChange, onClear, activeCount
               }}
             />
           </Field>
-          <Field label="Until" htmlFor="filter-to">
+          <Field label="لحدود" htmlFor="filter-to">
             <Input
               id="filter-to"
               type="date"
@@ -108,13 +91,13 @@ export default function ExploreFilters({ filters, onChange, onClear, activeCount
         </div>
         <p className="mt-1.5 text-[11px] leading-4 text-muted">
           {filters.from
-            ? 'Only gear that is free for the whole window.'
-            : 'Pick a start date, then choose when you will return it.'}
+            ? 'غير الحوايج اللي متاحة في المدة كاملة.'
+            : 'اختار نهار البداية، وبعدها حدّد وقتاش ترجّعها.'}
         </p>
       </div>
 
       <div>
-        <h3 className="mb-2 text-sm font-medium">Daily price ({currency})</h3>
+        <h3 className="mb-2 text-sm font-medium">سعر النهار (د.ت)</h3>
         <div className="grid grid-cols-2 gap-2">
           <Input
             type="number"
@@ -122,8 +105,8 @@ export default function ExploreFilters({ filters, onChange, onClear, activeCount
             inputMode="numeric"
             value={filters.minPrice || ''}
             onChange={(event) => onChange({ minPrice: event.target.value })}
-            placeholder="Min"
-            aria-label="Minimum daily price"
+            placeholder="من"
+            aria-label="أقل سعر في النهار"
             className="hide-number-spin"
           />
           <Input
@@ -132,19 +115,19 @@ export default function ExploreFilters({ filters, onChange, onClear, activeCount
             inputMode="numeric"
             value={filters.maxPrice || ''}
             onChange={(event) => onChange({ maxPrice: event.target.value })}
-            placeholder="Max"
-            aria-label="Maximum daily price"
+            placeholder="لحدود"
+            aria-label="أعلى سعر في النهار"
             className="hide-number-spin"
           />
         </div>
         <p className="mt-1.5 text-[11px] leading-4 text-muted">
-          Prices shown in {currency}; conversions are indicative.
+          الأسعار بالدينار التونسي، والدفع كاش وقت التسليم.
         </p>
       </div>
 
       <div className="h-px bg-line/80" />
 
-      <Field label="Sort by" htmlFor="filter-sort">
+      <Field label="ترتيب حسب" htmlFor="filter-sort">
         <Select
           id="filter-sort"
           value={filters.sort || 'newest'}

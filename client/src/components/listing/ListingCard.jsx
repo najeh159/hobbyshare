@@ -4,6 +4,7 @@ import Avatar from '../ui/Avatar.jsx';
 import Price from '../ui/Price.jsx';
 import ImageWithFallback from '../ui/ImageWithFallback.jsx';
 import FavoriteButton from '../ui/FavoriteButton.jsx';
+import { categoryLabel, conditionLabel } from '../../lib/constants.js';
 
 function isNew(createdAt) {
   if (!createdAt) return false;
@@ -23,12 +24,12 @@ export default function ListingCard({ listing, onFavoriteChange, linkSearch = ''
           alt={listing.title}
           className="h-full w-full object-cover transition duration-700 group-hover:scale-[1.035]"
         />
-        <span className="absolute left-3 top-3 rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-semibold text-ink shadow-sm backdrop-blur">
-          {listing.category}
+        <span className="absolute start-3 top-3 rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-semibold text-ink shadow-sm backdrop-blur">
+          {categoryLabel(listing.category)}
         </span>
         {isNew(listing.createdAt) && (
-          <span className="absolute right-3 top-3 rounded-full bg-lime px-2.5 py-1 text-[11px] font-bold text-ink shadow-sm">
-            New
+          <span className="absolute end-3 top-3 rounded-full bg-lime px-2.5 py-1 text-[11px] font-bold text-ink shadow-sm">
+            جديد
           </span>
         )}
         <FavoriteButton
@@ -41,13 +42,13 @@ export default function ListingCard({ listing, onFavoriteChange, linkSearch = ''
       </div>
 
       <div className="flex flex-1 flex-col p-5">
-        <h3 className="line-clamp-2 font-display text-[17px] font-semibold leading-snug tracking-[-0.01em]">
+        <h3 className="line-clamp-2 font-display text-[17px] font-semibold leading-snug">
           {listing.title}
         </h3>
         <p className="mt-1.5 flex items-center gap-1 text-[13px] text-muted">
           <MapPin size={13} className="shrink-0" />
           {listing.location?.city}
-          {listing.location?.country ? `, ${listing.location.country}` : ''}
+          {listing.location?.country ? `، ${listing.location.country}` : ''}
         </p>
 
         <div className="mt-auto flex items-end justify-between gap-3 border-t border-line/60 pt-4">
@@ -55,10 +56,10 @@ export default function ListingCard({ listing, onFavoriteChange, linkSearch = ''
             <Price
               amount={listing.dailyPrice}
               currency={listing.currency}
-              suffix=" / day"
-              className="font-display text-lg font-semibold tracking-tight"
+              suffix=" / النهار"
+              className="font-display text-lg font-semibold"
             />
-            <p className="mt-0.5 text-[11px] text-muted">Condition: {listing.condition}</p>
+            <p className="mt-0.5 text-[11px] text-muted">الحالة: {conditionLabel(listing.condition)}</p>
           </div>
           {listing.owner && (
             <div className="flex items-center gap-1.5 pb-0.5">

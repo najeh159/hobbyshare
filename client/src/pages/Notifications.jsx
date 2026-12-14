@@ -26,13 +26,13 @@ function relativeTime(value) {
   if (!value) return '';
   const diff = Date.now() - new Date(value).getTime();
   const minutes = Math.floor(diff / 60000);
-  if (minutes < 1) return 'Just now';
-  if (minutes < 60) return `${minutes} minutes ago`;
+  if (minutes < 1) return 'توّا';
+  if (minutes < 60) return `قبل ${minutes} دقيقة`;
   const hours = Math.floor(minutes / 60);
-  if (hours < 24) return `${hours} hour${hours === 1 ? '' : 's'} ago`;
+  if (hours < 24) return `قبل ${hours} ساعة`;
   const days = Math.floor(hours / 24);
-  if (days < 7) return `${days} day${days === 1 ? '' : 's'} ago`;
-  return new Date(value).toLocaleDateString('en-GB', {
+  if (days < 7) return `قبل ${days} ${days === 1 ? 'نهار' : 'أيام'}`;
+  return new Date(value).toLocaleDateString('ar-TN', {
     day: 'numeric',
     month: 'long',
     year: 'numeric',
@@ -68,14 +68,14 @@ export default function Notifications() {
     <div className="container-page max-w-3xl py-8 lg:py-12">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
-          <span className="eyebrow">Activity</span>
-          <h1 className="mt-2 font-display text-4xl font-semibold tracking-[-0.04em] sm:text-5xl">
-            Notifications
+          <span className="eyebrow">النشاط</span>
+          <h1 className="mt-2 font-display text-4xl font-semibold sm:text-5xl">
+            الإشعارات
           </h1>
           <p className="mt-2 text-sm text-muted">
             {unreadCount > 0
-              ? `${unreadCount} unread update${unreadCount === 1 ? '' : 's'} waiting for you.`
-              : 'Requests, messages and reviews land here.'}
+              ? `عندك ${unreadCount} ${unreadCount === 1 ? 'تحديث' : 'تحديثات'} ما قريتهاش.`
+              : 'الطلبات، الرسائل والتقييمات توصل هنا.'}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -84,18 +84,18 @@ export default function Notifications() {
               variant="outline"
               size="sm"
               icon={CheckCheck}
-              onClick={() => run(markAllRead, 'All notifications marked as read.')}
+              onClick={() => run(markAllRead, 'كل الإشعارات تقرو.')}
             >
-              Mark all read
+              علّم الكل كمقروء
             </Button>
           )}
           <Button
             variant="ghost"
             size="sm"
             icon={Trash2}
-            onClick={() => run(clearRead, 'Read notifications cleared.')}
+            onClick={() => run(clearRead, 'الإشعارات المقروءة تمسحت.')}
           >
-            Clear read
+            امسح المقروء
           </Button>
         </div>
       </div>
@@ -110,11 +110,11 @@ export default function Notifications() {
         ) : !notifications.length ? (
           <EmptyState
             icon={Bell}
-            title="Nothing here yet"
-            description="When someone requests your gear or sends a message, you will see it here."
+            title="ما فمّاش حاجة هنا"
+            description="كيف واحد يطلب حوايجك ولا يبعث رسالة، باش تشوفها هنا."
             action={
               <Link to="/explore" className={buttonClass('primary', 'md')}>
-                Explore gear
+                قلّب على حوايج
               </Link>
             }
           />
@@ -126,7 +126,7 @@ export default function Notifications() {
                 key={item.id}
                 type="button"
                 onClick={() => open(item)}
-                className={`flex w-full items-start gap-3 rounded-3xl border px-4 py-4 text-left shadow-soft transition hover:-translate-y-0.5 hover:shadow-lift ${
+                className={`flex w-full items-start gap-3 rounded-3xl border px-4 py-4 text-start shadow-soft transition hover:-translate-y-0.5 hover:shadow-lift ${
                   item.read ? 'border-line bg-surface' : 'border-lime-dark/40 bg-lime-soft/40'
                 }`}
               >

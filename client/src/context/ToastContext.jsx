@@ -41,7 +41,7 @@ export function ToastProvider({ children }) {
   return (
     <ToastContext.Provider value={value}>
       {children}
-      <div className="pointer-events-none fixed inset-x-4 top-20 z-[120] flex flex-col items-center gap-2 sm:inset-x-auto sm:bottom-6 sm:right-6 sm:top-auto sm:items-end">
+      <div className="pointer-events-none fixed inset-x-4 top-20 z-[120] flex flex-col items-center gap-2 sm:inset-x-auto sm:bottom-6 sm:end-6 sm:top-auto sm:items-end">
         {toasts.map((item) => {
           const style = STYLES[item.type] || STYLES.info;
           const Icon = style.icon;

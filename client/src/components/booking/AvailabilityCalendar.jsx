@@ -1,7 +1,14 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { useCurrency } from '../../context/CurrencyContext.jsx';
-import { addDaysISO, formatMonth, getMonthGrid, monthRange, rangesOverlap, todayISO } from '../../lib/dates.js';
+import {
+  WEEKDAYS_SHORT,
+  addDaysISO,
+  formatMonth,
+  getMonthGrid,
+  monthRange,
+  rangesOverlap,
+  todayISO,
+} from '../../lib/dates.js';
 
 function statusFor(iso, today, from, to, bookedRanges, blockedRanges) {
   if (iso < today) return 'past';
@@ -31,7 +38,6 @@ export default function AvailabilityCalendar({
   blockedRanges = [],
   className = '',
 }) {
-  const { currency } = useCurrency();
   const today = todayISO();
   const rangeStart = from && from > today ? from : today;
   const rangeEnd = to || addDaysISO(today, 90);
@@ -42,7 +48,10 @@ export default function AvailabilityCalendar({
     setMonthIndex(0);
   }, [from, to]);
 
-  const month = months[Math.min(monthIndex, months.length - 1)] || { year: new Date().getUTCFullYear(), month: new Date().getUTCMonth() };
+  const month = months[Math.min(monthIndex, months.length - 1)] || {
+    year: new Date().getUTCFullYear(),
+    month: new Date().getUTCMonth(),
+  };
   const cells = getMonthGrid(month.year, month.month);
 
   return (
@@ -50,9 +59,9 @@ export default function AvailabilityCalendar({
       <div className="rounded-3xl border border-line bg-surface p-5">
         <div className="flex items-center justify-between gap-3">
           <div>
-            <h3 className="font-display text-lg font-semibold">Availability</h3>
+            <h3 className="font-display text-lg font-semibold">التوفر</h3>
             <p className="mt-0.5 text-xs text-muted">
-              Green days are free; grey days are booked or unavailable.
+              الأيام الخضراء متاحة؛ الرمادية محجوزة ولا ما فيهاش.
             </p>
           </div>
           <div className="flex items-center gap-1.5">
@@ -61,18 +70,18 @@ export default function AvailabilityCalendar({
               onClick={() => setMonthIndex((value) => Math.max(0, value - 1))}
               disabled={monthIndex <= 0}
               className="grid h-8 w-8 place-items-center rounded-full border border-line transition hover:border-ink/25 disabled:opacity-35"
-              aria-label="Previous month"
+              aria-label="الشهر اللي قبل"
             >
-              <ChevronLeft size={15} />
+              <ChevronRight size={15} />
             </button>
             <button
               type="button"
               onClick={() => setMonthIndex((value) => Math.min(months.length - 1, value + 1))}
               disabled={monthIndex >= months.length - 1}
               className="grid h-8 w-8 place-items-center rounded-full border border-line transition hover:border-ink/25 disabled:opacity-35"
-              aria-label="Next month"
+              aria-label="الشهر اللي بعد"
             >
-              <ChevronRight size={15} />
+              <ChevronLeft size={15} />
             </button>
           </div>
         </div>
@@ -80,8 +89,8 @@ export default function AvailabilityCalendar({
         <p className="mt-4 text-sm font-semibold">{formatMonth(month.year, month.month)}</p>
 
         <div className="mt-2 grid grid-cols-7 gap-1 text-center">
-          {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((day, index) => (
-            <span key={`${day}-${index}`} className="py-1 text-[10px] font-semibold uppercase tracking-wide text-muted">
+          {WEEKDAYS_SHORT.map((day, index) => (
+            <span key={`${day}-${index}`} className="py-1 text-[10px] font-semibold text-muted">
               {day}
             </span>
           ))}
@@ -94,12 +103,12 @@ export default function AvailabilityCalendar({
                 className={`grid aspect-square place-items-center rounded-xl text-xs ${CELL_CLASSES[state]}`}
                 title={
                   state === 'available'
-                    ? 'Available'
+                    ? 'متاح'
                     : state === 'booked'
-                      ? 'Already booked'
+                      ? 'محجوز'
                       : state === 'ownerBlocked'
-                        ? 'Blocked by the owner'
-                        : 'Unavailable'
+                        ? 'مسدود من صاحب الحاجة'
+                        : 'ما موجودش'
                 }
               >
                 {cell.day}
@@ -110,21 +119,21 @@ export default function AvailabilityCalendar({
 
         <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-line/70 pt-3 text-[11px] text-muted">
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-full bg-lime" /> Available
+            <span className="h-2.5 w-2.5 rounded-full bg-lime" /> متاح
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-full bg-ink/20" /> Booked
+            <span className="h-2.5 w-2.5 rounded-full bg-ink/20" /> محجوز
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-full bg-[#E7C9A8]" /> Blocked by owner
+            <span className="h-2.5 w-2.5 rounded-full bg-[#E7C9A8]" /> مسدود من صاحب الحاجة
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-full bg-line" /> Unavailable
+            <span className="h-2.5 w-2.5 rounded-full bg-line" /> ما موجودش
           </span>
         </div>
       </div>
       <p className="mt-2 px-1 text-[11px] text-muted">
-        Prices in {currency}. Availability windows are set by the owner.
+        الأسعار بالدينار التونسي. مدد التوفر يحدّدها صاحب الحاجة.
       </p>
     </div>
   );

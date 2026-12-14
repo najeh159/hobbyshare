@@ -1,7 +1,6 @@
 import { Link, useNavigate } from 'react-router-dom';
-import { Globe2, Mail } from 'lucide-react';
+import { MapPin, Mail } from 'lucide-react';
 import Logo from '../ui/Logo.jsx';
-import CurrencySelect from '../ui/CurrencySelect.jsx';
 import { useCategories } from '../../context/CategoryContext.jsx';
 import { adsConfigured, loadAdPrivacySettings } from '../../lib/ads.js';
 import { CONTACT_EMAIL } from '../../lib/constants.js';
@@ -21,14 +20,12 @@ export default function Footer() {
           <div>
             <Logo />
             <p className="mt-4 max-w-sm text-sm leading-6 text-muted">
-              Rent the gear behind your next hobby from people nearby — and let your own equipment
-              earn its keep. Built for Europe, one weekend at a time.
+              كرّي الحوايج اللي وراء هوايتك الجاية من عند ناس قريبين منك — وخلّي حوايجك أنتَ تربح
+              بين الاستعمالات. مبني لتونس، سيمانة بسيمانة.
             </p>
 
             <div className="mt-6 max-w-sm rounded-2xl border border-line bg-surface p-4">
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted">
-                Need a hand?
-              </p>
+              <p className="text-xs font-semibold text-muted">تحتاج عون؟</p>
               <a
                 href={`mailto:${CONTACT_EMAIL}`}
                 className="mt-2 inline-flex items-center gap-2 text-sm font-medium text-ink hover:underline"
@@ -36,17 +33,17 @@ export default function Footer() {
                 <Mail size={15} /> {CONTACT_EMAIL}
               </a>
               <p className="mt-2 text-[11px] leading-5 text-muted">
-                Account help, moderation appeals and privacy requests.
+                مساعدة في الحساب، اعتراضات الإشراف وطلبات الخصوصية.
               </p>
             </div>
           </div>
 
           <div>
-            <h3 className="text-xs font-semibold uppercase tracking-[0.16em] text-muted">Explore</h3>
+            <h3 className="text-xs font-semibold text-muted">قلّب</h3>
             <ul className="mt-4 space-y-2.5 text-sm">
               <li>
                 <Link to="/explore" className="text-ink/80 transition hover:text-ink">
-                  All equipment
+                  كل الحوايج
                 </Link>
               </li>
               {categories.slice(0, 5).map((category) => (
@@ -55,7 +52,7 @@ export default function Footer() {
                     to={`/explore?category=${encodeURIComponent(category.value)}`}
                     className="text-ink/80 transition hover:text-ink"
                   >
-                    {category.value}
+                    {category.label || category.value}
                   </Link>
                 </li>
               ))}
@@ -63,52 +60,52 @@ export default function Footer() {
           </div>
 
           <div>
-            <h3 className="text-xs font-semibold uppercase tracking-[0.16em] text-muted">HobbyShare</h3>
+            <h3 className="text-xs font-semibold text-muted">HobbyShare</h3>
             <ul className="mt-4 space-y-2.5 text-sm">
               <li>
                 <Link to="/#how-it-works" className="text-ink/80 transition hover:text-ink">
-                  How it works
+                  كيفاش يخدم
                 </Link>
               </li>
               <li>
                 <Link to="/guides" className="text-ink/80 transition hover:text-ink">
-                  Rental guides
+                  أدلّة الكراء
                 </Link>
               </li>
               <li>
                 <Link to="/create-listing" className="text-ink/80 transition hover:text-ink">
-                  List your gear
+                  كرّي حوايجك
                 </Link>
               </li>
               <li>
                 <Link to="/dashboard" className="text-ink/80 transition hover:text-ink">
-                  Dashboard
+                  لوحتي
                 </Link>
               </li>
               <li>
                 <Link to="/signup" className="text-ink/80 transition hover:text-ink">
-                  Create an account
+                  اعمل حساب
                 </Link>
               </li>
             </ul>
           </div>
 
           <div>
-            <h3 className="text-xs font-semibold uppercase tracking-[0.16em] text-muted">Legal</h3>
+            <h3 className="text-xs font-semibold text-muted">قانوني</h3>
             <ul className="mt-4 space-y-2.5 text-sm">
               <li>
                 <Link to="/terms" className="text-ink/80 transition hover:text-ink">
-                  Terms of service
+                  شروط الاستعمال
                 </Link>
               </li>
               <li>
                 <Link to="/privacy" className="text-ink/80 transition hover:text-ink">
-                  Privacy policy
+                  سياسة الخصوصية
                 </Link>
               </li>
               <li>
                 <Link to="/cookies" className="text-ink/80 transition hover:text-ink">
-                  Cookie policy
+                  سياسة الكوكيز
                 </Link>
               </li>
               {adsConfigured && (
@@ -118,7 +115,7 @@ export default function Footer() {
                     onClick={handlePrivacySettings}
                     className="text-ink/80 transition hover:text-ink"
                   >
-                    Privacy settings
+                    إعدادات الخصوصية
                   </button>
                 </li>
               )}
@@ -131,21 +128,19 @@ export default function Footer() {
             <span>© {new Date().getFullYear()} HobbyShare</span>
             <span className="hidden h-1 w-1 rounded-full bg-line sm:block" />
             <span className="inline-flex items-center gap-1.5">
-              <Globe2 size={13} /> Built for Europe · 27 countries supported
+              <MapPin size={13} /> جربة، مدنين · تونس
             </span>
           </div>
           <div className="flex items-center gap-4">
             <span className="rounded-full bg-lime-soft px-2.5 py-1 font-medium text-ink">
-              Peer-to-peer
+              كراء بين الناس
             </span>
-            <CurrencySelect />
           </div>
         </div>
 
         <p className="mt-4 max-w-3xl text-[11px] leading-5 text-muted/80">
-          Rentals are agreed directly between members. HobbyShare does not process payments, hold
-          deposits or provide insurance. Currency conversions use indicative rates; the agreed listing
-          currency is binding.
+          الكراء يتّفق عليه مباشرة بين الأعضاء. HobbyShare ما يعالجش الدفع، وما يحبسش ضمانات وما
+          يوفّرش تأمين. الدفع والضمانة كاش وقت التسليم، والسعر المتفق عليه بالدينار التونسي.
         </p>
       </div>
     </footer>

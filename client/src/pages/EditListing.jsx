@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, LockKeyhole, Wrench } from 'lucide-react';
+import { ArrowRight, LockKeyhole, Wrench } from 'lucide-react';
 import ListingForm from '../components/listing/ListingForm.jsx';
 import EmptyState from '../components/ui/EmptyState.jsx';
 import PageLoader from '../components/ui/Spinner.jsx';
-import Button, { buttonClass } from '../components/ui/Button.jsx';
+import { buttonClass } from '../components/ui/Button.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { api } from '../lib/api.js';
 
@@ -35,18 +35,18 @@ export default function EditListing() {
     };
   }, [id]);
 
-  if (loading) return <PageLoader label="Loading your listing…" />;
+  if (loading) return <PageLoader label="نحمّلو في إعلانك…" />;
 
   if (error || !listing) {
     return (
       <div className="container-page py-16">
         <EmptyState
           icon={Wrench}
-          title="Listing not found"
-          description={error || 'This listing may have been removed.'}
+          title="الإعلان ما لقيناهش"
+          description={error || 'يمكن الإعلان هذا تحيّد.'}
           action={
             <Link to="/dashboard?tab=listings" className={buttonClass('dark', 'md')}>
-              Back to my listings
+              رجّع لإعلاناتي
             </Link>
           }
         />
@@ -59,15 +59,15 @@ export default function EditListing() {
       <div className="container-page py-16">
         <EmptyState
           icon={LockKeyhole}
-          title="This listing belongs to someone else"
-          description="You can only edit listings that you created."
+          title="الإعلان هذا متاع حد آخر"
+          description="تنجم تعدّل غير الإعلانات اللي عملتها انتَ."
           action={
             <div className="flex flex-wrap justify-center gap-2">
               <Link to={`/item/${listing.id}`} className={buttonClass('dark', 'md')}>
-                View the listing
+                شوف الإعلان
               </Link>
               <Link to="/dashboard?tab=listings" className={buttonClass('outline', 'md')}>
-                My listings
+                إعلاناتي
               </Link>
             </div>
           }
@@ -82,16 +82,16 @@ export default function EditListing() {
         to={`/item/${listing.id}`}
         className="inline-flex items-center gap-2 text-xs font-medium text-muted transition hover:text-ink"
       >
-        <ArrowLeft size={14} /> Back to listing
+        <ArrowRight size={14} /> رجّع للإعلان
       </Link>
 
       <div className="mt-5 max-w-2xl">
-        <span className="eyebrow">Edit listing</span>
+        <span className="eyebrow">عدّل الإعلان</span>
         <h1 className="mt-2 text-balance font-display text-4xl font-semibold tracking-[-0.04em] sm:text-5xl">
-          Update “{listing.title}”.
+          بدّل «{listing.title}».
         </h1>
         <p className="mt-3 text-sm leading-6 text-muted">
-          Adjust the photos, description, price or availability. Changes are visible immediately.
+          عدّل التصاور، الوصف، السعر ولا التوفر. التبديلات تظهر دغيا.
         </p>
       </div>
 
@@ -100,8 +100,8 @@ export default function EditListing() {
       </div>
 
       <div className="mt-8 max-w-3xl rounded-2xl border border-line bg-white/50 p-4 text-[11px] leading-5 text-muted">
-        Tip: if a rental is already accepted for a date range, keep the availability window wide
-        enough to include it — existing bookings stay valid regardless.
+        نصيحة: إذا فمّا كراء مقبول لتواريخ معيّنة، خلّي مدة التوفر واسعة باش تشملهم — الحجوزات
+        الموجودة تبقى صحيحة كيف ما كانت.
       </div>
     </div>
   );
