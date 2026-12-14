@@ -19,14 +19,14 @@ export const listNotifications = asyncHandler(async (req, res) => {
 
 export const markNotificationRead = asyncHandler(async (req, res) => {
   const { id } = req.params;
-  if (!mongoose.isValidObjectId(id)) throw new ApiError(404, 'This notification could not be found.');
+  if (!mongoose.isValidObjectId(id)) throw new ApiError(404, 'الإشعار هذا ما لقيناهش.');
 
   const notification = await Notification.findOneAndUpdate(
     { _id: id, userId: req.user._id },
     { $set: { readAt: new Date() } },
     { new: true }
   );
-  if (!notification) throw new ApiError(404, 'This notification could not be found.');
+  if (!notification) throw new ApiError(404, 'الإشعار هذا ما لقيناهش.');
 
   const unreadCount = await Notification.countDocuments({ userId: req.user._id, readAt: null });
   res.json({ notification: serializeNotification(notification), unreadCount });
@@ -42,5 +42,5 @@ export const markAllNotificationsRead = asyncHandler(async (req, res) => {
 
 export const clearReadNotifications = asyncHandler(async (req, res) => {
   await Notification.deleteMany({ userId: req.user._id, readAt: { $ne: null } });
-  res.json({ message: 'Read notifications cleared.' });
+  res.json({ message: 'الإشعارات المقروءة تنحّت.' });
 });

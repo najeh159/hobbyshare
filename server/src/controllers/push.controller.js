@@ -14,7 +14,7 @@ export const getPushStatus = asyncHandler(async (req, res) => {
 
 export const subscribePush = asyncHandler(async (req, res) => {
   if (!isPushReady()) {
-    throw new ApiError(503, 'Browser notifications are not configured on this server yet.');
+    throw new ApiError(503, 'إشعارات المتصفح مازال ما مضبوطينش في السيرفر هذا.');
   }
 
   const { endpoint, keys } = req.body;
@@ -44,16 +44,16 @@ export const unsubscribePush = asyncHandler(async (req, res) => {
 
 export const sendTestPush = asyncHandler(async (req, res) => {
   if (!isPushReady()) {
-    throw new ApiError(503, 'Browser notifications are not configured on this server yet.');
+    throw new ApiError(503, 'إشعارات المتصفح مازال ما مضبوطينش في السيرفر هذا.');
   }
   const result = await sendPushToUser(req.user._id, {
-    title: 'HobbyShare notifications are on',
-    body: 'You will get a browser alert for rental requests, messages and reminders.',
+    title: 'إشعارات HobbyShare مفعّلة',
+    body: 'باش يوصلك تنبيه في المتصفح على طلبات الكراء، الرسائل والتذكيرات.',
     link: '/notifications',
     tag: 'push-test',
   });
   if (!result.sent) {
-    throw new ApiError(409, 'No subscribed device answered. Try enabling notifications again.');
+    throw new ApiError(409, 'حتى جهاز مشترك ما ردّش. عاود فعّل الإشعارات.');
   }
   res.json({ sent: result.sent });
 });

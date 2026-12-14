@@ -79,7 +79,7 @@ const listingSchema = new mongoose.Schema({
     type: [String],
     validate: {
       validator: (arr) => Array.isArray(arr) && arr.length >= 1 && arr.length <= 6,
-      message: 'Add between 1 and 6 photos.',
+      message: 'زيد بين صورة و6 تصاور.',
     },
   },
   location: {

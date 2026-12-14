@@ -39,18 +39,18 @@ function parseAvailability(input) {
   const from = parseDateOnly(input?.from);
   const to = parseDateOnly(input?.to);
   if (!from || !to) {
-    throw new ApiError(400, 'Choose a valid availability window.', [
-      { path: 'availability', message: 'Choose a valid availability window.' },
+    throw new ApiError(400, 'اختار مدة توفر صحيحة.', [
+      { path: 'availability', message: 'اختار مدة توفر صحيحة.' },
     ]);
   }
   if (to < from) {
-    throw new ApiError(400, 'The availability end date must be after the start date.', [
-      { path: 'availability.to', message: 'End date must be after the start date.' },
+    throw new ApiError(400, 'تاريخ نهاية التوفر لازم يكون بعد تاريخ البداية.', [
+      { path: 'availability.to', message: 'تاريخ النهاية لازم يكون بعد البداية.' },
     ]);
   }
   if (to < startOfTodayUTC()) {
-    throw new ApiError(400, 'The availability window must end today or later.', [
-      { path: 'availability.to', message: 'Choose a date in the future.' },
+    throw new ApiError(400, 'مدة التوفر لازم تنتهي اليوم ولا بعد.', [
+      { path: 'availability.to', message: 'اختار تاريخ في المستقبل.' },
     ]);
   }
   return { from, to };
@@ -58,20 +58,20 @@ function parseAvailability(input) {
 
 function parseBlockedRanges(input) {
   if (!Array.isArray(input)) {
-    throw new ApiError(400, 'Choose the dates you want to block.');
+    throw new ApiError(400, 'اختار التواريخ اللي تحب تسدّها.');
   }
   if (input.length > 60) {
-    throw new ApiError(400, 'You can block up to 60 date ranges at a time.');
+    throw new ApiError(400, 'تنجم تسدّ 60 فترة كحد أقصى في المرة.');
   }
 
   const ranges = input.map((range) => {
     const startDate = parseDateOnly(range?.startDate);
     const endDate = parseDateOnly(range?.endDate);
     if (!startDate || !endDate) {
-      throw new ApiError(400, 'Blocked dates must use the YYYY-MM-DD format.');
+      throw new ApiError(400, 'التواريخ المسدودة لازم تكون بصيغة YYYY-MM-DD.');
     }
     if (endDate < startDate) {
-      throw new ApiError(400, 'A blocked range cannot end before it starts.');
+      throw new ApiError(400, 'فترة مسدودة ما تنجمش تنتهي قبل ما تبدا.');
     }
     return {
       startDate,
@@ -83,7 +83,7 @@ function parseBlockedRanges(input) {
   const sorted = [...ranges].sort((a, b) => a.startDate - b.startDate);
   for (let i = 1; i < sorted.length; i += 1) {
     if (sorted[i].startDate <= sorted[i - 1].endDate) {
-      throw new ApiError(400, 'Blocked date ranges cannot overlap each other.');
+      throw new ApiError(400, 'الفترات المسدودة ما ينجموش يتعارضو مع بعضهم.');
     }
   }
 
@@ -93,8 +93,8 @@ function parseBlockedRanges(input) {
 async function resolveLocation(input) {
   const country = findCountry(input?.countryCode);
   if (!country) {
-    throw new ApiError(400, 'Choose a supported country.', [
-      { path: 'location.countryCode', message: 'Choose a supported country.' },
+    throw new ApiError(400, 'اختار بلد مدعوم.', [
+      { path: 'location.countryCode', message: 'اختار بلد مدعوم.' },
     ]);
   }
   const coordinates = await geocodeLocation(input.city, country.code, country.name);
@@ -221,18 +221,18 @@ export const listListings = asyncHandler(async (req, res) => {
     fromDate = parseDateOnly(req.query.from || req.query.to);
     toDate = parseDateOnly(req.query.to || req.query.from);
     if (!fromDate || !toDate) {
-      throw new ApiError(400, 'Choose a valid date range.', [
-        { path: 'dates', message: 'Choose a valid date range.' },
+      throw new ApiError(400, 'اختار فترة تواريخ صحيحة.', [
+        { path: 'dates', message: 'اختار فترة تواريخ صحيحة.' },
       ]);
     }
     if (toDate < fromDate) {
-      throw new ApiError(400, 'The end date must be on or after the start date.', [
-        { path: 'dates', message: 'The end date must be on or after the start date.' },
+      throw new ApiError(400, 'تاريخ النهاية لازم يكون نفس تاريخ البداية ولا بعدها.', [
+        { path: 'dates', message: 'تاريخ النهاية لازم يكون نفس تاريخ البداية ولا بعدها.' },
       ]);
     }
     if (toDate < startOfTodayUTC()) {
-      throw new ApiError(400, 'Choose a date range from today onwards.', [
-        { path: 'dates', message: 'Choose a date range from today onwards.' },
+      throw new ApiError(400, 'اختار فترة من اليوم ولا بعد.', [
+        { path: 'dates', message: 'اختار فترة من اليوم ولا بعد.' },
       ]);
     }
   }
@@ -405,15 +405,15 @@ export const getMyListings = asyncHandler(async (req, res) => {
 
 export const getListing = asyncHandler(async (req, res) => {
   const { id } = req.params;
-  if (!mongoose.isValidObjectId(id)) throw new ApiError(404, 'This listing could not be found.');
+  if (!mongoose.isValidObjectId(id)) throw new ApiError(404, 'الإعلان هذا ما لقيناهش.');
 
   const listing = await Listing.findById(id).lean();
-  if (!listing) throw new ApiError(404, 'This listing could not be found.');
+  if (!listing) throw new ApiError(404, 'الإعلان هذا ما لقيناهش.');
 
   const isOwner = req.user && listing.ownerId.equals(req.user._id);
   const isAdmin = req.user?.role === 'admin' || req.user?.role === 'owner';
   if (listing.hidden && !isOwner && !isAdmin) {
-    throw new ApiError(404, 'This listing could not be found.');
+    throw new ApiError(404, 'الإعلان هذا ما لقيناهش.');
   }
 
   const today = startOfTodayUTC();
@@ -438,7 +438,7 @@ export const getListing = asyncHandler(async (req, res) => {
     getOwnerResponseStats(listing.ownerId),
   ]);
 
-  if (!owner) throw new ApiError(404, 'The owner of this listing could not be found.');
+  if (!owner) throw new ApiError(404, 'صاحب الإعلان هذا ما لقيناهش.');
   const stats = ratingStats[0] || { avg: 0, count: 0 };
 
   if (!isOwner) {
@@ -476,8 +476,8 @@ export const createListing = asyncHandler(async (req, res) => {
   const location = await resolveLocation(data.location);
   const category = await findAvailableCategory(data.category);
   if (!category) {
-    throw new ApiError(400, 'Choose an available category.', [
-      { path: 'category', message: 'Choose an available category.' },
+    throw new ApiError(400, 'اختار نوع متوفّر.', [
+      { path: 'category', message: 'اختار نوع متوفّر.' },
     ]);
   }
 
@@ -501,12 +501,12 @@ export const createListing = asyncHandler(async (req, res) => {
 
 export const updateListing = asyncHandler(async (req, res) => {
   const { id } = req.params;
-  if (!mongoose.isValidObjectId(id)) throw new ApiError(404, 'This listing could not be found.');
+  if (!mongoose.isValidObjectId(id)) throw new ApiError(404, 'الإعلان هذا ما لقيناهش.');
 
   const listing = await Listing.findById(id);
-  if (!listing) throw new ApiError(404, 'This listing could not be found.');
+  if (!listing) throw new ApiError(404, 'الإعلان هذا ما لقيناهش.');
   if (!listing.ownerId.equals(req.user._id) && req.user.role !== 'admin') {
-    throw new ApiError(403, 'You can only edit your own listings.');
+    throw new ApiError(403, 'تنجم تعدّل غير إعلاناتك.');
   }
 
   const data = req.body;
@@ -519,8 +519,8 @@ export const updateListing = asyncHandler(async (req, res) => {
   if (data.category !== undefined) {
     const category = await findAvailableCategory(data.category);
     if (!category) {
-      throw new ApiError(400, 'Choose an available category.', [
-        { path: 'category', message: 'Choose an available category.' },
+      throw new ApiError(400, 'اختار نوع متوفّر.', [
+        { path: 'category', message: 'اختار نوع متوفّر.' },
       ]);
     }
     patch.category = category;
@@ -536,12 +536,12 @@ export const updateListing = asyncHandler(async (req, res) => {
       $or: [{ startDate: { $lt: availability.from } }, { endDate: { $gt: availability.to } }],
     });
     if (conflicting) {
-      throw new ApiError(409, 'You already have accepted rentals outside this availability window.');
+      throw new ApiError(409, 'عندك كراءات مقبولة برّا مدة التوفر هذه.');
     }
     patch.availability = availability;
   }
 
-  if (!Object.keys(patch).length) throw new ApiError(400, 'There were no changes to save.');
+  if (!Object.keys(patch).length) throw new ApiError(400, 'ما فمّاش تبديلات باش تتحفظ.');
 
   listing.set(patch);
   await listing.save();
@@ -556,12 +556,12 @@ export const updateListing = asyncHandler(async (req, res) => {
 
 export const setBlockedDates = asyncHandler(async (req, res) => {
   const { id } = req.params;
-  if (!mongoose.isValidObjectId(id)) throw new ApiError(404, 'This listing could not be found.');
+  if (!mongoose.isValidObjectId(id)) throw new ApiError(404, 'الإعلان هذا ما لقيناهش.');
 
   const listing = await Listing.findById(id);
-  if (!listing) throw new ApiError(404, 'This listing could not be found.');
+  if (!listing) throw new ApiError(404, 'الإعلان هذا ما لقيناهش.');
   if (!listing.ownerId.equals(req.user._id)) {
-    throw new ApiError(403, 'You can only manage dates for your own listings.');
+    throw new ApiError(403, 'تنجم تدبّر تواريخ إعلاناتك برك.');
   }
 
   const ranges = parseBlockedRanges(req.body.ranges);
@@ -582,7 +582,7 @@ export const setBlockedDates = asyncHandler(async (req, res) => {
   if (acceptedConflicts.length) {
     throw new ApiError(
       409,
-      'Those dates overlap an accepted rental. Cancel or complete it before blocking the dates.'
+      'التواريخ هذه تتعارض مع كراء مقبول. الغيه ولا كمّلو قبل ما تسدّ التواريخ.'
     );
   }
 
@@ -610,8 +610,8 @@ export const setBlockedDates = asyncHandler(async (req, res) => {
         createNotification({
           userId: booking.renterId,
           type: 'booking',
-          title: 'A request was declined',
-          body: `“${listing.title}” is no longer available for your requested dates.`,
+          title: 'طلب ترفض',
+          body: `«${listing.title}» ما عادش متوفر للتواريخ اللي طلبتها.`,
           link: '/dashboard?tab=requests',
         })
       )
@@ -629,12 +629,12 @@ export const setBlockedDates = asyncHandler(async (req, res) => {
 
 export const setListingStatus = asyncHandler(async (req, res) => {
   const { id } = req.params;
-  if (!mongoose.isValidObjectId(id)) throw new ApiError(404, 'This listing could not be found.');
+  if (!mongoose.isValidObjectId(id)) throw new ApiError(404, 'الإعلان هذا ما لقيناهش.');
 
   const listing = await Listing.findById(id);
-  if (!listing) throw new ApiError(404, 'This listing could not be found.');
+  if (!listing) throw new ApiError(404, 'الإعلان هذا ما لقيناهش.');
   if (!listing.ownerId.equals(req.user._id)) {
-    throw new ApiError(403, 'You can only change the status of your own listings.');
+    throw new ApiError(403, 'تنجم تبدّل حالة إعلاناتك برك.');
   }
 
   listing.status = req.body.status;
@@ -650,12 +650,12 @@ export const setListingStatus = asyncHandler(async (req, res) => {
 
 export const deleteListing = asyncHandler(async (req, res) => {
   const { id } = req.params;
-  if (!mongoose.isValidObjectId(id)) throw new ApiError(404, 'This listing could not be found.');
+  if (!mongoose.isValidObjectId(id)) throw new ApiError(404, 'الإعلان هذا ما لقيناهش.');
 
   const listing = await Listing.findById(id);
-  if (!listing) throw new ApiError(404, 'This listing could not be found.');
+  if (!listing) throw new ApiError(404, 'الإعلان هذا ما لقيناهش.');
   if (!listing.ownerId.equals(req.user._id)) {
-    throw new ApiError(403, 'You can only delete your own listings.');
+    throw new ApiError(403, 'تنجم تحيّد إعلاناتك برك.');
   }
 
   const blocking = await Booking.exists({
@@ -665,7 +665,7 @@ export const deleteListing = asyncHandler(async (req, res) => {
   if (blocking) {
     throw new ApiError(
       409,
-      'This item has pending or active rentals. Resolve those requests before deleting it.'
+      'الحاجة هذه عندها طلبات في الانتظار ولا كراءات نشطة. حلّ الطلبات قبل ما تحيّدها.'
     );
   }
 
@@ -673,7 +673,7 @@ export const deleteListing = asyncHandler(async (req, res) => {
     listing.deleteOne(),
     Favorite.deleteMany({ listingId: listing._id }),
   ]);
-  res.json({ message: 'Listing deleted.' });
+  res.json({ message: 'الإعلان تحيّد.' });
 });
 
 /** Kept for future country-aware category shortcuts. */

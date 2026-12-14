@@ -17,11 +17,11 @@ function median(values) {
 
 function labelFor(minutes) {
   if (minutes == null) return '';
-  if (minutes <= 60) return 'Usually replies within an hour';
-  if (minutes <= 240) return 'Usually replies within a few hours';
-  if (minutes <= 1440) return 'Usually replies within a day';
-  if (minutes <= 4320) return 'Usually replies within a few days';
-  return 'Usually replies within a week';
+  if (minutes <= 60) return 'يردّ عادة في ساعة';
+  if (minutes <= 240) return 'يردّ عادة في شوية سوايع';
+  if (minutes <= 1440) return 'يردّ عادة في نهار';
+  if (minutes <= 4320) return 'يردّ عادة في شوية أيام';
+  return 'يردّ عادة في سيمانة';
 }
 
 /**

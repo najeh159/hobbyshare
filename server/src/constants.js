@@ -24,7 +24,7 @@ export const CONDITIONS = ['New', 'Like new', 'Good', 'Fair'];
  * avoids pretending this is an international store.
  */
 export const CURRENCIES = {
-  TND: { code: 'TND', name: 'Dinar tunisien', symbol: 'د.ت', rate: 1 },
+  TND: { code: 'TND', name: 'دينار تونسي', symbol: 'د.ت', rate: 1 },
 };
 
 export const CURRENCY_CODES = Object.keys(CURRENCIES);
@@ -77,11 +77,11 @@ export const ROLES = ['user', 'admin', 'owner'];
 export const ADMIN_PERMISSION_KEYS = ['stats', 'reports', 'members', 'categories', 'emails'];
 
 export const ADMIN_PERMISSION_LABELS = {
-  stats: 'Overview numbers',
-  reports: 'Report queue and moderation actions',
-  members: 'Member directory',
-  categories: 'Category requests',
-  emails: 'Email outbox',
+  stats: 'أرقام عامة',
+  reports: 'البلاغات وقرارات المراجعة',
+  members: 'دليل الأعضاء',
+  categories: 'طلبات الأنواع',
+  emails: 'صندوق الإيميلات',
 };
 
 export function defaultAdminPermissions() {

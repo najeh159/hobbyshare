@@ -22,7 +22,8 @@ export function absoluteUrl(path = '') {
 export function injectSeo(html, { title, description, url, image, type = 'website', jsonLd, noindex = false }) {
   const safeTitle = escapeHtml(title || 'HobbyShare');
   const safeDescription = escapeHtml(
-    description || 'Rent hobby gear from people nearby — skateboards, cameras, guitars and more.'
+    description ||
+      'اكرِ حوايج الهواية من ناس قراب ليك في تونس — سكيت، كاميرات، ڨيتارات وأكثر.'
   );
   const canonical = escapeHtml(url || env.appUrl);
   const safeImage = image ? escapeHtml(absoluteUrl(image)) : '';
@@ -95,8 +96,8 @@ export function listingJsonLd(listing) {
       {
         '@type': 'BreadcrumbList',
         itemListElement: [
-          { '@type': 'ListItem', position: 1, name: 'Home', item: env.appUrl },
-          { '@type': 'ListItem', position: 2, name: 'Explore', item: absoluteUrl('/explore') },
+          { '@type': 'ListItem', position: 1, name: 'الرئيسية', item: env.appUrl },
+          { '@type': 'ListItem', position: 2, name: 'استكشف', item: absoluteUrl('/explore') },
           { '@type': 'ListItem', position: 3, name: listing.title, item: url },
         ],
       },

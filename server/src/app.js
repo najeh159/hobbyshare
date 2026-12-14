@@ -54,7 +54,7 @@ app.use('/api', (req, res, next) => {
   } catch {
     // Malformed origin falls through to the rejection below.
   }
-  return next(new ApiError(403, 'This request was blocked for security reasons.'));
+  return next(new ApiError(403, 'الطلب هذا تحبس لأسباب أمنية.'));
 });
 
 const writeLimiter = rateLimit({
@@ -63,71 +63,70 @@ const writeLimiter = rateLimit({
   standardHeaders: 'draft-7',
   legacyHeaders: false,
   skip: (req) => ['GET', 'HEAD', 'OPTIONS'].includes(req.method),
-  message: { message: 'Too many changes at once. Please slow down and try again.' },
+  message: { message: 'برشة تبديلات في وقت واحد. استنّى شوية وعاود.' },
 });
 
 app.use('/uploads', express.static(env.uploadDir, { maxAge: '7d' }));
 app.use(seoRoutes);
 app.use('/api', writeLimiter, routes);
-app.use('/api', (req, res, next) => next(new ApiError(404, 'API route not found.')));
+app.use('/api', (req, res, next) => next(new ApiError(404, 'طريق API هذا ما موجودش.')));
 
 const PAGE_META = {
   '/': {
-    title: 'HobbyShare — Rent hobby gear from people nearby',
+    title: 'HobbyShare — اكري حوايج الهواية من ناس قراب',
     description:
-      'Rent skateboards, cameras, guitars, camping gear and more from people nearby. Your next hobby starts here.',
+      'سكيت، كاميرات، ڨيتارات، تجهيزات خيمة وأكثر من ناس قراب ليك. هوايتك الجديدة تبدا هنا.',
   },
   '/explore': {
-    title: 'Explore rental gear · HobbyShare',
+    title: 'استكشف حوايج الكراء · HobbyShare',
     description:
-      'Search thousands of hobby items by category, city, price and availability. Rent gear from trusted people across Europe.',
+      'قلّب في آلاف الحوايج حسب النوع، المدينة، السعر والتوفر. اكري من ناس موثوقين في تونس.',
   },
   '/guides': {
-    title: 'Rental guides · HobbyShare',
-    description:
-      'Practical guides to renting, sharing and looking after hobby gear.',
+    title: 'أدلة الكراء · HobbyShare',
+    description: 'أدلة عملية للكراء، المشاركة والعناية بحوايج الهواية.',
   },
   '/terms': {
-    title: 'Terms of service · HobbyShare',
-    description: 'The rules for renting and listing gear on HobbyShare.',
+    title: 'شروط الاستعمال · HobbyShare',
+    description: 'القواعد متاع الكراء والإعلانات في HobbyShare.',
   },
   '/privacy': {
-    title: 'Privacy policy · HobbyShare',
-    description: 'How HobbyShare collects, uses and protects your personal data.',
+    title: 'سياسة الخصوصية · HobbyShare',
+    description: 'كيفاش HobbyShare يجمع، يستعمل ويحمي معطياتك الشخصية.',
   },
   '/cookies': {
-    title: 'Cookie policy · HobbyShare',
-    description: 'The cookies and similar technologies used by HobbyShare.',
+    title: 'سياسة الكوكيز · HobbyShare',
+    description: 'الكوكيز والتقنيات المشابهة اللي يستعملها HobbyShare.',
   },
   '/login': {
-    title: 'Log in · HobbyShare',
-    description: 'Log in to manage your listings, rental requests and dates.',
+    title: 'سجّل دخول · HobbyShare',
+    description: 'سجّل دخول باش تدبّر إعلاناتك، طلبات الكراء والتواريخ.',
     noindex: true,
   },
   '/signup': {
-    title: 'Join HobbyShare free',
-    description: 'Create a free HobbyShare account to rent gear or earn from your own equipment.',
+    title: 'انضم لـ HobbyShare بالمجان',
+    description: 'اعمل حساب HobbyShare مجاني باش تكرّي حوايج ولا تربح من تجهيزاتك.',
     noindex: true,
   },
   '/forgot-password': {
-    title: 'Reset your password · HobbyShare',
-    description: 'Request a password reset link for your HobbyShare account.',
+    title: 'رجّع كلمة السر · HobbyShare',
+    description: 'اطلب رابط تجديد كلمة السر لحسابك في HobbyShare.',
     noindex: true,
   },
   '/reset-password': {
-    title: 'Choose a new password · HobbyShare',
-    description: 'Set a new password for your HobbyShare account.',
+    title: 'اختار كلمة سر جديدة · HobbyShare',
+    description: 'حدّد كلمة سر جديدة لحسابك في HobbyShare.',
     noindex: true,
   },
   '/verify-email': {
-    title: 'Verify your email · HobbyShare',
-    description: 'Confirm your email address to finish setting up HobbyShare.',
+    title: 'أكّد إيميلك · HobbyShare',
+    description: 'أكّد عنوان إيميلك باش تكمّل تجهيز HobbyShare.',
     noindex: true,
   },
-  '/dashboard': { title: 'Dashboard · HobbyShare', noindex: true },
-  '/notifications': { title: 'Notifications · HobbyShare', noindex: true },
-  '/admin': { title: 'Admin console · HobbyShare', noindex: true },
-  '/create-listing': { title: 'List your gear · HobbyShare', noindex: true },
+  '/dashboard': { title: 'اللوحة · HobbyShare', noindex: true },
+  '/notifications': { title: 'الإشعارات · HobbyShare', noindex: true },
+  '/admin': { title: 'لوحة الإدارة · HobbyShare', noindex: true },
+  '/create-listing': { title: 'سجّل حوايجك · HobbyShare', noindex: true },
 };
 
 // Serve the production client build when available (npm run build && npm start).
@@ -156,7 +155,7 @@ if (fs.existsSync(env.clientDist)) {
       res.type('html').send(
         injectSeo(html, {
           title: `${listing.title} · HobbyShare`,
-          description: `${description} Rent from ${listing.location?.city || 'a local owner'} for ${listing.currency} ${listing.dailyPrice}/day.`,
+          description: `${description} اكرِ من ${listing.location?.city || 'صاحب حاجة محلي'} بـ ${listing.currency} ${listing.dailyPrice}/نهار.`,
           url: `${env.appUrl}/item/${listing._id}`,
           image: listing.images?.[0] || '',
           type: 'product',

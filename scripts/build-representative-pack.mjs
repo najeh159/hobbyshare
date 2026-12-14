@@ -7,15 +7,15 @@
  * every description tells renters to ask for current photos before booking.
  *
  *   node scripts/build-representative-pack.mjs
- *   PACK_CITY=Porto PACK_COUNTRY=PT node scripts/build-representative-pack.mjs
+ *   PACK_CITY=Médenine PACK_COUNTRY=TN node scripts/build-representative-pack.mjs
  *
  * Then review the result and import it:
  *   npm run import:listings -- --file content/listings.json --dry-run
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 
-const city = process.env.PACK_CITY || 'Lisbon';
-const countryCode = (process.env.PACK_COUNTRY || 'PT').toUpperCase();
+const city = process.env.PACK_CITY || 'Djerba';
+const countryCode = (process.env.PACK_COUNTRY || 'TN').toUpperCase();
 const currency = process.env.PACK_CURRENCY || 'TND';
 const outFile = process.env.PACK_OUT || 'content/listings.json';
 

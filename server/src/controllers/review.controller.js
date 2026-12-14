@@ -12,23 +12,23 @@ import { serializeReview } from '../utils/serialize.js';
 export const createReview = asyncHandler(async (req, res) => {
   const { bookingId, rating, comment } = req.body;
   if (!mongoose.isValidObjectId(bookingId)) {
-    throw new ApiError(404, 'This rental request could not be found.');
+    throw new ApiError(404, 'طلب الكراء هذا ما لقيناهش.');
   }
 
   const booking = await Booking.findById(bookingId);
-  if (!booking) throw new ApiError(404, 'This rental request could not be found.');
+  if (!booking) throw new ApiError(404, 'طلب الكراء هذا ما لقيناهش.');
 
   const isRenter = booking.renterId.equals(req.user._id);
   const isOwner = booking.ownerId.equals(req.user._id);
   if (!isRenter && !isOwner) {
-    throw new ApiError(403, 'Only the renter and owner can review this rental.');
+    throw new ApiError(403, 'غير المستأجر وصاحب الحاجة ينجمو يقيّمو الكراء هذا.');
   }
   if (booking.status !== 'completed') {
-    throw new ApiError(400, 'You can review a rental once it has been completed.');
+    throw new ApiError(400, 'تنجم تقيّم الكراء كي يكمّل.');
   }
 
   const existing = await Review.exists({ bookingId: booking._id, authorId: req.user._id });
-  if (existing) throw new ApiError(409, 'You have already reviewed this rental.');
+  if (existing) throw new ApiError(409, 'قمت بالتقييم هذا للتوّ.');
 
   const authorRole = isRenter ? 'renter' : 'owner';
   const targetUserId = isRenter ? booking.ownerId : booking.renterId;
@@ -47,11 +47,11 @@ export const createReview = asyncHandler(async (req, res) => {
   await createNotification({
     userId: targetUserId,
     type: 'review',
-    title: 'You received a new review',
+    title: 'وصلك تقييم جديد',
     body:
       authorRole === 'renter'
-        ? `${req.user.name} rated the rental ${rating}/5.`
-        : `${req.user.name} rated you as a renter ${rating}/5.`,
+        ? `${req.user.name} قيّم الكراء ${rating}/5.`
+        : `${req.user.name} قيّمك كمستأجر ${rating}/5.`,
     link: `/profile/${targetUserId}`,
   });
 

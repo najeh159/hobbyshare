@@ -5,8 +5,8 @@ import { ApiError } from './ApiError.js';
 export function normalizePhone(raw) {
   const parsed = parsePhoneNumberFromString(String(raw || '').trim());
   if (!parsed || !parsed.isValid()) {
-    throw new ApiError(400, 'Enter a valid international phone number, e.g. +31 6 1234 5678.', [
-      { path: 'phone', message: 'Enter a valid international phone number, e.g. +31 6 1234 5678.' },
+    throw new ApiError(400, 'اكتب رقم تيليفون دولي صحيح، كيف +216 20 123 456.', [
+      { path: 'phone', message: 'اكتب رقم تيليفون دولي صحيح، كيف +216 20 123 456.' },
     ]);
   }
   return parsed.number;

@@ -4,7 +4,7 @@ import { CATEGORIES as BASE_CATEGORIES } from '../lib/constants.js';
 
 const CategoryContext = createContext(null);
 
-const CUSTOM_META = { icon: 'sparkles', blurb: 'Suggested by the community' };
+const CUSTOM_META = { icon: 'sparkles', blurb: 'مقترح من الأعضاء' };
 
 function mergeCategories(values) {
   const baseByValue = new Map(BASE_CATEGORIES.map((category) => [category.value.toLowerCase(), category]));

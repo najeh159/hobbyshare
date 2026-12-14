@@ -6,12 +6,12 @@ import { serializeListing } from '../utils/serialize.js';
 
 export const toggleFavorite = asyncHandler(async (req, res) => {
   const { id } = req.params;
-  if (!mongoose.isValidObjectId(id)) throw new ApiError(404, 'This listing could not be found.');
+  if (!mongoose.isValidObjectId(id)) throw new ApiError(404, 'الإعلان هذا ما لقيناهش.');
 
   const listing = await Listing.findById(id).select('ownerId hidden status');
-  if (!listing) throw new ApiError(404, 'This listing could not be found.');
+  if (!listing) throw new ApiError(404, 'الإعلان هذا ما لقيناهش.');
   if (listing.hidden && !listing.ownerId.equals(req.user._id) && req.user.role !== 'admin') {
-    throw new ApiError(404, 'This listing could not be found.');
+    throw new ApiError(404, 'الإعلان هذا ما لقيناهش.');
   }
 
   const removed = await Favorite.findOneAndDelete({ userId: req.user._id, listingId: listing._id });
@@ -61,7 +61,7 @@ export const listFavorites = asyncHandler(async (req, res) => {
 
 export const removeFavorite = asyncHandler(async (req, res) => {
   const { id } = req.params;
-  if (!mongoose.isValidObjectId(id)) throw new ApiError(404, 'This listing could not be found.');
+  if (!mongoose.isValidObjectId(id)) throw new ApiError(404, 'الإعلان هذا ما لقيناهش.');
   await Favorite.deleteOne({ userId: req.user._id, listingId: id });
   res.json({ favorited: false });
 });

@@ -2,7 +2,7 @@
   "name": "hobbyshare",
   "version": "1.0.0",
   "private": true,
-  "description": "HobbyShare — European peer-to-peer hobby equipment rental marketplace",
+  "description": "HobbyShare — Tunisian Derja peer-to-peer hobby equipment rental marketplace, based in Djerba",
   "workspaces": [
     "server",
     "client"

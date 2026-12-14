@@ -9,9 +9,9 @@ const CHECK_INTERVAL_MS = 15 * 60 * 1000;
 const shortDate = (value) => new Date(value).toISOString().slice(0, 10);
 
 function dayWord(offset) {
-  if (offset === 0) return 'today';
-  if (offset === 1) return 'tomorrow';
-  return `in ${offset} days`;
+  if (offset === 0) return 'اليوم';
+  if (offset === 1) return 'غدوة';
+  return `بعد ${offset} أيام`;
 }
 
 async function remindPickups(today, dayAfter) {
@@ -30,7 +30,7 @@ async function remindPickups(today, dayAfter) {
     );
     if (!claimed.modifiedCount) continue;
 
-    const title = booking.listingId?.title || 'your rental';
+    const title = booking.listingId?.title || 'الكراء متاعك';
     const offset = Math.round((new Date(booking.startDate) - today) / DAY_MS);
     const when = dayWord(offset);
     const date = shortDate(booking.startDate);
@@ -39,15 +39,15 @@ async function remindPickups(today, dayAfter) {
       {
         userId: booking.renterId,
         type: 'booking',
-        title: `Pick-up ${when}: ${title}`,
-        body: `Your rental starts ${when} (${date}). Agree on a time and place with the owner, and bring a photo ID.`,
+        title: `استلام ${when}: ${title}`,
+        body: `الكراء متاعك يبدا ${when} (${date}). اتّفق مع صاحب الحاجة على وقت وبلاصة، وجيب بطاقة تعريف.`,
         link: '/dashboard?tab=active',
       },
       {
         userId: booking.ownerId,
         type: 'booking',
-        title: `Rental starts ${when}: ${title}`,
-        body: `The rental begins ${when} (${date}). Check the handover checklist and confirm the pick-up details.`,
+        title: `الكراء يبدا ${when}: ${title}`,
+        body: `الكراء يبدا ${when} (${date}). راجع لائحة التسليم وأكّد تفاصيل الاستلام.`,
         link: '/dashboard?tab=active',
       },
     ]);
@@ -72,7 +72,7 @@ async function remindReturns(today, dayAfter) {
     );
     if (!claimed.modifiedCount) continue;
 
-    const title = booking.listingId?.title || 'your rental';
+    const title = booking.listingId?.title || 'الكراء متاعك';
     const offset = Math.round((new Date(booking.endDate) - today) / DAY_MS);
     const when = dayWord(offset);
     const date = shortDate(booking.endDate);
@@ -81,15 +81,15 @@ async function remindReturns(today, dayAfter) {
       {
         userId: booking.renterId,
         type: 'booking',
-        title: `Return ${when}: ${title}`,
-        body: `“${title}” is due back ${when} (${date}). Clean it, pack the accessories and confirm the return with the owner.`,
+        title: `الإرجاع ${when}: ${title}`,
+        body: `«${title}» لازم يرجع ${when} (${date}). نظّفو، لمّ الملحقات وأكّد الإرجاع مع صاحب الحاجة.`,
         link: '/dashboard?tab=active',
       },
       {
         userId: booking.ownerId,
         type: 'booking',
-        title: `Gear due back ${when}: ${title}`,
-        body: `“${title}” is due back ${when} (${date}). Arrange the return and inspect the item together.`,
+        title: `الحاجة لازم ترجع ${when}: ${title}`,
+        body: `«${title}» لازم يرجع ${when} (${date}). رتّب الإرجاع وافحصو الحاجة مع بعضكم.`,
         link: '/dashboard?tab=active',
       },
     ]);

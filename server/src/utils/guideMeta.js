@@ -6,33 +6,33 @@
 export const GUIDE_META = [
   {
     slug: 'handover-checklist',
-    title: 'The handover checklist: what to check before and after a rental',
+    title: 'قائمة التسليم: شنوّة تشوف قبل وبعد الكراء',
     description:
-      'A calm, practical walkthrough for pick-up and return, so both sides know what was agreed and nothing goes missing.',
+      'طريقة بسيطة وعملية للتسليم والإرجاع، باش الطرفين يعرفو شنوّة اتّفقو عليه وما يضيعش حتى شي.',
   },
   {
     slug: 'rent-out-camera-gear-safely',
-    title: 'How to rent out camera gear without losing your mind',
+    title: 'كيفاش تكرّي كاميرا بلا ما تخسر راسك',
     description:
-      'Practical habits for owners who share cameras, lenses and lighting: pricing, deposits, handover and honest listings.',
+      'عادات عملية لأصحاب الحوايج اللي يشاركو كاميرات، عدسات وإضاءة: السعر، الضمانة، التسليم والإعلانات الصادقة.',
   },
   {
     slug: 'first-camping-trip-gear',
-    title: 'Your first camping trip: what to rent and what to skip',
+    title: 'أول خرجة خيمة: شنوّة تكرّي وشنوّة تتجاوز',
     description:
-      'A beginner-friendly gear list that avoids buying a shed full of equipment before you know whether you enjoy sleeping outside.',
+      'قائمة بداية بسيطة تمنعك تشري خزانة كاملة قبل ما تعرف إذا تحب تنعّس برّا أصلاً.',
   },
   {
     slug: 'renting-a-guitar-for-a-weekend',
-    title: 'Renting a guitar for a weekend: a practical guide',
+    title: 'تكرّي ڨيتار لنهاية سيمانة: دليل عملي',
     description:
-      'How to choose the right instrument, what to check at handover, and how to return it in the same condition.',
+      'كيفاش تختار الآلة المناسبة، شنوّة تفحص وقت التسليم، وكيفاش ترجّعها في نفس الحالة.',
   },
   {
     slug: 'how-hobbyshare-works',
-    title: 'How HobbyShare works — and how it stays free',
+    title: 'كيفاش يخدم HobbyShare — وكيفاش يبقى مجاني',
     description:
-      'A plain-language explanation of requests, messaging, payments, reviews and the choices behind the platform.',
+      'شرح بلغة واضحة للطلبات، الرسائل، الدفع، التقييمات والاختيارات وراء المنصّة.',
   },
 ];
 
