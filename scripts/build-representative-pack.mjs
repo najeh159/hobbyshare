@@ -2,288 +2,283 @@
 /**
  * Build content/listings.json from a curated, free-license (Unsplash) photo set.
  *
- * This does not invent inventory: it describes common hobby gear generically and
- * says so on every listing. Photos are representative, not the exact unit, and
- * every description tells renters to ask for current photos before booking.
+ * This does not invent inventory: it describes common hobby gear generically in
+ * Tunisian Derja and says on every listing that the photos are representative,
+ * not the exact unit. Every description tells renters to ask for current photos
+ * before booking.
  *
  *   node scripts/build-representative-pack.mjs
- *   PACK_CITY=Médenine PACK_COUNTRY=TN node scripts/build-representative-pack.mjs
+ *   PACK_CITY=مدنين PACK_COUNTRY=TN node scripts/build-representative-pack.mjs
  *
  * Then review the result and import it:
  *   npm run import:listings -- --file content/listings.json --dry-run
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 
-const city = process.env.PACK_CITY || 'Djerba';
+const city = process.env.PACK_CITY || 'جربة';
 const countryCode = (process.env.PACK_COUNTRY || 'TN').toUpperCase();
 const currency = process.env.PACK_CURRENCY || 'TND';
 const outFile = process.env.PACK_OUT || 'content/listings.json';
 
 const photos = JSON.parse(readFileSync('content/photo-candidates.json', 'utf8'));
 
-// The “camera tripod” and “ski equipment” searches returned mostly lenses and
-// people, so these two sets were re-searched by hand and checked visually.
+// The “camera tripod” search returned mostly lenses and people, so this set
+// was re-searched by hand and checked visually.
 const extra = JSON.parse(readFileSync('content/photo-candidates-extra.json', 'utf8'));
 photos['tripod-real'] = [extra.tripod[0], extra.tripod[1], extra.tripod[2]];
-photos['skis-real'] = [extra.skis[1], extra.skis[0], extra.skis[7]];
 
-/** title, category, price, condition, photo key, photo indexes, honest description */
+/** title, category, price, condition, photo key, photo indexes, honest Derja description */
 const items = [
   [
-    'Cruising longboard with helmet',
+    'لونغ بورد للتنقّل مع خوذة',
     'Skateboarding',
-    15,
+    50,
     'Good',
     'longboard',
     [1, 0, 2],
-    'A flexible deck for cruising promenades and smooth bike paths. Comes with a helmet, and the bearings are cleaned between rentals. Best suited to flat ground rather than downhill riding.',
+    'لونغ بورد مرن مليح للتنقّل في الكورنيش والطرق الممهّدة. يجي مع خوذة، والرولمات يتنظّفو بين الكراءات. مناسب للأرض المستوية أكثر من التلال.',
   ],
   [
-    'Street skateboard with helmet and tool',
+    'سكيت بورد للبارك مع خوذة وأدوات',
     'Skateboarding',
-    12,
+    40,
     'Good',
     'street-skateboard',
     [0, 2, 1],
-    'A complete skateboard setup for park sessions, with usable grip tape and a skate tool included. The deck shows normal wear from use. A helmet is available on request.',
+    'سكيت بورد كامل لجلسات البارك، مع قريبتيب صالح للاستعمال وأدوات ربط. الديك فيه استعمال عادي. الخوذة متوفرة إذا طلبتها.',
   ],
   [
-    'Cruiser skateboard with soft wheels',
+    'سكيت بورد صغير برولمات طرية',
     'Skateboarding',
-    10,
+    35,
     'Good',
     'cruiser',
     [0, 1, 3],
-    'A short cruiser with soft wheels that handle rough paving better than hard street wheels. Good for getting around town. Helmet and skate tool included.',
+    'سكيت بورد قصير برولمات طرية تمشي مليح على الطرق الخشنة أكثر من الرولمات القاسية. مليح للتنقّل في المدينة. مع خوذة وأدوات.',
   ],
   [
-    'Electric guitar with practice amp',
+    'ڨيتار كهربائية مع أمبلي صغير',
     'Music',
-    18,
+    65,
     'Good',
     'electric-guitar',
     [0, 1, 2],
-    'An electric guitar with a small practice amp, cable and strap. Set up with fresh strings and holding tune. Good for practice, a jam session or a small gig; a gig bag is included.',
+    'ڨيتار كهربائية مع أمبلي صغير للتمرين، كابل وحزام. معمولة للتمرين ولا جلسة مع الصحاب ولا حفلة صغيرة، والشنطة داخلين معاها.',
   ],
   [
-    'Synthesizer and 49-key MIDI keyboard',
+    'سينثيزور مع كيبورد MIDI 49 مفتاح',
     'Music',
-    20,
+    75,
     'Good',
     'synth',
     [0, 1, 2],
-    'A hardware synthesizer paired with a 49-key MIDI controller and the cables you need. Works on its own or with a laptop. An audio interface can be added on request.',
+    'سينثيزور هاردوير مع كيبورد MIDI فيه 49 مفتاح والكابلات اللي يلزم. يخدم وحدو ولا مع لابتوب. إذا تحب نزيدو كارت صوت، قولّي.',
   ],
   [
-    'Belt-drive record player with cables',
+    'بلاتين دوارات مع كابلات RCA',
     'Music',
-    12,
+    45,
     'Good',
     'turntable',
     [0, 1, 2],
-    'A belt-drive record player with a working stylus and RCA cables. Suitable for listening to records you already own. Records are not included, but I can lend a few for the week.',
+    'بلاتين دوارات belt-drive مع إبرة خدّامة وكابلات RCA. تقدر تسمع بيه الديسكات اللي عندك. الديسكات ماشي داخلين، أما ننجم نسلّفك شوية منهم للسيمانة.',
   ],
   [
-    'Podcast microphone kit with boom arm',
+    'كيت مايكرو للبودكاست مع دراع',
     'Music',
-    14,
+    55,
     'Like new',
     'podcast-mic',
     [0, 1, 2],
-    'A broadcast-style microphone on a boom arm with a USB audio interface and XLR cable. Enough to record a podcast or voiceover at a desk. Headphones can be included.',
+    'مايكرو من نوع اللي يتستعمل في التسجيل مع دراع وكابل XLR وكارت صوت USB. يكفي لتسجيل بودكاست ولا فويس أوفر. الكاسك ننجم نزيدو إذا لزّم.',
   ],
   [
-    'Mirrorless camera with 35mm lens',
+    'كاميرا ميرورليس مع عدسة 35mm',
     'Photography',
-    26,
+    90,
     'Good',
     'fujifilm',
     [0, 1, 2],
-    'A mirrorless camera with a fast 35mm prime lens, two batteries and a charger. A light, quiet setup for city trips, portraits and everyday photos. A memory card is included.',
+    'كاميرا ميرورليس مع عدسة 35mm سريعة، زوز بطاريات وشارجور. خفيفة وهادية للتصوير في المدينة، البورتريه والتصاور اليومية. كارط ذاكرة داخل معاها.',
   ],
   [
-    'Full-frame camera with zoom lens',
+    'كاميرا فول فريم مع عدسة زوم',
     'Photography',
-    32,
+    115,
     'Good',
     'canon',
     [0, 1, 2],
-    'A full-frame camera with a general-purpose zoom lens and a spare battery. Suited to events, travel and portraits. Comes in a padded shoulder bag.',
+    'كاميرا فول فريم مع عدسة زوم للاستعمال العام وبطارية احتياطية. مناسبة للأعراس، السفر والبورتريه. تجي في شنطة مبطّنة.',
   ],
   [
-    '35mm film camera with 50mm lens',
+    'كاميرا أفلام 35mm مع عدسة 50mm',
     'Photography',
-    14,
+    50,
     'Good',
     'film-camera',
     [0, 1, 2],
-    'A serviced 35mm film camera with a 50mm lens. The light meter has been checked and the seals replaced. Film and developing are not included.',
+    'كاميرا أفلام 35mm مع عدسة 50mm. الفيلم والتحميض ماشي داخلين. مناسبة لمن يحب يجرّب التصوير بالفيلم.',
   ],
   [
-    'Travel tripod with ball head',
+    'تريبود للسفر مع راس بيضاوي',
     'Photography',
-    7,
+    25,
     'Like new',
     'tripod-real',
     [0, 1, 2],
-    'A travel tripod that folds small enough for carry-on luggage and holds a full-frame camera steady. Includes a ball head, quick-release plate and carry bag.',
+    'تريبود يتبعّى صغير ويمشي في الشنطة، ويثبّت كاميرا فول فريم بلا اهتزاز. مع راس بيضاوي، بلاطة سريعة وشنطة حمل.',
   ],
   [
-    'Compact camera drone with three batteries',
+    'درون صغيرة مع ثلاث بطاريات',
     'Photography',
-    30,
+    105,
     'Good',
     'drone',
     [0, 1, 2],
-    'A compact camera drone with three batteries, a controller and a hard case. Please check local rules for where you intend to fly. I include a short first-flight guide.',
+    'درون صغيرة للتصوير مع ثلاث بطاريات، ريموت وعلبة صلبة. قبل ما تطير، تأكّد من القواعد المحلية للمنطقة اللي باش تصوّر فيها. نعطيك إرشاد بسيط لأول طيران.',
   ],
   [
-    'Two-person camping tent with footprint',
+    'خيمة لزوز أشخاص مع أرضية',
     'Camping & Outdoors',
-    14,
+    50,
     'Good',
     'tent',
     [2, 1, 0],
-    'A lightweight two-person tent with its footprint and a repair patch. Pitches in about ten minutes. Please return it dry, or tell me and we can arrange a dry-out.',
+    'خيمة خفيفة لزوز أشخاص مع أرضية خاصة ورقعة تصليح. تتركّب في حوالي عشر دقايق. رجّعها ناشفة، ولا قولّي إذا ما قدرتش ونرتّبو كيفاش تنشف.',
   ],
   [
-    'Two-burner camping stove set',
+    'طابونة تخييم بزوز نيران',
     'Camping & Outdoors',
-    9,
+    30,
     'Good',
     'camping-kitchen',
     [0, 1],
-    'A two-burner camping stove with a gas bottle, pots and basic utensils. Enough to cook properly for two people. The carry bag fits in a small car boot.',
+    'طابونة تخييم بزوز نيران مع قارورة غاز، طناجر وأدوات أساسية. تكفي لتنضيج الأكل لزوز أشخاص. شنطة الحمل تدخل في صندوق كرهبة صغير.',
   ],
   [
-    '65 litre trekking backpack with rain cover',
+    'ساك ظهر 65 لتر مع غطاء مطر',
     'Camping & Outdoors',
-    8,
+    30,
     'Good',
     'backpack',
     [2, 0],
-    'A 65-litre trekking backpack with a rain cover and an adjustable harness. No tears, and cleaned before each rental. Sized for a week of hut-to-hut walking.',
+    'ساك ظهر للترحال سعة 65 لتر مع غطاء مطر وحزام قابل للتعديل. بلا خروق، ويتنظّف قبل كل كراء. يكفي لخرجة سيمانة.',
   ],
   [
-    'Camping hammock with tarp and net',
+    'هامّاك للتخييم مع تارب وناموسية',
     'Camping & Outdoors',
-    7,
+    25,
     'Like new',
     'hammock',
     [0, 1, 2],
-    'A camping hammock with tree straps, a tarp and a mosquito net. Packs small and takes a few minutes to hang. Needs two suitable trees.',
+    'هامّاك للتخييم مع أحزمة الشجر، تارب وناموسية. يتبعّى صغير ويتركّب في دقايق. يحتاج زوز شجر مناسبين.',
   ],
   [
-    'Bike with lights, lock and frame bag',
+    'بسكليت مع ضو، قفل وشنطة',
     'Cycling',
-    22,
+    75,
     'Good',
     'gravel-bike',
     [0, 2, 1],
-    'A serviced bike with a frame bag, lights and a lock. Fine for city rides and easy weekend paths, and the tyres handle both asphalt and gravel. Tell me your height so I can set the saddle before pickup.',
+    'بسكليت مرتّب مع شنطة في الإطار، ضو وقفل. مليح للتنقّل في المدينة وطرق نهاية السيمانة، والعجلات تمشي على الإسفلت والحصى. قولّي طولك باش نعدّل الكرسي قبل التسليم.',
   ],
   [
-    'Sea kayak with paddle and spray skirt',
+    'كاياك بحر مع مجداف وتنورة',
     'Water Sports',
-    35,
+    120,
     'Good',
     'kayak',
     [1, 0],
-    'A stable sea kayak with paddle, spray skirt and a dry bag. Suited to sheltered day trips rather than open water. Roof straps are available if you have a car.',
+    'كاياك بحر ثابت مع مجداف، تنورة رشّ وكيس مقاوم للماء. مناسب للخرجات النهارية في المياه الهادية أكثر من البحر العميق. إذا عندك كرهبة، نعطيك أحزمة السقف.',
   ],
   [
-    'All-mountain skis, freshly waxed',
-    24,
-    'Good',
-    'skis-real',
-    [0, 1, 2],
-    'A pair of all-mountain skis, waxed with sharpened edges. Bindings adjust to a range of boots, so tell me your boot size before pickup. Boots can be added separately.',
-  ],
-  [
-    'Sport climbing kit with rope and draws',
+    'كيت تسلّق رياضيّ مع حبل وQuickdraws',
     'Sports',
-    20,
+    70,
     'Good',
     'climbing',
     [0, 2, 1],
-    'A sport climbing kit: 60m rope, a set of quickdraws, harness and chalk bag. For people who already climb and can belay safely. I can share local crag advice.',
+    'كيت تسلّق رياضيّ: حبل 60 متر، طقم Quickdraws، تسخيرة وكيس مغنيزيا. للناس اللي يعرفو يتسلّقو ويتأمّنو. ننجم نعطيك نصائح على البلاصات القريبة.',
   ],
   [
-    'Two tennis rackets with balls and bag',
+    'زوز مضارب تينيس مع كورشات وشنطة',
     'Sports',
-    6,
+    20,
     'Like new',
     'tennis',
     [0, 1, 2],
-    'Two tennis rackets with a tube of balls and a carry bag. Both are strung and ready to play. Tell me your grip preference and I will pick the closer size.',
+    'زوز مضارب تينيس مع علبة كورشات وشنطة حمل. المضارب مشدودة وواجدة للّعب. قولّي إذا تحب مقاس كبير ولا صغير.',
   ],
   [
-    'PlayStation 5 with two controllers',
+    'بلايستيشن 5 مع زوز مانيت',
     'Gaming',
-    18,
+    60,
     'Like new',
     'ps5',
     [0, 1, 2],
-    'A PlayStation 5 with two controllers and a few games, all cables included. Tested before each rental. Good for a holiday flat or a rainy week with friends.',
+    'بلايستيشن 5 مع زوز مانيت وشوية ألعاب والكابلات الكل. يتجرّب قبل كل كراء. مليح للعطلة مع الصحاب ولا سيمانة مطر.',
   ],
   [
-    'Nintendo Switch OLED with games',
+    'نينتندو سويتش OLED مع ألعاب',
     'Gaming',
-    15,
+    50,
     'Like new',
     'switch',
     [0, 1, 2],
-    'A Nintendo Switch OLED with two Joy-Cons, the dock and a few family games. Reset to factory settings before each rental. Carry case included.',
+    'نينتندو سويتش OLED مع زوز Joy-Con، الدوك وشوية ألعاب عايلية. يتصفّر قبل كل كراء. الشنطة داخلين.',
   ],
   [
-    'VR headset with controllers and dock',
+    'كاسك VR مع مانيات وقاعدة شحن',
     'Gaming',
-    16,
+    55,
     'Like new',
     'vr',
     [1, 0],
-    'A VR headset with two controllers and a charging dock. A good way to try VR before buying one. Wiped and cleaned between rentals.',
+    'كاسك VR مع زوز مانيات وقاعدة شحن. فرصة باش تجرّب الـVR قبل ما تشريه. يتنظّف ويتعقّم بين الكراءات.',
   ],
   [
-    'Racing wheel with pedals and stand',
+    'ستيرين سباق مع بدالات وستاند',
     'Gaming',
-    14,
+    50,
     'Good',
     'sim-racing',
     [0, 1, 2],
-    'A force-feedback wheel with pedals and a foldable stand. Works with PC and console. Assembly takes about ten minutes, and I include the setup notes.',
+    'ستيرين سباق بـ force feedback مع بدالات وستاند يتطوّى. يخدم مع PC والكونسول. التركيب ياخذ حوالي عشر دقايق، ونعطيك ملاحظات الإعداد.',
   ],
   [
-    'Sewing machine with accessory kit',
+    'ماكينة خياطة مع طقم إكسسوارات',
     'Creative',
-    10,
+    35,
     'Good',
     'sewing',
     [2, 1],
-    'A sewing machine with a full accessory kit, spare bobbins and a beginner guide. Recently serviced and running smoothly. Good for alterations and a first project.',
+    'ماكينة خياطة مع طقم إكسسوارات كامل، مكبات احتياطية ودليل للمبتدئين. مرتّبة وتخدم مليح. مناسبة للترقيع وأول مشروع خياطة.',
   ],
   [
-    'Pottery wheel with clay tools',
+    'عجلة خزف مع أدوات وطين',
     'Creative',
-    12,
+    40,
     'Good',
     'pottery',
     [0, 1, 2],
-    'A pottery wheel with clay tools, two bats and a starter bag of stoneware clay. Enough for a first month of throwing at home. Splash pan included.',
+    'عجلة خزف مع أدوات، زوز بلاطات وكيس طين أولي. تكفي لأول شهر تعليم في الدار. الحوض الصغير داخل.',
   ],
   [
-    'Adjustable easel with paints and canvases',
+    'إيزيل قابل للتعديل مع ألوان وكانفاس',
     'Creative',
-    9,
+    30,
     'Good',
     'easel',
     [0, 1, 2],
-    'An adjustable wooden easel with acrylic paints, brushes and canvases. Everything for a creative weekend, packed into one case. Fits a balcony or a small studio.',
+    'إيزيل خشب قابل للتعديل مع ألوان أكريليك، فراشي وكانفاس. كل شي لخرجة إبداعية في عطلة، في شنطة وحدة. يتعدّى في البلكون ولا الاستوديو الصغير.',
   ],
 ];
 
+const DISCLOSURE =
+  'التصاور تبيّن نوع الحاجة، ماشي الوحدة بالضبط: كلّمني باش نبعتلك تصاور الحالية للحاجة اللي باش تستلمها قبل الحجز.';
+
 const used = new Set();
-const listings = items.map(([title, category, dailyPrice, condition, key, picks, body], index) => {
+const listings = items.map(([title, category, dailyPrice, condition, key, picks, body]) => {
   const pool = photos[key];
   if (!Array.isArray(pool) || !pool.length) throw new Error(`No photos for “${key}”`);
 
@@ -297,7 +292,7 @@ const listings = items.map(([title, category, dailyPrice, condition, key, picks,
 
   return {
     title,
-    description: `${body} The photos show this type of gear, not the exact unit: message me for current photos of the item you will receive before booking. Pickup in ${city}.`,
+    description: `${body} ${DISCLOSURE} التسليم في ${city}.`,
     category,
     dailyPrice,
     currency,
@@ -310,12 +305,12 @@ const listings = items.map(([title, category, dailyPrice, condition, key, picks,
 const payload = {
   profile: {
     name: process.env.PACK_NAME || 'najeh',
-    bio: `A small, carefully kept collection of hobby gear in ${city}. I rent out cameras, camping kit, instruments, a bike and games to people who want to try something before buying it. Message me before booking if you want current photos or details about a specific item.`,
+    bio: `هواياتي وحوايج صحابي في ${city} ومدنين: كاميرات، تجهيزات تخييم، آلات موسيقى، ألعاب وبسكليت. نكريوها للناس اللي تحب تجرّب قبل ما تشري. التصاور توضّح نوع الحاجة؛ اسألني على تصاور الحالية للحاجة اللي باش تستلمها قبل الحجز.`,
     location: { city, countryCode },
     preferredCurrency: currency,
   },
   meta: {
-    note: 'Photos are free-license stock images of the gear type, not the exact units. Every description says this. Replace them with your own photos as soon as you have them.',
+    note: 'Photos are free-license stock images of the gear type, not the exact units. Every description says this in Derja. Replace them with your own photos as soon as you have them.',
     source: 'Unsplash (Unsplash License: free to use, no attribution required)',
     builtAt: new Date().toISOString(),
   },
