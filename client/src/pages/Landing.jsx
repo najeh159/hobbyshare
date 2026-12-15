@@ -3,11 +3,13 @@ import { Link } from 'react-router-dom';
 import {
   ArrowLeft,
   ArrowUpLeft,
+  BookOpen,
   CalendarDays,
   Check,
   Search,
   ShieldCheck,
   Sparkles,
+  Clock,
 } from 'lucide-react';
 import SearchBar from '../components/listing/SearchBar.jsx';
 import ListingCard from '../components/listing/ListingCard.jsx';
@@ -20,6 +22,7 @@ import { api } from '../lib/api.js';
 import { useSeo } from '../lib/seo.js';
 import { useCategories } from '../context/CategoryContext.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
+import { GUIDES } from '../content/guides.js';
 
 const HERO_PHOTOS = {
   main: 'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=1000&q=80',
@@ -435,6 +438,51 @@ export default function Landing() {
         </div>
       </section>
 
+      {/* Guides */}
+      <section className="container-page pb-16 lg:pb-24">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div className="max-w-xl">
+            <span className="eyebrow">أدلّة الكراء</span>
+            <h2 className="mt-2 font-display text-3xl font-semibold sm:text-4xl">
+              اقرى قبل ما تكرّي.
+            </h2>
+            <p className="mt-3 text-sm leading-6 text-muted">
+              نصائح عملية للتسليم، الدفع كاش، العناية بالحوايج والاختيار بين الشراء والكراء.
+            </p>
+          </div>
+          <Link
+            to="/guides"
+            className="inline-flex items-center gap-1.5 text-sm font-semibold underline-offset-4 hover:underline"
+          >
+            كل الأدلّة <ArrowLeft size={15} />
+          </Link>
+        </div>
+
+        <div className="mt-8 grid gap-4 md:grid-cols-3">
+          {GUIDES.slice(0, 3).map((guide) => (
+            <Link
+              key={guide.slug}
+              to={`/guides/${guide.slug}`}
+              className="group flex flex-col rounded-3xl border border-line bg-surface p-5 transition duration-300 hover:-translate-y-0.5 hover:shadow-lift"
+            >
+              <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-lime-soft px-2.5 py-1 text-[10px] font-semibold text-ink">
+                <BookOpen size={11} /> {guide.category}
+              </span>
+              <h3 className="mt-4 font-display text-lg font-semibold leading-snug group-hover:underline">
+                {guide.title}
+              </h3>
+              <p className="mt-2 flex-1 text-[13px] leading-6 text-muted">{guide.description}</p>
+              <div className="mt-4 flex items-center justify-between border-t border-line/70 pt-3 text-[11px] text-muted">
+                <span className="inline-flex items-center gap-1">
+                  <Clock size={12} /> {guide.readMinutes} دقايق قراية
+                </span>
+                <ArrowLeft size={14} className="transition group-hover:-translate-x-0.5" />
+              </div>
+            </Link>
+          ))}
+        </div>
+      </section>
+
       {/* CTA */}
       <section className="container-page pb-20">
         <div className="relative overflow-hidden rounded-4xl bg-ink px-7 py-12 text-bone sm:px-12 sm:py-16">
@@ -472,10 +520,10 @@ function LaunchNotice() {
     <div className="mt-8 flex flex-col items-start justify-between gap-5 rounded-3xl border border-line bg-surface px-6 py-7 sm:flex-row sm:items-center">
       <div className="max-w-xl">
         <p className="font-display text-lg font-semibold">
-          أول الإعلانات في الطريق.
+          ما فمّاش إعلانات منشورة توّا.
         </p>
         <p className="mt-1 text-sm leading-6 text-muted">
-          نجهّزو حوايج حقيقية من جربة ومدنين. إذا عندك كاميرا، ڨيتار، خيمة ولا تجهيزات
+          نبداو بحوايج حقيقية من جربة ومدنين. إذا عندك كاميرا، ڨيتار، خيمة ولا تجهيزات
           راقدة، اعمل حساب وانشر أول إعلان مجانًا.
         </p>
       </div>
