@@ -19,11 +19,11 @@ export function absoluteUrl(path = '') {
  * Rewrites the SPA shell so crawlers and link previews see per-page metadata.
  * The client still hydrates normally; only the <head> is enriched.
  */
-export function injectSeo(html, { title, description, url, image, type = 'website', jsonLd, noindex = false }) {
+export function injectSeo(html, { title, description, url, image, type = 'website', jsonLd, noindex = false, lang, dir }) {
   const safeTitle = escapeHtml(title || 'HobbyShare');
   const safeDescription = escapeHtml(
     description ||
-      'اكرِ حوايج الهواية من ناس قراب ليك في تونس — سكيت، كاميرات، ڨيتارات وأكثر.'
+      'كرّي حوايج الهواية من ناس قريبين ليك في تونس — سكيت، كاميرات، ڨيتارات وأكثر.'
   );
   const canonical = escapeHtml(url || env.appUrl);
   const safeImage = image ? escapeHtml(absoluteUrl(image)) : '';
@@ -34,6 +34,13 @@ export function injectSeo(html, { title, description, url, image, type = 'websit
       /<meta\s+name="description"\s+content="[^"]*"\s*\/?>/i,
       `<meta name="description" content="${safeDescription}" />`
     );
+
+  if (lang || dir) {
+    const htmlTag = `<html${lang ? ` lang="${escapeHtml(lang)}"` : ''}${
+      dir ? ` dir="${escapeHtml(dir)}"` : ''
+    }>`;
+    output = output.replace(/<html[^>]*>/i, htmlTag);
+  }
 
   const tags = [
     `<link rel="canonical" href="${canonical}" />`,

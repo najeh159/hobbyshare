@@ -105,15 +105,21 @@ const PAGE_META = {
   '/terms': {
     title: 'Conditions d’utilisation · HobbyShare',
     description: 'Règles de location et de publication des annonces sur HobbyShare.',
+    lang: 'fr',
+    dir: 'ltr',
   },
   '/privacy': {
     title: 'Politique de confidentialité · HobbyShare',
     description:
       'Comment HobbyShare collecte, utilise et protège vos données personnelles.',
+    lang: 'fr',
+    dir: 'ltr',
   },
   '/cookies': {
     title: 'Politique de cookies · HobbyShare',
     description: 'Cookies et technologies similaires utilisés par HobbyShare.',
+    lang: 'fr',
+    dir: 'ltr',
   },
   '/login': {
     title: 'سجّل دخول · HobbyShare',
@@ -156,14 +162,34 @@ if (fs.existsSync(env.clientDist)) {
   // JSON-LD so search engines and chat previews do not see an empty SPA shell.
   app.get('/item/:id', async (req, res, next) => {
     try {
-      if (!req.params.id || !/^[a-f0-9]{24}$/i.test(req.params.id)) return next();
+      const html = fs.readFileSync(indexPath, 'utf8');
+      if (!req.params.id || !/^[a-f0-9]{24}$/i.test(req.params.id)) {
+        res.status(404).type('html').send(
+          injectSeo(html, {
+            title: 'الإعلان هذا ما لقيناهش · HobbyShare',
+            description: 'الإعلان اللي تلوّج عليه ما موجودش ولا تحيّد من HobbyShare.',
+            url: `${env.appUrl}/item/${req.params.id}`,
+            noindex: true,
+          })
+        );
+        return;
+      }
       const listing = await Listing.findOne({
         ...PUBLIC_LISTING_FILTER,
         _id: req.params.id,
       }).lean();
-      if (!listing) return next();
+      if (!listing) {
+        res.status(404).type('html').send(
+          injectSeo(html, {
+            title: 'الإعلان هذا ما لقيناهش · HobbyShare',
+            description: 'الإعلان اللي تلوّج عليه ما موجودش ولا تحيّد من HobbyShare.',
+            url: `${env.appUrl}/item/${req.params.id}`,
+            noindex: true,
+          })
+        );
+        return;
+      }
 
-      const html = fs.readFileSync(indexPath, 'utf8');
       const description = String(listing.description || '')
         .replace(/\s+/g, ' ')
         .trim()
@@ -171,7 +197,7 @@ if (fs.existsSync(env.clientDist)) {
       res.type('html').send(
         injectSeo(html, {
           title: `${listing.title} · HobbyShare`,
-          description: `${description} اكرِ من ${listing.location?.city || 'صاحب حاجة محلي'} بـ ${listing.currency} ${listing.dailyPrice}/نهار.`,
+          description: `${description} كرّي من ${listing.location?.city || 'صاحب حاجة محلي'} بـ ${listing.dailyPrice} د.ت في النهار.`,
           url: `${env.appUrl}/item/${listing._id}`,
           image: listing.images?.[0] || '',
           type: 'product',

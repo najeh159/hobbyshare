@@ -26,12 +26,12 @@ import Legal from './pages/Legal.jsx';
 import NotFound from './pages/NotFound.jsx';
 
 const TITLES = {
-  '/': 'HobbyShare — هوايتك الجاية تبدا من هنا',
+  '/': 'HobbyShare تونس — كرّي هوايتك من عند ناس قريبين',
   '/explore': 'قلّب على حوايج · HobbyShare',
   '/guides': 'أدلّة · HobbyShare',
-  '/about': 'عن HobbyShare · HobbyShare',
+  '/about': 'عن HobbyShare — منصّة كراء حوايج الهوايات في تونس',
   '/safety': 'الأمان والثقة · HobbyShare',
-  '/help': 'المساعدة · HobbyShare',
+  '/help': 'المساعدة والأسئلة الشائعة · HobbyShare',
   '/login': 'دخول · HobbyShare',
   '/signup': 'انضم مجانًا · HobbyShare',
   '/forgot-password': 'رجّع كلمة السر · HobbyShare',
@@ -41,9 +41,9 @@ const TITLES = {
   '/notifications': 'الإشعارات · HobbyShare',
   '/admin': 'لوحة الإشراف · HobbyShare',
   '/create-listing': 'حطّ حوايجك · HobbyShare',
-  '/terms': 'شروط الاستعمال · HobbyShare',
-  '/privacy': 'سياسة الخصوصية · HobbyShare',
-  '/cookies': 'سياسة الكوكيز · HobbyShare',
+  '/terms': 'Conditions d’utilisation · HobbyShare',
+  '/privacy': 'Politique de confidentialité · HobbyShare',
+  '/cookies': 'Politique de cookies · HobbyShare',
 };
 
 function TitleManager() {

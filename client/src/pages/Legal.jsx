@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { ArrowRight, FileText } from 'lucide-react';
 import { buttonClass } from '../components/ui/Button.jsx';
@@ -429,6 +430,16 @@ const CONTENT = {
 export default function Legal() {
   const { pathname } = useLocation();
   const content = CONTENT[pathname] || CONTENT['/terms'];
+
+  useEffect(() => {
+    const root = document.documentElement;
+    root.lang = 'fr';
+    root.dir = 'ltr';
+    return () => {
+      root.lang = 'ar';
+      root.dir = 'rtl';
+    };
+  }, [pathname]);
 
   useSeo({
     title: `${content.title} · HobbyShare`,
