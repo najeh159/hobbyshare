@@ -4,10 +4,12 @@ import { buttonClass } from '../components/ui/Button.jsx';
 import EmptyState from '../components/ui/EmptyState.jsx';
 import { useSeo } from '../lib/seo.js';
 import { formatDate } from '../lib/dates.js';
+import { useAuth } from '../context/AuthContext.jsx';
 import { GUIDES, findGuide } from '../content/guides.js';
 
 export default function Guides() {
   const { slug } = useParams();
+  const { user } = useAuth();
   const guide = slug ? findGuide(slug) : null;
 
   useSeo({
@@ -115,7 +117,7 @@ export default function Guides() {
             <Link to="/explore" className={buttonClass('dark', 'md')}>
               قلّب على حوايج
             </Link>
-            <Link to="/create-listing" className={buttonClass('outline', 'md')}>
+            <Link to={user ? '/create-listing' : '/signup'} className={buttonClass('outline', 'md')}>
               حطّ حوايجك
             </Link>
           </div>

@@ -19,6 +19,7 @@ import { BENEFITS, POPULAR_SEARCHES } from '../lib/constants.js';
 import { api } from '../lib/api.js';
 import { useSeo } from '../lib/seo.js';
 import { useCategories } from '../context/CategoryContext.jsx';
+import { useAuth } from '../context/AuthContext.jsx';
 
 const HERO_PHOTOS = {
   main: 'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=1000&q=80',
@@ -45,6 +46,7 @@ const HOW_IT_WORKS = [
 
 export default function Landing() {
   const { categories } = useCategories();
+  const { user } = useAuth();
   useSeo({
     title: 'HobbyShare تونس — كرّي هوايتك من عند ناس قريبين',
     description:
@@ -143,8 +145,8 @@ export default function Landing() {
               <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-ink/45 to-transparent" />
               <div className="absolute bottom-4 inset-x-4 flex items-center justify-between text-bone">
                 <div>
-                  <p className="text-[10px] text-bone/70">حوايج مختارة</p>
-                  <p className="font-display text-base font-semibold">Fujifilm X-T4</p>
+                  <p className="text-[10px] text-bone/70">حوايج للكراء</p>
+                  <p className="font-display text-base font-semibold">كاميرا تصوير</p>
                 </div>
                 <span className="rounded-full bg-white/15 px-2.5 py-1 text-[11px] font-medium backdrop-blur">
                   جربة
@@ -161,11 +163,9 @@ export default function Landing() {
             </div>
 
             <div className="absolute -left-2 top-16 rounded-2xl border border-line/70 bg-white/95 px-3.5 py-2.5 shadow-lift backdrop-blur animate-fade-up">
-              <p className="text-[10px] text-muted">Fender Strat</p>
-              <p className="font-display text-lg font-semibold">
-                45 د.ت <span className="font-sans text-[11px] font-normal text-muted">/ النهار</span>
-              </p>
-              <p className="text-[10px] text-muted">حمام سوق · كالجديد</p>
+              <p className="text-[10px] text-muted">تسعير واضح</p>
+              <p className="mt-0.5 font-display text-base font-semibold">بالدينار التونسي</p>
+              <p className="mt-0.5 text-[10px] text-muted">تسليم وجهًا لوجه</p>
             </div>
 
             <div className="absolute bottom-10 left-0 flex items-center gap-2.5 rounded-2xl border border-line/70 bg-white/95 px-3.5 py-2.5 shadow-lift backdrop-blur">
@@ -257,14 +257,20 @@ export default function Landing() {
               عاود المحاولة
             </button>
           </div>
-        ) : (
+        ) : loading ? (
           <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {loading
-              ? Array.from({ length: 4 }).map((_, index) => (
-                  <div key={index} className="h-80 animate-pulse rounded-3xl bg-line/60" />
-                ))
-              : featured.map((listing) => <ListingCard key={listing.id} listing={listing} />)}
+            {Array.from({ length: 4 }).map((_, index) => (
+              <div key={index} className="h-80 animate-pulse rounded-3xl bg-line/60" />
+            ))}
           </div>
+        ) : featured.length ? (
+          <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {featured.map((listing) => (
+              <ListingCard key={listing.id} listing={listing} />
+            ))}
+          </div>
+        ) : (
+          <LaunchNotice />
         )}
       </section>
 
@@ -324,12 +330,14 @@ export default function Landing() {
         <div className="mt-8">
           {loading ? (
             <ListingGrid loading skeletonCount={4} />
-          ) : (
+          ) : recent.length ? (
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
               {recent.map((listing) => (
                 <ListingCard key={listing.id} listing={listing} />
               ))}
             </div>
+          ) : (
+            <LaunchNotice />
           )}
         </div>
       </section>
@@ -379,7 +387,7 @@ export default function Landing() {
                 </li>
               ))}
             </ul>
-            <Link to="/create-listing" className={buttonClass('dark', 'md', 'mt-7')}>
+            <Link to={user ? '/create-listing' : '/signup'} className={buttonClass('dark', 'md', 'mt-7')}>
               كرّي حوايجك <ArrowLeft size={16} />
             </Link>
           </div>
@@ -446,7 +454,7 @@ export default function Landing() {
                 شوف الحوايج <ArrowLeft size={17} />
               </Link>
               <Link
-                to="/create-listing"
+                to={user ? '/create-listing' : '/signup'}
                 className="btn btn-lg border border-white/20 text-bone transition hover:bg-white/10"
               >
                 كرّي حوايجك
@@ -455,6 +463,30 @@ export default function Landing() {
           </div>
         </div>
       </section>
+    </div>
+  );
+}
+
+function LaunchNotice() {
+  return (
+    <div className="mt-8 flex flex-col items-start justify-between gap-5 rounded-3xl border border-line bg-surface px-6 py-7 sm:flex-row sm:items-center">
+      <div className="max-w-xl">
+        <p className="font-display text-lg font-semibold">
+          أول الإعلانات في الطريق.
+        </p>
+        <p className="mt-1 text-sm leading-6 text-muted">
+          نجهّزو حوايج حقيقية من جربة ومدنين. إذا عندك كاميرا، ڨيتار، خيمة ولا تجهيزات
+          راقدة، اعمل حساب وانشر أول إعلان مجانًا.
+        </p>
+      </div>
+      <div className="flex shrink-0 flex-wrap gap-2">
+        <Link to="/signup" className={buttonClass('dark', 'sm')}>
+          انشر إعلان
+        </Link>
+        <Link to="/guides" className={buttonClass('outline', 'sm')}>
+          أدلّة الكراء
+        </Link>
+      </div>
     </div>
   );
 }

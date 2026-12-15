@@ -57,6 +57,28 @@ export const HANDOVER_CHECKLISTS = {
 
 export const LISTING_STATUSES = ['active', 'paused'];
 
+/**
+ * Public marketplace scope. HobbyShare is Tunisia-only and priced in TND, so
+ * legacy or malformed records from other markets stay invisible to visitors,
+ * search engines, sitemaps and ad review.
+ */
+export const PUBLIC_LISTING_FILTER = Object.freeze({
+  status: 'active',
+  hidden: { $ne: true },
+  currency: 'TND',
+  'location.countryCode': 'TN',
+});
+
+export function isPublicListing(listing) {
+  return Boolean(
+    listing &&
+      listing.status === 'active' &&
+      listing.hidden !== true &&
+      listing.currency === 'TND' &&
+      listing.location?.countryCode === 'TN'
+  );
+}
+
 export const REPORT_TARGET_TYPES = ['listing', 'user', 'review'];
 
 export const REPORT_REASONS = [

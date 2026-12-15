@@ -10,6 +10,7 @@ import { env } from './config/env.js';
 import routes from './routes/index.js';
 import seoRoutes from './routes/seo.routes.js';
 import { Listing } from './models/index.js';
+import { PUBLIC_LISTING_FILTER } from './constants.js';
 import { injectSeo, listingJsonLd } from './utils/seo.js';
 import { findGuideMeta } from './utils/guideMeta.js';
 import { errorHandler, notFound } from './middleware/errorHandler.js';
@@ -73,18 +74,33 @@ app.use('/api', (req, res, next) => next(new ApiError(404, 'طريق API هذا 
 
 const PAGE_META = {
   '/': {
-    title: 'HobbyShare — اكري حوايج الهواية من ناس قراب',
+    title: 'HobbyShare تونس — كرّي هوايتك من عند ناس قريبين',
     description:
-      'سكيت، كاميرات، ڨيتارات، تجهيزات خيمة وأكثر من ناس قراب ليك. هوايتك الجديدة تبدا هنا.',
+      'كرّي كاميرا، بسكليت، ڨيتار، خيمة وأكثر من عند ناس في جربة ومدنين. الدفع كاش وقت التسليم، والسعر بالدينار التونسي.',
   },
   '/explore': {
     title: 'استكشف حوايج الكراء · HobbyShare',
     description:
-      'قلّب في آلاف الحوايج حسب النوع، المدينة، السعر والتوفر. اكري من ناس موثوقين في تونس.',
+      'قلّب على حوايج الهوايات للكراء حسب النوع، المدينة، السعر والتواريخ. أسعار بالدينار التونسي وتسليم مباشر بين الناس في تونس.',
   },
   '/guides': {
     title: 'أدلة الكراء · HobbyShare',
     description: 'أدلة عملية للكراء، المشاركة والعناية بحوايج الهواية.',
+  },
+  '/about': {
+    title: 'عن HobbyShare — منصّة كراء حوايج الهوايات في تونس',
+    description:
+      'HobbyShare مشروع فردي من جربة لتأجير حوايج الهوايات بين الناس في تونس، بالدينار التونسي وبلا معالجة دفع.',
+  },
+  '/safety': {
+    title: 'الأمان والثقة · HobbyShare',
+    description:
+      'نصائح عملية للتسليم، الدفع كاش، الضمانة، الإرجاع والبلاغات باش الكراء يمشي مليح للطرفين.',
+  },
+  '/help': {
+    title: 'المساعدة والأسئلة الشائعة · HobbyShare',
+    description:
+      'أجوبة على أسئلة الحساب، الإعلانات، الطلبات، الدفع كاش، الضمانة، الإلغاء والتواصل مع HobbyShare.',
   },
   '/terms': {
     title: 'Conditions d’utilisation · HobbyShare',
@@ -142,9 +158,8 @@ if (fs.existsSync(env.clientDist)) {
     try {
       if (!req.params.id || !/^[a-f0-9]{24}$/i.test(req.params.id)) return next();
       const listing = await Listing.findOne({
+        ...PUBLIC_LISTING_FILTER,
         _id: req.params.id,
-        status: 'active',
-        hidden: { $ne: true },
       }).lean();
       if (!listing) return next();
 

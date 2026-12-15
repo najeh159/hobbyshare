@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { Listing } from '../models/index.js';
 import { env } from '../config/env.js';
+import { PUBLIC_LISTING_FILTER } from '../constants.js';
 import { GUIDE_META } from '../utils/guideMeta.js';
 
 const router = Router();
@@ -10,6 +11,9 @@ const STATIC_PATHS = [
   ['/explore', '0.9', 'daily'],
   ['/guides', '0.6', 'monthly'],
   ...GUIDE_META.map((guide) => [`/guides/${guide.slug}`, '0.5', 'monthly']),
+  ['/about', '0.5', 'monthly'],
+  ['/safety', '0.5', 'monthly'],
+  ['/help', '0.5', 'monthly'],
   ['/terms', '0.2', 'yearly'],
   ['/privacy', '0.2', 'yearly'],
   ['/cookies', '0.2', 'yearly'],
@@ -36,6 +40,12 @@ router.get('/robots.txt', (req, res) => {
         'Disallow: /notifications',
         'Disallow: /create-listing',
         'Disallow: /listings/',
+        'Disallow: /login',
+        'Disallow: /signup',
+        'Disallow: /forgot-password',
+        'Disallow: /reset-password',
+        'Disallow: /verify-email',
+        'Disallow: /profile/',
         'Disallow: /api/',
         '',
         `Sitemap: ${env.appUrl}/sitemap.xml`,
@@ -47,7 +57,7 @@ router.get('/robots.txt', (req, res) => {
 router.get('/sitemap.xml', async (req, res) => {
   let listings = [];
   try {
-    listings = await Listing.find({ status: 'active', hidden: { $ne: true } })
+    listings = await Listing.find(PUBLIC_LISTING_FILTER)
       .select('_id updatedAt createdAt')
       .sort({ createdAt: -1 })
       .limit(5000)

@@ -475,8 +475,8 @@ export default function Explore() {
                       امسح الفلاتر
                     </Button>
                   ) : (
-                    <Link to="/create-listing" className="btn btn-dark btn-md">
-                      حطّ أول إعلان
+                    <Link to="/signup" className="btn btn-dark btn-md">
+                      اعمل حساب وانشر إعلان
                     </Link>
                   )
                 }

@@ -4,7 +4,9 @@ import {
   COUNTRIES,
   CURRENCIES,
   CURRENCY_CODES,
+  PUBLIC_LISTING_FILTER,
   findCountry,
+  isPublicListing,
   isValidCurrency,
 } from '../constants.js';
 import { ApiError } from '../utils/ApiError.js';
@@ -189,7 +191,7 @@ export const listListings = asyncHandler(async (req, res) => {
     ? req.query.sort
     : 'newest';
 
-  const match = { status: 'active', hidden: { $ne: true } };
+  const match = { ...PUBLIC_LISTING_FILTER };
   if (req.query.category) {
     const category = await findAvailableCategory(req.query.category);
     if (category) match.category = category;
@@ -413,6 +415,11 @@ export const getListing = asyncHandler(async (req, res) => {
   const isOwner = req.user && listing.ownerId.equals(req.user._id);
   const isAdmin = req.user?.role === 'admin' || req.user?.role === 'owner';
   if (listing.hidden && !isOwner && !isAdmin) {
+    throw new ApiError(404, 'الإعلان هذا ما لقيناهش.');
+  }
+  // Only Tunisia/TND listings are public. Owners and admins can still open a
+  // legacy listing privately while migrating it.
+  if (!isPublicListing(listing) && !isOwner && !isAdmin) {
     throw new ApiError(404, 'الإعلان هذا ما لقيناهش.');
   }
 

@@ -20,6 +20,7 @@ import EditListing from './pages/EditListing.jsx';
 import Profile from './pages/Profile.jsx';
 import Notifications from './pages/Notifications.jsx';
 import Guides from './pages/Guides.jsx';
+import Info from './pages/Info.jsx';
 import Admin from './pages/Admin.jsx';
 import Legal from './pages/Legal.jsx';
 import NotFound from './pages/NotFound.jsx';
@@ -28,6 +29,9 @@ const TITLES = {
   '/': 'HobbyShare — هوايتك الجاية تبدا من هنا',
   '/explore': 'قلّب على حوايج · HobbyShare',
   '/guides': 'أدلّة · HobbyShare',
+  '/about': 'عن HobbyShare · HobbyShare',
+  '/safety': 'الأمان والثقة · HobbyShare',
+  '/help': 'المساعدة · HobbyShare',
   '/login': 'دخول · HobbyShare',
   '/signup': 'انضم مجانًا · HobbyShare',
   '/forgot-password': 'رجّع كلمة السر · HobbyShare',
@@ -64,6 +68,9 @@ export default function App() {
             <Route path="/explore" element={<Explore />} />
             <Route path="/guides" element={<Guides />} />
             <Route path="/guides/:slug" element={<Guides />} />
+            <Route path="/about" element={<Info />} />
+            <Route path="/safety" element={<Info />} />
+            <Route path="/help" element={<Info />} />
             <Route path="/item/:id" element={<ItemDetail />} />
             <Route path="/login" element={<Login />} />
             <Route path="/signup" element={<Signup />} />

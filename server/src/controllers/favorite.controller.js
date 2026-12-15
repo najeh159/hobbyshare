@@ -1,5 +1,6 @@
 import mongoose from 'mongoose';
 import { Favorite, Listing } from '../models/index.js';
+import { isPublicListing } from '../constants.js';
 import { ApiError } from '../utils/ApiError.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 import { serializeListing } from '../utils/serialize.js';
@@ -39,7 +40,7 @@ export const listFavorites = asyncHandler(async (req, res) => {
   const listings = favorites
     .map((favorite) => favorite.listingId)
     .filter(Boolean)
-    .filter((listing) => !listing.hidden && listing.status === 'active');
+    .filter((listing) => isPublicListing(listing));
 
   const counts = await Favorite.aggregate([
     { $match: { listingId: { $in: listings.map((listing) => listing._id) } } },

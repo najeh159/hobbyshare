@@ -87,10 +87,20 @@ export default function Navbar() {
               أدلّة
             </Link>
             <Link
-              to="/explore?sort=newest"
-              className="text-sm font-medium text-muted transition hover:text-ink"
+              to="/safety"
+              className={`text-sm font-medium transition hover:text-ink ${
+                location.pathname === '/safety' ? 'text-ink' : 'text-muted'
+              }`}
             >
-              جديد السيمانة
+              الأمان
+            </Link>
+            <Link
+              to="/help"
+              className={`text-sm font-medium transition hover:text-ink ${
+                location.pathname === '/help' ? 'text-ink' : 'text-muted'
+              }`}
+            >
+              مساعدة
             </Link>
           </nav>
 
@@ -98,7 +108,7 @@ export default function Navbar() {
             <NotificationBell />
 
             <Link
-              to="/create-listing"
+              to={user ? '/create-listing' : '/signup'}
               className={buttonClass('outline', 'sm', 'hidden md:inline-flex')}
             >
               <Plus size={15} />
@@ -238,7 +248,19 @@ export default function Navbar() {
                 أدلّة
               </Link>
               <Link
-                to="/create-listing"
+                to="/safety"
+                className="rounded-2xl px-3 py-3.5 font-display text-2xl font-semibold transition hover:bg-white"
+              >
+                الأمان والثقة
+              </Link>
+              <Link
+                to="/help"
+                className="rounded-2xl px-3 py-3.5 font-display text-2xl font-semibold transition hover:bg-white"
+              >
+                المساعدة
+              </Link>
+              <Link
+                to={user ? '/create-listing' : '/signup'}
                 className="rounded-2xl px-3 py-3.5 font-display text-2xl font-semibold transition hover:bg-white"
               >
                 كرّي حوايجك

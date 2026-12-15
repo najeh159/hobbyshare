@@ -4,9 +4,11 @@ import Logo from '../ui/Logo.jsx';
 import { useCategories } from '../../context/CategoryContext.jsx';
 import { adsConfigured, loadAdPrivacySettings } from '../../lib/ads.js';
 import { CONTACT_EMAIL } from '../../lib/constants.js';
+import { useAuth } from '../../context/AuthContext.jsx';
 
 export default function Footer() {
   const { categories } = useCategories();
+  const { user } = useAuth();
   const navigate = useNavigate();
 
   const handlePrivacySettings = async () => {
@@ -73,20 +75,47 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
-                <Link to="/create-listing" className="text-ink/80 transition hover:text-ink">
-                  كرّي حوايجك
+                <Link to="/about" className="text-ink/80 transition hover:text-ink">
+                  عن HobbyShare
                 </Link>
               </li>
               <li>
-                <Link to="/dashboard" className="text-ink/80 transition hover:text-ink">
-                  لوحتي
+                <Link to="/safety" className="text-ink/80 transition hover:text-ink">
+                  الأمان والثقة
                 </Link>
               </li>
               <li>
-                <Link to="/signup" className="text-ink/80 transition hover:text-ink">
-                  اعمل حساب
+                <Link to="/help" className="text-ink/80 transition hover:text-ink">
+                  المساعدة والأسئلة
                 </Link>
               </li>
+              {user ? (
+                <>
+                  <li>
+                    <Link to="/create-listing" className="text-ink/80 transition hover:text-ink">
+                      كرّي حوايجك
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/dashboard" className="text-ink/80 transition hover:text-ink">
+                      لوحتي
+                    </Link>
+                  </li>
+                </>
+              ) : (
+                <>
+                  <li>
+                    <Link to="/signup" className="text-ink/80 transition hover:text-ink">
+                      اعمل حساب مجانًا
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/login" className="text-ink/80 transition hover:text-ink">
+                      سجّل دخول
+                    </Link>
+                  </li>
+                </>
+              )}
             </ul>
           </div>
 

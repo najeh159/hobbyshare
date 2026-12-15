@@ -1,6 +1,6 @@
 import mongoose from 'mongoose';
 import { Booking, Listing, Review, User } from '../models/index.js';
-import { findCountry } from '../constants.js';
+import { findCountry, PUBLIC_LISTING_FILTER } from '../constants.js';
 import { ApiError } from '../utils/ApiError.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 import {
@@ -19,14 +19,15 @@ export const getProfile = asyncHandler(async (req, res) => {
   const user = await User.findById(id);
   if (!user) throw new ApiError(404, 'البروفايل هذا ما لقيناهش.');
 
+  const publicListings = { ...PUBLIC_LISTING_FILTER, ownerId: user._id };
   const [listings, reviews, listingCount, ratingStats, completedCount, response] = await Promise.all([
-    Listing.find({ ownerId: user._id }).sort({ createdAt: -1 }).lean(),
+    Listing.find(publicListings).sort({ createdAt: -1 }).lean(),
     Review.find({ targetUserId: user._id })
       .sort({ createdAt: -1 })
       .limit(24)
       .populate('authorId', 'name avatar location')
       .lean(),
-    Listing.countDocuments({ ownerId: user._id }),
+    Listing.countDocuments(publicListings),
     Review.aggregate([
       { $match: { targetUserId: user._id } },
       { $group: { _id: null, avg: { $avg: '$rating' }, count: { $sum: 1 } } },
