@@ -4,9 +4,19 @@ const rawSlot = String(import.meta.env.VITE_ADSENSE_SLOT || '').trim();
 /** AdSense publisher IDs look like ca-pub-1234567890123456. */
 export const ADSENSE_CLIENT = /^ca-pub-\d{10,}$/.test(rawClient) ? rawClient : '';
 export const ADSENSE_SLOT = /^\d+$/.test(rawSlot) ? rawSlot : '';
-export const adsConfigured = Boolean(ADSENSE_CLIENT && ADSENSE_SLOT);
 
-if (import.meta.env.DEV && !adsConfigured && (rawClient || rawSlot)) {
+/**
+ * The server injects this meta tag only when the visitor is in an allowed
+ * country (Tunisia by default), so the ad library and units never load for
+ * visitors elsewhere. Ads are therefore not served to EEA/UK traffic.
+ */
+const adsCountryAllowed =
+  typeof document !== 'undefined' &&
+  document.querySelector('meta[name="hs-ads"][content="enabled"]') !== null;
+
+export const adsConfigured = Boolean(ADSENSE_CLIENT && ADSENSE_SLOT && adsCountryAllowed);
+
+if (import.meta.env.DEV && adsCountryAllowed && !adsConfigured && (rawClient || rawSlot)) {
   console.warn(
     '[ads] VITE_ADSENSE_CLIENT and VITE_ADSENSE_SLOT must both be valid before ads can render.'
   );
@@ -15,11 +25,14 @@ if (import.meta.env.DEV && !adsConfigured && (rawClient || rawSlot)) {
 let scriptPromise = null;
 
 /**
- * Loads the AdSense library. For EEA/UK visitors the library also delivers
- * Google's certified consent message, which must be configured in
- * AdSense → Privacy & messaging before ads are enabled.
+ * Loads the AdSense library for eligible (Tunisian) visitors only. The server
+ * already injects the script into HTML; this keeps programmatic loading gated
+ * to the same condition.
  */
 export function loadAdSense(client) {
+  if (!adsCountryAllowed) {
+    return Promise.reject(new Error('Ads are only enabled for visitors in Tunisia.'));
+  }
   if (!client) return Promise.reject(new Error('AdSense publisher ID is missing.'));
   if (typeof window === 'undefined') return Promise.reject(new Error('No browser window.'));
   if (scriptPromise) return scriptPromise;
@@ -53,13 +66,9 @@ export function loadAdSense(client) {
   return scriptPromise;
 }
 
-/**
- * Opens Google's consent revocation message (required by its CMP policy so
- * visitors can change their advertising choice later). Returns false when the
- * consent message is not available on this page, so the caller can fall back
- * to the cookie policy.
- */
+/** Opens Google's privacy tools when available so visitors can manage ad preferences. */
 export function openAdPrivacySettings() {
+  if (!adsCountryAllowed) return false;
   if (typeof window === 'undefined') return false;
   if (typeof window.googlefc?.showRevocationMessage !== 'function') return false;
   window.googlefc.showRevocationMessage();
@@ -67,8 +76,8 @@ export function openAdPrivacySettings() {
 }
 
 /**
- * Opens Google's revocation message, loading the consent tooling first when the
- * visitor is on a page without an ad unit. Resolves false when the message is
+ * Opens Google's privacy tools, loading the ad library first when the visitor
+ * is on a page without an ad unit. Resolves false when the tools are
  * unavailable so the caller can fall back to the cookie policy.
  */
 export async function loadAdPrivacySettings() {

@@ -62,7 +62,10 @@ services:
       - key: REMINDERS_ENABLED
         value: "true"
       # Optional: Google AdSense listing-detail ad (both required).
+      # Ads are only injected for visitors in ADS_COUNTRIES (Tunisia).
       - key: VITE_ADSENSE_CLIENT
         value: ca-pub-8757774175989690
       - key: VITE_ADSENSE_SLOT
         value: "4511357859"
+      - key: ADS_COUNTRIES
+        value: TN

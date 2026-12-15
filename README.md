@@ -431,30 +431,30 @@ The reminder sweep is controlled by `REMINDERS_ENABLED` (default `true`). It run
 
 HobbyShare shows **one responsive Google AdSense unit** on the listing detail page, after the owner card and before “More in [category]”. It is below the fold and nowhere near the booking controls. There are no ads on login, signup, dashboard, admin, booking, legal, notification or error pages.
 
-Ads use **Google’s certified consent message**:
+Ads are **Tunisia-only**:
 
-- The AdSense script is loaded on listing detail pages, and when someone opens **Privacy settings**, and only when both env values are valid.
-- For EEA and UK visitors, configure the consent message in **AdSense → Privacy & messaging**. Google shows it before using advertising cookies or personalized advertising.
-- **Privacy settings** in the footer reopens Google’s consent revocation message (or links to the cookie policy when the message is not loaded yet).
-
-A hand-built cookie banner is not a Google-certified CMP, so this project deliberately uses Google’s own free consent tooling rather than pretending a custom banner is enough.
+- On each HTML request, the server resolves the visitor's country using `CF-IPCountry` / `X-Vercel-IP-Country` when a CDN supplies it, otherwise the bundled MaxMind GeoLite2 database via `geoip-lite` (no IP is sent to a third party and nothing is stored).
+- Only visitors whose country is in `ADS_COUNTRIES` (default `TN`) receive the AdSense script tag, the `hs-ads` meta flag and the listing-detail ad unit. Visitors in the EEA, UK, Switzerland or anywhere else outside Tunisia never load the AdSense library and see no ads, so no EEA consent banner is needed.
+- The `google-adsense-account` meta tag and `/ads.txt` remain visible globally for site verification. In AdSense, turn **Auto ads off** so only the manual unit below the listing details is used.
+- **Privacy settings** in the footer is shown only when the visitor is in an eligible country; it opens Google's privacy tools when available or falls back to the cookie policy.
 
 ### Enable it
 
 1. Apply for AdSense and add `hobbyshare.onrender.com` as a site. Approval often fails for marketplaces with mostly user-generated, thin listing pages; publishing a few original guides first improves the odds. A custom domain is also stronger than a shared `*.onrender.com` subdomain.
 2. Create a **Display ad unit** in AdSense and copy its slot ID.
-3. Set both values locally in `client/.env`, and in Render → Environment:
+3. Set the values in `client/.env` for local builds, and in Render → Environment (the server reads `VITE_ADSENSE_CLIENT` or `ADSENSE_CLIENT` at runtime):
 
    ```dotenv
    VITE_ADSENSE_CLIENT=ca-pub-XXXXXXXXXXXXXXXX
    VITE_ADSENSE_SLOT=1234567890
+   ADS_COUNTRIES=TN
    ```
 
-4. Replace the placeholder comment in `client/public/ads.txt` with the exact `google.com, pub-…, DIRECT, …` line from AdSense.
-5. Configure the EEA/UK consent message in **AdSense → Privacy & messaging**. Do not enable ads for European traffic without it.
-6. Redeploy. The ad renders only when both env values are valid; Google handles consent before ad cookies.
+4. Keep the exact `google.com, pub-…, DIRECT, …` line in `client/public/ads.txt`.
+5. Turn **Auto ads off** in AdSense so ads only appear in the manual listing-detail slot.
+6. Redeploy. Ads render only when both `VITE_` values are valid, the browser received the server's `hs-ads` flag, and the visitor is in Tunisia.
 
-Revenue is modest at low traffic: roughly €1–€4 per 1,000 pageviews for this niche. Ads supplement the marketplace; they do not replace booking fees or featured listings.
+Revenue is modest at low traffic. Ads supplement the marketplace; they do not replace booking fees or featured listings.
 
 ---
 
@@ -736,7 +736,7 @@ Also note:
 - Email verification and password reset are implemented. Links are single-use, stored only as SHA-256 hashes, and expire after 24 hours (verification) or one hour (reset). They still require a working email transport, so configure Gmail or another provider before testing them on the live site.
 - Map coordinates are resolved from the city (a built-in table for common cities, then OpenStreetMap Nominatim). If a city cannot be geocoded, the listing stays off the map but remains fully usable. Run `npm run geocode` to backfill older listings.
 - Public legal pages live at `/terms`, `/privacy` and `/cookies`; their content is maintained in `client/src/pages/Legal.jsx` and the operator contact is `CONTACT_EMAIL` in `client/src/lib/constants.js`.
-- AdSense is optional and uses Google’s certified consent message. The single unit is on item detail; see **Advertising** above for setup and approval caveats.
+- AdSense is optional and Tunisia-only: non-Tunisian visitors never load the AdSense library. The single unit is on item detail; see **Advertising** above for setup and approval caveats.
 - Admin moderation is role-based inside the app (owner → admins → members); there is no separate staff SSO.
 
 ---

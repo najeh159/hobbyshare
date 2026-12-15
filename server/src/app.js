@@ -13,6 +13,7 @@ import { Listing } from './models/index.js';
 import { PUBLIC_LISTING_FILTER } from './constants.js';
 import { injectSeo, listingJsonLd } from './utils/seo.js';
 import { findGuideMeta } from './utils/guideMeta.js';
+import { adsEnabledForRequest } from './utils/adCountry.js';
 import { errorHandler, notFound } from './middleware/errorHandler.js';
 import { ApiError } from './utils/ApiError.js';
 
@@ -163,6 +164,7 @@ if (fs.existsSync(env.clientDist)) {
   app.get('/item/:id', async (req, res, next) => {
     try {
       const html = fs.readFileSync(indexPath, 'utf8');
+      const ads = adsEnabledForRequest(req);
       if (!req.params.id || !/^[a-f0-9]{24}$/i.test(req.params.id)) {
         res.status(404).type('html').send(
           injectSeo(html, {
@@ -170,6 +172,7 @@ if (fs.existsSync(env.clientDist)) {
             description: 'الإعلان اللي تلوّج عليه ما موجودش ولا تحيّد من HobbyShare.',
             url: `${env.appUrl}/item/${req.params.id}`,
             noindex: true,
+            ads,
           })
         );
         return;
@@ -185,6 +188,7 @@ if (fs.existsSync(env.clientDist)) {
             description: 'الإعلان اللي تلوّج عليه ما موجودش ولا تحيّد من HobbyShare.',
             url: `${env.appUrl}/item/${req.params.id}`,
             noindex: true,
+            ads,
           })
         );
         return;
@@ -202,6 +206,7 @@ if (fs.existsSync(env.clientDist)) {
           image: listing.images?.[0] || '',
           type: 'product',
           jsonLd: listingJsonLd(listing),
+          ads,
         })
       );
     } catch (error) {
@@ -225,6 +230,7 @@ if (fs.existsSync(env.clientDist)) {
         injectSeo(html, {
           ...meta,
           url: `${env.appUrl}${req.path === '/' ? '' : req.path}`,
+          ads: adsEnabledForRequest(req),
         })
       );
     } catch (error) {

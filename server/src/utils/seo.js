@@ -19,7 +19,10 @@ export function absoluteUrl(path = '') {
  * Rewrites the SPA shell so crawlers and link previews see per-page metadata.
  * The client still hydrates normally; only the <head> is enriched.
  */
-export function injectSeo(html, { title, description, url, image, type = 'website', jsonLd, noindex = false, lang, dir }) {
+export function injectSeo(
+  html,
+  { title, description, url, image, type = 'website', jsonLd, noindex = false, lang, dir, ads = false }
+) {
   const safeTitle = escapeHtml(title || 'HobbyShare');
   const safeDescription = escapeHtml(
     description ||
@@ -56,6 +59,13 @@ export function injectSeo(html, { title, description, url, image, type = 'websit
   if (safeImage) {
     tags.push(`<meta property="og:image" content="${safeImage}" />`);
     tags.push(`<meta name="twitter:image" content="${safeImage}" />`);
+  }
+  if (ads && env.adsenseClient) {
+    // Tunisia-only monetisation: non-Tunisian visitors never load AdSense JS.
+    tags.push('<meta name="hs-ads" content="enabled" />');
+    tags.push(
+      `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${encodeURIComponent(env.adsenseClient)}" crossorigin="anonymous" data-hs-adsense="true"></script>`
+    );
   }
   if (noindex) tags.push('<meta name="robots" content="noindex,nofollow" />');
   if (jsonLd) {

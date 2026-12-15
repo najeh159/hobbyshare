@@ -66,6 +66,21 @@ export const env = {
   gmailClientId: process.env.GMAIL_CLIENT_ID || '',
   gmailClientSecret: process.env.GMAIL_CLIENT_SECRET || '',
   gmailRefreshToken: (process.env.GMAIL_REFRESH_TOKEN || '').trim(),
+  adsenseClient: (() => {
+    const raw = String(process.env.ADSENSE_CLIENT || process.env.VITE_ADSENSE_CLIENT || '').trim();
+    return /^ca-pub-\d{10,}$/.test(raw) ? raw : '';
+  })(),
+  adCountries: (() => {
+    const raw = String(process.env.ADS_COUNTRIES || 'TN')
+      .split(',')
+      .map((code) => code.trim().toUpperCase())
+      .filter((code) => /^[A-Z]{2}$/.test(code));
+    return raw.length ? raw : ['TN'];
+  })(),
+  adsCountryOverride: (() => {
+    const raw = String(process.env.ADS_COUNTRY_OVERRIDE || '').trim().toUpperCase();
+    return /^[A-Z]{2}$/.test(raw) ? raw : '';
+  })(),
   cloudinaryCloudName: (process.env.CLOUDINARY_CLOUD_NAME || '').trim(),
   cloudinaryApiKey: (process.env.CLOUDINARY_API_KEY || '').trim(),
   cloudinaryApiSecret: (process.env.CLOUDINARY_API_SECRET || '').trim(),

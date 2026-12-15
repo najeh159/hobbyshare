@@ -5,7 +5,7 @@ import { buttonClass } from '../components/ui/Button.jsx';
 import { CONTACT_EMAIL } from '../lib/constants.js';
 import { useSeo } from '../lib/seo.js';
 
-const UPDATED = '14 décembre 2026';
+const UPDATED = '15 décembre 2026';
 
 const LEGAL_LINKS = [
   { to: '/terms', label: 'Conditions d’utilisation' },
@@ -144,7 +144,7 @@ const CONTENT = {
         heading: '13. Disponibilité, modifications et publicité',
         paragraphs: [
           'HobbyShare est gratuit et fourni « en l’état ». Nous ne garantissons pas un service ininterrompu ou sans erreur, ni qu’une annonce sera disponible, ni qu’un membre répondra. La maintenance, les pannes de fournisseurs et les limites techniques peuvent interrompre le service.',
-          'Certaines pages peuvent afficher de la publicité de tiers, notamment Google AdSense. La publicité est choisie et diffusée par le fournisseur, pas par nous, et nous ne cautionnons pas les produits ou services annoncés. La publicité n’influence ni le classement des annonces, ni les avis, ni les décisions de modération. Lorsque la publicité est activée, le message de consentement de Google vous permet d’accepter ou de refuser les cookies publicitaires, et vous pouvez modifier votre choix depuis « Paramètres de confidentialité » dans le pied de page.',
+          'Certaines pages peuvent afficher de la publicité de tiers, notamment Google AdSense, uniquement pour les visiteurs situés en Tunisie. Les visiteurs situés hors de Tunisie ne reçoivent ni publicité ni bibliothèque AdSense. La publicité est choisie et diffusée par le fournisseur, pas par nous, et nous ne cautionnons pas les produits ou services annoncés. Elle n’influence ni le classement des annonces, ni les avis, ni les décisions de modération.',
           'Nous pouvons modifier, suspendre ou supprimer des fonctionnalités et fixer des limites techniques raisonnables. Lorsque cela est utile, nous vous informons des changements importants affectant les réservations en cours.',
         ],
       },
@@ -213,7 +213,7 @@ const CONTENT = {
     title: 'Politique de confidentialité',
     updated: UPDATED,
     intro:
-      'La présente politique explique quelles données personnelles HobbyShare collecte, pourquoi nous les utilisons, avec qui nous les partageons, combien de temps nous les conservons et quels sont vos droits au titre de la loi organique n° 2004-63 relative à la protection des données à caractère personnel. Nous gardons le service simple, nous ne vendons pas vos données et nous n’affichons pas de publicité de tiers en dehors du cas où elle est activée et conformément à vos choix de consentement.',
+      'La présente politique explique quelles données personnelles HobbyShare collecte, pourquoi nous les utilisons, avec qui nous les partageons, combien de temps nous les conservons et quels sont vos droits au titre de la loi organique n° 2004-63 relative à la protection des données à caractère personnel. Nous gardons le service simple, nous ne vendons pas vos données et la publicité de tiers, lorsqu’elle est activée, n’est diffusée qu’aux visiteurs situés en Tunisie.',
     sections: [
       {
         heading: '1. Qui est responsable de vos données',
@@ -234,12 +234,13 @@ const CONTENT = {
           'Signalements et modération : annonce, profil ou avis signalé, motif et description fournis, éléments de preuve, notes de résolution et décision.',
           'Livraison des e-mails : adresse et nom du destinataire, objet, statut de livraison, fournisseur d’e-mail, identifiant du message fournisseur, détails de l’erreur et dates.',
           'Données techniques et de sécurité : adresse IP, informations sur le navigateur et l’agent utilisateur, pages demandées, dates, événements d’erreur et de sécurité dans les journaux du serveur.',
-          'Données publicitaires (uniquement lorsque la publicité est activée et selon vos choix de consentement) : Google peut traiter votre adresse IP, les informations sur l’appareil et le navigateur, la localisation approximative, l’URL de la page et vos interactions avec la publicité. Voir la section 4 et la politique de cookies.',
+          'Données publicitaires (uniquement pour les visiteurs situés en Tunisie lorsque la publicité est activée) : Google peut traiter votre adresse IP, les informations sur l’appareil et le navigateur, la localisation approximative, l’URL de la page et vos interactions avec la publicité. Voir la section 4 et la politique de cookies.',
           'Communications avec nous : e-mails, demandes d’assistance, réclamations et contestations, y compris toute pièce jointe envoyée.',
         ],
         paragraphsAfter: [
           'Nous ne collectons pas de numéros de carte de paiement, de coordonnées bancaires ni de détails de compte de paiement, car HobbyShare ne traite pas les paiements. Ne transmettez jamais ces détails via la plateforme.',
           'Ne publiez pas de pièces d’identité, de données de santé, d’adresse exacte de domicile ni d’autres informations sensibles dans les champs publics ou les messages. Si vous placez ces informations dans un contenu libre, vous le faites de votre propre initiative ; nous pouvons les retirer et ne les traitons que dans le cadre de ce contenu.',
+          'Pour décider si la publicité peut être chargée, le serveur résout le pays à partir de votre adresse IP en consultant localement la base GeoLite2 de MaxMind (https://www.maxmind.com). Le pays obtenu n’est pas enregistré et l’adresse IP n’est pas envoyée à MaxMind pour cette vérification.',
         ],
       },
       {
@@ -254,11 +255,11 @@ const CONTENT = {
           'Pour respecter nos obligations légales, répondre aux autorités et tribunaux et conserver les registres nécessaires — obligation légale.',
           'Pour constater, exercer ou défendre des droits en justice — nos intérêts légitimes.',
           'Pour comprendre l’utilisation agrégée et améliorer le service — nos intérêts légitimes, à partir d’informations agrégées et non de profils publicitaires internes.',
-          'Pour afficher de la publicité de tiers sur les pages d’annonces lorsque la publicité est activée et selon vos choix de consentement — votre consentement, que vous pouvez retirer à tout moment.',
+          'Pour afficher de la publicité de tiers sur les pages d’annonces, uniquement aux visiteurs situés en Tunisie et lorsque la publicité est activée — dans le respect de la réglementation applicable et de vos droits.',
           'Pour fournir des fonctionnalités facultatives ou envoyer des communications marketing lorsque la loi exige un consentement — votre consentement, que vous pouvez retirer à tout moment.',
         ],
         paragraphsAfter: [
-          'Nous ne vendons pas les données personnelles, nous ne construisons pas de profils publicitaires et nous ne prenons pas de décisions automatisées produisant des effets juridiques ou vous affectant de manière significative. La publicité de tiers est diffusée par Google uniquement selon vos choix de consentement ; nous ne transmettons pas votre nom, votre e-mail ni votre numéro de téléphone à Google à des fins publicitaires. Lorsque nous nous fondons sur des intérêts légitimes, nous mettons en balance ces intérêts et vos droits, et vous pouvez vous y opposer conformément à la section 8.',
+          'Nous ne vendons pas les données personnelles, nous ne construisons pas de profils publicitaires et nous ne prenons pas de décisions automatisées produisant des effets juridiques ou vous affectant de manière significative. La publicité de tiers est diffusée par Google uniquement aux visiteurs situés en Tunisie ; nous ne transmettons pas votre nom, votre e-mail ni votre numéro de téléphone à Google à des fins publicitaires. Lorsque nous nous fondons sur des intérêts légitimes, nous mettons en balance ces intérêts et vos droits, et vous pouvez vous y opposer conformément à la section 8.',
           'Nous n’utilisons pas vos données à des fins non liées sans base légale. Si nous souhaitons utiliser des données pour une nouvelle finalité, nous vous informons au préalable et demandons votre consentement lorsque la loi l’exige.',
         ],
       },
@@ -272,13 +273,13 @@ const CONTENT = {
           'Base de données : MongoDB Atlas stocke les données de compte, d’annonce, de réservation et de message dans le cadre d’un accord de traitement des données, avec un accès limité aux administrateurs autorisés.',
           'Photos : Cloudinary héberge les photos des annonces et les photos de profil et les diffuse via son réseau de distribution. Cloudinary reçoit l’image téléversée, et lorsqu’elle est affichée, l’adresse IP et les informations d’agent utilisateur. Il agit dans le cadre d’un accord de traitement des données.',
           'Livraison des e-mails : l’API Gmail de Google envoie les e-mails de notification, de vérification d’e-mail et de réinitialisation de mot de passe et traite l’adresse du destinataire, son nom et le contenu du message conformément aux conditions de traitement des données de Google Cloud. Google peut traiter des données hors de Tunisie.',
-          'Publicité : lorsque la publicité est activée, Google AdSense (Google Ireland Limited et Google LLC) diffuse de la publicité sur les pages d’annonces et peut traiter votre adresse IP, les informations sur l’appareil et le navigateur, la localisation approximative, l’URL de la page et vos interactions avec la publicité conformément aux conditions de Google. Pour les visiteurs de l’Espace économique européen et du Royaume-Uni, le message de consentement certifié de Google recueille votre consentement avant l’utilisation de cookies publicitaires. Nous ne transmettons pas votre nom, votre e-mail ni votre numéro de téléphone à Google à des fins publicitaires.',
+          'Publicité : lorsque la publicité est activée, Google AdSense (Google Ireland Limited et Google LLC) diffuse de la publicité sur les pages d’annonces uniquement aux visiteurs situés en Tunisie et peut traiter votre adresse IP, les informations sur l’appareil et le navigateur, la localisation approximative, l’URL de la page et vos interactions avec la publicité conformément aux conditions de Google. Les visiteurs situés hors de Tunisie ne chargent pas la bibliothèque AdSense et ne reçoivent aucune publicité. Nous ne transmettons pas votre nom, votre e-mail ni votre numéro de téléphone à Google à des fins publicitaires.',
           'Conseils professionnels, auditeurs et assureurs le cas échéant, sous obligation de confidentialité.',
           'Autorités, tribunaux et organismes lorsque la loi l’exige ou lorsqu’il est nécessaire de protéger nos droits, notre sécurité ou ceux d’autrui.',
           'Successeur en cas de fusion, d’acquisition ou de transfert du service, conformément à la présente politique et moyennant information préalable.',
         ],
         paragraphsAfter: [
-          'Nous ne vendons ni ne louons les données personnelles et ne les partageons pas avec des courtiers en données. Le seul fournisseur publicitaire est Google AdSense, qui reçoit des données uniquement selon vos choix de consentement. Les autres fournisseurs agissent sur nos instructions et doivent protéger les données qu’ils traitent.',
+          'Nous ne vendons ni ne louons les données personnelles et ne les partageons pas avec des courtiers en données. Le seul fournisseur publicitaire est Google AdSense, chargé uniquement pour les visiteurs situés en Tunisie. Les autres fournisseurs agissent sur nos instructions et doivent protéger les données qu’ils traitent.',
           'Certaines pages chargent des images depuis Unsplash et des photos d’illustration depuis randomuser.me. Ces fournisseurs reçoivent votre adresse IP et des informations d’agent utilisateur et appliquent leurs propres politiques de confidentialité. Nous ne les contrôlons pas.',
           'Les photos des annonces et de profil sont stockées par Cloudinary. Les tuiles de carte proviennent des serveurs d’OpenStreetMap, avec Esri en solution de repli lorsqu’elles ne sont pas disponibles ; votre navigateur demande les tuiles directement à ces fournisseurs, qui reçoivent votre adresse IP et des informations d’agent utilisateur selon leurs politiques. Lorsque la ville d’une annonce n’est pas dans notre table locale, la ville et le pays sont envoyés au service Nominatim d’OpenStreetMap afin d’obtenir des coordonnées approximatives ; aucune donnée de compte n’est envoyée.',
         ],
@@ -305,7 +306,7 @@ const CONTENT = {
         ],
         paragraphsAfter: [
           'À l’expiration de la durée de conservation, nous supprimons ou anonymisons les données. La suppression dans les sauvegardes peut prendre un certain temps, et nous pouvons conserver des données en cas d’obligation légale ou de litige actif.',
-          'Les données publicitaires traitées par Google sont conservées selon les politiques de Google. Votre choix de consentement publicitaire est géré par les outils de consentement de Google et peut être modifié à tout moment.',
+          'Les données publicitaires traitées par Google sont conservées selon les politiques de Google. Vous pouvez gérer vos préférences publicitaires à tout moment via les paramètres des annonces Google ou les paramètres de votre navigateur.',
         ],
       },
       {
@@ -326,7 +327,7 @@ const CONTENT = {
           'de limiter le traitement pendant l’examen d’une demande ;',
           'à la portabilité : obtenir une copie structurée et lisible par machine des données que vous avez fournies, ou demander leur transfert lorsque cela est techniquement possible ;',
           'de vous opposer au traitement fondé sur nos intérêts légitimes, y compris la prospection directe (nous n’envoyons pas d’e-mails marketing) ;',
-          'de retirer votre consentement à tout moment, sans affecter la licéité du traitement antérieur ; lorsque la publicité est activée, vous pouvez retirer votre consentement publicitaire depuis « Paramètres de confidentialité » dans le pied de page ou le message de consentement de Google ;',
+          'de retirer votre consentement à tout moment, sans affecter la licéité du traitement antérieur ; le cas échéant, vous pouvez gérer vos préférences publicitaires depuis les paramètres des annonces Google ;',
           'de ne pas faire l’objet d’une décision fondée exclusivement sur un traitement automatisé produisant des effets juridiques ou vous affectant de manière significative (nous ne prenons pas de telles décisions) ;',
           'd’introduire une réclamation auprès de l’Instance nationale de protection des données personnelles (INPDP).',
         ],
@@ -344,7 +345,7 @@ const CONTENT = {
       {
         heading: '10. Cookies et stockage local',
         paragraphs: [
-          'Nous utilisons un cookie strictement nécessaire pour rester connecté à votre compte et un stockage local dans le navigateur pour la devise d’affichage. Lorsque la publicité est activée, Google AdSense peut déposer des cookies publicitaires sur les pages d’annonces, selon les choix que vous effectuez dans le message de consentement de Google. La politique de cookies explique ce qui est stocké et comment modifier votre choix.',
+          'Nous utilisons un cookie strictement nécessaire pour rester connecté à votre compte et un stockage local dans le navigateur pour la devise d’affichage. Lorsque la publicité est activée, elle n’est chargée que pour les visiteurs situés en Tunisie ; Google AdSense peut alors déposer des cookies publicitaires sur les pages d’annonces. La politique de cookies explique ce qui est stocké et comment modifier votre choix.',
         ],
       },
       {
@@ -367,12 +368,12 @@ const CONTENT = {
     title: 'Politique de cookies',
     updated: UPDATED,
     intro:
-      'HobbyShare limite les cookies au minimum. Nous utilisons un seul cookie strictement nécessaire pour rester connecté à votre compte et un stockage local pour la devise d’affichage. Lorsque la publicité est activée, Google AdSense peut déposer des cookies publicitaires sur les pages d’annonces, selon vos choix de consentement.',
+      'HobbyShare limite les cookies au minimum. Nous utilisons un seul cookie strictement nécessaire pour rester connecté à votre compte et un stockage local pour la devise d’affichage. Lorsque la publicité est activée, elle n’est diffusée qu’aux visiteurs situés en Tunisie et Google AdSense peut alors déposer des cookies publicitaires sur les pages d’annonces.',
     sections: [
       {
         heading: '1. Qu’est-ce qu’un cookie et le stockage local ?',
         paragraphs: [
-          'Un cookie est un petit fichier qu’un site enregistre dans votre navigateur. Le stockage local est similaire, mais conserve les données dans le navigateur sans les envoyer à chaque requête. Nous utilisons les deux pour faire fonctionner HobbyShare et, lorsque la publicité est activée, pour afficher de la publicité selon vos choix de consentement.',
+          'Un cookie est un petit fichier qu’un site enregistre dans votre navigateur. Le stockage local est similaire, mais conserve les données dans le navigateur sans les envoyer à chaque requête. Nous utilisons les deux pour faire fonctionner HobbyShare et, pour les visiteurs situés en Tunisie, pour afficher de la publicité lorsque celle-ci est activée.',
         ],
       },
       {
@@ -396,11 +397,11 @@ const CONTENT = {
         ],
       },
       {
-        heading: '4. Cookies publicitaires et consentement',
+        heading: '4. Cookies publicitaires (visiteurs en Tunisie uniquement)',
         paragraphs: [
-          'Lorsque la publicité est activée, la bibliothèque Google AdSense est chargée sur le site et des encarts publicitaires sont affichés sur les pages de détail des annonces. Pour les visiteurs de l’Espace économique européen et du Royaume-Uni, Google affiche un message de consentement certifié avant d’utiliser des cookies publicitaires ou de la publicité personnalisée. Google peut traiter votre adresse IP, les informations sur l’appareil et le navigateur, la localisation approximative, l’URL de la page et vos interactions avec la publicité pour les diffuser et les mesurer. Nous ne contrôlons pas les cookies de Google.',
-          'Vous pouvez accepter, refuser ou personnaliser les cookies publicitaires dans le message de consentement de Google. Votre choix est enregistré dans les outils de consentement de Google. Pour le modifier plus tard, utilisez « Paramètres de confidentialité » dans le pied de page lorsqu’il est disponible, ou le lien vers les paramètres de confidentialité dans le message de Google. En l’absence de consentement, Google n’utilisera pas de cookies publicitaires ni de publicité personnalisée pour vous ; la publicité peut être limitée ou ne pas s’afficher.',
-          'Google et ses partenaires peuvent utiliser des cookies publicitaires pour afficher de la publicité fondée sur vos visites de ce site et d’autres sites. Vous pouvez également choisir de refuser la publicité personnalisée dans les paramètres des annonces Google sur adssettings.google.com, ou gérer les cookies dans votre navigateur. Ce choix peut rendre la publicité non personnalisée plutôt que la supprimer.',
+          'Lorsque la publicité est activée, la bibliothèque Google AdSense n’est chargée que pour les visiteurs situés en Tunisie, et les encarts publicitaires sont affichés sur les pages de détail des annonces. Les visiteurs situés dans l’Espace économique européen, au Royaume-Uni, en Suisse ou ailleurs hors de Tunisie ne chargent pas la bibliothèque AdSense et ne reçoivent aucune publicité ; aucun message de consentement publicitaire européen ne leur est présenté.',
+          'Pour les visiteurs situés en Tunisie, Google peut traiter votre adresse IP, les informations sur l’appareil et le navigateur, la localisation approximative, l’URL de la page et vos interactions avec la publicité pour la diffuser et la mesurer. Nous ne contrôlons pas les cookies de Google.',
+          'Google et ses partenaires peuvent utiliser des cookies publicitaires pour afficher de la publicité fondée sur vos visites de ce site et d’autres sites. Vous pouvez gérer les cookies dans votre navigateur ou vos préférences publicitaires dans les paramètres des annonces Google sur adssettings.google.com.',
           'Nous n’utilisons pas Google Analytics, de widgets sociaux, de traceurs d’affiliation ni de fingerprinting du navigateur.',
         ],
       },
@@ -414,7 +415,7 @@ const CONTENT = {
         heading: '6. Comment gérer les cookies et le stockage local',
         paragraphs: [
           'Vous pouvez consulter, supprimer et bloquer les cookies et effacer le stockage local dans les paramètres de votre navigateur. Supprimer hs_token vous déconnecte. Supprimer hs_currency rétablit la devise d’affichage par défaut, le dinar tunisien. Bloquer le cookie nécessaire empêche la connexion.',
-          'Utilisez « Paramètres de confidentialité » dans le pied de page (affiché lorsque la publicité est activée) ou le lien vers les paramètres de confidentialité dans le message de Google pour modifier votre choix publicitaire à tout moment. Pour supprimer les cookies de Google qui auraient pu être déposés, effacez-les dans votre navigateur ou utilisez les paramètres des annonces Google.',
+          'Vous pouvez gérer les cookies publicitaires dans les paramètres de votre navigateur ou via les paramètres des annonces Google. Pour les visiteurs situés en Tunisie, « Paramètres de confidentialité » dans le pied de page peut ouvrir les outils de confidentialité de Google lorsqu’ils sont disponibles. Pour supprimer les cookies de Google qui auraient pu être déposés, effacez-les dans votre navigateur ou utilisez les paramètres des annonces Google.',
         ],
       },
       {
