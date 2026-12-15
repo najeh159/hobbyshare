@@ -87,16 +87,17 @@ const PAGE_META = {
     description: 'أدلة عملية للكراء، المشاركة والعناية بحوايج الهواية.',
   },
   '/terms': {
-    title: 'شروط الاستعمال · HobbyShare',
-    description: 'القواعد متاع الكراء والإعلانات في HobbyShare.',
+    title: 'Conditions d’utilisation · HobbyShare',
+    description: 'Règles de location et de publication des annonces sur HobbyShare.',
   },
   '/privacy': {
-    title: 'سياسة الخصوصية · HobbyShare',
-    description: 'كيفاش HobbyShare يجمع، يستعمل ويحمي معطياتك الشخصية.',
+    title: 'Politique de confidentialité · HobbyShare',
+    description:
+      'Comment HobbyShare collecte, utilise et protège vos données personnelles.',
   },
   '/cookies': {
-    title: 'سياسة الكوكيز · HobbyShare',
-    description: 'الكوكيز والتقنيات المشابهة اللي يستعملها HobbyShare.',
+    title: 'Politique de cookies · HobbyShare',
+    description: 'Cookies et technologies similaires utilisés par HobbyShare.',
   },
   '/login': {
     title: 'سجّل دخول · HobbyShare',
