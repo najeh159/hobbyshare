@@ -7,6 +7,27 @@ import {
   findCountry,
 } from '../constants.js';
 
+// Keep fallback validation messages in Derja even when a field is missing or
+// malformed before a schema-specific message applies.
+z.config({
+  customError: (issue) => {
+    switch (issue.code) {
+      case 'invalid_type':
+        return issue.input === undefined ? 'هذا الخانة لازم.' : 'نوع القيمة هذا ما صحيحش.';
+      case 'too_small':
+        return 'القيمة قصيرة برشة.';
+      case 'too_big':
+        return 'القيمة كبيرة برشة.';
+      case 'invalid_format':
+        return 'الصيغة هذا ما صحيحش.';
+      case 'invalid_value':
+        return 'اختار قيمة من اللائحة.';
+      default:
+        return undefined;
+    }
+  },
+});
+
 const dateOnly = z
   .string()
   .regex(/^\d{4}-\d{2}-\d{2}$/, 'استعمل صيغة YYYY-MM-DD للتواريخ.');
