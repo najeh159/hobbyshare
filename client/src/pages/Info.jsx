@@ -4,180 +4,180 @@ import { buttonClass } from '../components/ui/Button.jsx';
 import { CONTACT_EMAIL } from '../lib/constants.js';
 import { useSeo } from '../lib/seo.js';
 
-const UPDATED = '15 ديسمبر 2026';
+const UPDATED = 'December 15, 2026';
 
 const CONTENT = {
   '/about': {
-    eyebrow: 'عن المنصّة',
-    title: 'HobbyShare — كراء حوايج الهوايات بين الناس في تونس',
+    eyebrow: 'About the Platform',
+    title: 'HobbyShare — Rent Hobby Gear from People Nearby',
     updated: UPDATED,
     intro:
-      'HobbyShare سوق تونسي بين الناس لكراء حوايج الهوايات. المشروع يتسيّر من جربة، ولاية مدنين، وهو مشروع فردي مازال ماشي شركة مسجّلة. الهدف بسيط: الحوايج اللي راقدة في الديار تلقى استعمال، والناس تجرّب هوايات جديدة بلا ما تشري كل شي من أول مرة.',
+      'HobbyShare is a marketplace for renting hobby gear between individuals in supported European countries. The project is operated from Djerba, Tunisia, and is currently an individual initiative, not a registered company. The goal is simple: idle items at home can be put to use, and people can try new hobbies without having to buy everything upfront.',
     sections: [
       {
-        heading: 'علاش HobbyShare؟',
+        heading: 'Why HobbyShare?',
         paragraphs: [
-          'برشة حوايج غالية تتشرى لهواية وتبقى في الخزانة معظم السنة: كاميرا، ڨيتار، خيمة، بسكليت، تجهيزات حفلة ولا أدوات إصلاح. وفي نفس الوقت، ناس أخرى تحب تجرّب الهواية نفسها أما ما تحبش تخلّص الثمن الكامل قبل ما تعرف إذا باش تكمّل.',
-          'HobbyShare يربط الطرفين. صاحب الحاجة يكري اللي ما يستعملوش، والمستأجر يجرّب الحاجة للمدة اللي يحتاجها. الكراء يتّفق عليه مباشرة بين الناس، والمنصّة تنظّم الإعلانات، الطلبات، الرسائل، التواريخ والتقييمات.',
+          'Many hobby-related items are expensive to buy and often sit unused for most of the year: cameras, guitars, tents, bicycles, party supplies, or repair tools. At the same time, there are others who would love to try the same hobby but aren’t ready to pay the full price before knowing if they will continue with it.',
+          'HobbyShare connects both parties. The item owner rents out what they don’t use, and the renter gets to try the item for as long as they need it. The rental agreement is made directly between the individuals, while the platform organizes the listings, requests, messages, dates, and reviews.',
         ],
       },
       {
-        heading: 'علاش البدء من جربة ومدنين؟',
+        heading: 'A Marketplace for Nearby Communities',
         paragraphs: [
-          'جربة فيها حركة طول العام: سياحة، بحر، مناسبات عايلية، موسيقى وتصوير. زادة فيها برشة ناس عندهم تجهيزات هوايات أما يشاركوها مع العايلة والصحاب برك. نبداو من جربة ومدنين حيت هذي البلاصة اللي نعرفوها مليح، والطلب فيها حقيقي.',
-          'الهدف ماشي نغطّي العالم. HobbyShare سوق تونسي بالدينار التونسي، والكراء يتّفق عليه وجهًا لوجه ولا بالتوصيل اللي يتّفق عليه الطرفين. بعد ما يثبت السوق في جربة ومدنين، ينجم يتوسّع لمدن تونسية أخرى بنفس الطريقة.',
+          'HobbyShare is designed to help people in supported European countries find and share hobby equipment in their local communities. Availability depends on the countries shown in the location selector.',
+          'Listings are priced in euros. Rentals are arranged directly between members, either face-to-face or through a delivery method they agree on.',
         ],
       },
       {
-        heading: 'كيفاش يخدم السوق؟',
-        paragraphs: ['الطريق من البحث للكراء قصير:'],
+        heading: 'How Does the Market Work?',
+        paragraphs: ['The process from search to rental is short:'],
         bullets: [
-          'قلّب حسب النوع، المدينة، التواريخ وسعر النهار.',
-          'شوف الإعلان وتفاصيل الحاجة والملحقات، وابعث طلب للتواريخ اللي تحب.',
-          'صاحب الحاجة يقبل ولا يرفض. كيف يقبل، التواريخ تتقفل على اسمك.',
-          'تواصلو في المحادثة باش تحدّدو بلاصة التسليم، الحالة، الضمانة وطريقة الدفع.',
-          'سلّمو الحاجة وجهًا لوجه، وبعد الإرجاع يسجّل الكراء مكمّل وتنجمو تتناقشو بالتقييم.',
+          'Browse by category, city, dates, and price per day.',
+          'View the listing, item details, and accessories, then send a request for your desired dates.',
+          'The item owner can accept or decline. If accepted, the dates are reserved for you.',
+          'Communicate through the chat to determine the delivery location, item condition, deposit, and payment method.',
+          'Meet to exchange the item, and after returning it, the rental is marked complete, and you can discuss the review.',
         ],
       },
       {
-        heading: 'الدفع والضمانة: كاش مباشرة بين الناس',
+        heading: 'Payment and Deposit: Cash Directly Between People',
         paragraphs: [
-          'HobbyShare ما يعالجش الدفع وما يحبسش فلوس. ما فمّاش كارط بنكية ولا محفظة إلكترونية في المنصّة. السعر يتّفق عليه بالدينار التونسي، والدفع كاش وقت التسليم مباشرة لصاحب الحاجة.',
-          'إذا الطرفين يحبو ضمانة، يتّفقو عليها في المحادثة قبل ما يبدا الكراء: قداش، وقتاش ترجع، وشنوّة ينجم ينقص منها. المنصّة ما تحبسش الضمانة وما توفّرش تأمين. لهذا الرسائل المكتوبة والتصاور وقت التسليم مهمين برشة.',
+          'HobbyShare does not handle payments or hold funds. There are no credit cards or electronic wallets on the platform. Listings show prices in euros; members arrange payment directly with each other.',
+          'If both parties want a deposit, they must agree on it in the chat before the rental begins: how much, when it will be returned, and what can be deducted from it. The platform does not hold the deposit or provide insurance. Therefore, written messages and photos at the time of delivery are very important.',
         ],
       },
       {
-        heading: 'إعلانات صادقة وتقييمات حقيقية',
+        heading: 'Honest Listings and Genuine Reviews',
         paragraphs: [
-          'ما نبيعوش تقييمات ولا نستوردو تصنيفات. التقييم يتفتّح غير بعد كراء مكمّل، وكل طرف ينجم يخلّي تقييم واحد لكل كراء. شارة وقت الرد تظهر غير كيف فمّا على الأقل زوج ردود حقيقية، باش ما نحكموش على عضو جديد من رسالة وحدة.',
-          'الإعلانات لازم توصف الحاجة كيف ما هي: الموديل، الحالة، الملحقات والنواقص. إذا التصاور تمثّل نوع الحاجة ماشي الوحدة بالضبط، لازم الإعلان يقولها بصراحة. الصدق يوفّر وقت الناس ويقلّل الخلافات.',
+          'We do not sell reviews or import ratings. A review can only be left after a completed rental, and each party can leave one review per rental. A response badge only appears when there are at least two genuine responses, so we don’t judge a new member by a single message.',
+          'Listings must describe the item accurately: model, condition, accessories, and any defects. If the photos do not exactly represent the item, the listing must clearly state this. Honesty saves time and reduces disputes.',
         ],
       },
       {
-        heading: 'مجاني وكيفاش نكمّلو',
+        heading: 'Free and How We Sustain',
         paragraphs: [
-          'HobbyShare مجاني حالياً: ما فمّاش كوميسيون، ما فمّاش معلومية حجز وما فمّاش اشتراك. إذا نضيفو معلوميات في المستقبل، نعلّموك بإشعار 30 يوم على الأقل وما تنطبقش على الحجوزات اللي تقبلت قبل.',
-          'بعض الصفحات تنجم تعرض إشهار واضح من طرف ثالث باش يعاون في مصاريف الاستضافة والتطوير. الإشهار ما يأثرش على ترتيب الإعلانات ولا على التقييمات ولا على قرارات الإشراف. تفاصيل أكثر في سياسة الخصوصية وسياسة الكوكيز.',
+          'HobbyShare is free for now: no commission, no booking fee, and no subscription. If we introduce any fees in the future, we will notify you at least 30 days in advance, and they will not apply to bookings already accepted.',
+          'Some pages may display clear advertisements from third parties to help cover hosting and development costs. Advertising does not affect the ranking of listings, reviews, or moderation decisions. More details can be found in the privacy policy and cookie policy.',
         ],
       },
       {
-        heading: 'تواصل معانا',
+        heading: 'Contact Us',
         paragraphs: [
-          `عندك سؤال، اقتراح ولا ملاحظة؟ اكتبلنا على ${CONTACT_EMAIL}. نتواصلو بالعربي التونسي والفرنساوي، ونحاولو نردّو في أقرب وقت. للأسئلة المتكرّرة، شوف صفحة المساعدة.`,
+          `Do you have a question, suggestion, or comment? Write to us at ${CONTACT_EMAIL}. We currently provide support in English and try to respond as soon as possible. For frequently asked questions, see the help page.`,
         ],
       },
     ],
   },
   '/safety': {
-    eyebrow: 'الثقة والأمان',
-    title: 'الأمان في HobbyShare: نصائح للتسليم والدفع والإرجاع',
+    eyebrow: 'Trust and Safety',
+    title: 'Safety on HobbyShare: Tips for Delivery, Payment, and Returns',
     updated: UPDATED,
     intro:
-      'HobbyShare ما يملكش الحوايج وما يراقبش التسليم، لذلك الأمان يتبنى بالتفاصيل الصغيرة: تصاور واضحة، اتفاق مكتوب في المحادثة، فحص وقت التسليم، ووقت إرجاع محدّد. هذي عادات بسيطة تحمي المستأجر وصاحب الحاجة.',
+      'HobbyShare does not own the items and does not oversee the delivery, so safety is ensured through small details: clear photos, written agreements in the chat, inspection at delivery, and a set return time. These simple habits protect both the renter and the item owner.',
     sections: [
       {
-        heading: 'قبل ما تحجز',
+        heading: 'Before You Book',
         paragraphs: [
-          'اقرى الإعلان مليح وشوف البروفايل والتقييمات. إذا الإعلان ما يوضّحش الموديل، الحالة ولا الملحقات، اسأل في المحادثة قبل ما تبعث طلب. صاحب الحاجة ينجم يبعثلك تصاور حقيقية للحاجة اللي باش تستلمها.',
-          'ما تبعثش فلوس ولا ضمانة قبل ما تشوف الحاجة وتتّفق على التفاصيل. HobbyShare ما يطلبش منك دفع أونلاين، وأي حد يطلب منك تحويل في المنصّة ولا أكواد لمرة وحدة خارج المحادثة لازم تبلّغ عليه.',
+          'Read the listing carefully and check the profile and reviews. If the listing does not clarify the model, condition, or accessories, ask in the chat before sending a request. The item owner can send you real photos of the item you will receive.',
+          'Do not send money or a deposit before seeing the item and agreeing on the details. HobbyShare does not require online payment, and anyone asking for a transfer through the platform or one-time codes outside the chat should be reported.',
         ],
         bullets: [
-          'اقرى الوصف والملحقات والنواقص المذكورة',
-          'اسأل على تصاور حقيقية للحاجة إذا ما كانتش واضحة',
-          'اتّفق على السعر، الضمانة، بلاصة ووقت التسليم كتابيًا',
-          'ما تخلّصش حتى تشوف الحاجة وتفحصها',
+          'Read the description, accessories, and mentioned缺陷',
+          'Ask for real photos of the item if they are not clear',
+          'Agree on the price, deposit, delivery place, and time in writing',
+          'Do not pay until you see and inspect the item',
         ],
       },
       {
-        heading: 'وقت التسليم',
+        heading: 'At Delivery',
         paragraphs: [
-          'تلاقاو في بلاصة آمنة وفي ضو كافي. شوف الحاجة وجهًا لوجه، جرّب الوظيفة الأساسية، وشوف الملحقات واحدة بواحدة. للكاميرا جرّب تصويرة، للبسكليت شوف الفرانات والعجلات، وللڨيتار اعزف شوية نوتات. الفحص القصير أحسن من حديث طويل.',
-          'صوّر الحاجة والرقم التسلسلي إذا موجود، وسجّل أي خدشة قديمة في المحادثة. الطرفين لازم يعرفو نفس المعلومات: شنوّة داخل مع الحاجة، شنوّة الحالة، وقتاش ووين الإرجاع. إذا حاجة ما عجبتك، عندك الحق ما تكمّلش قبل ما تاخذ الحاجة.',
+          'Meet in a safe, well-lit place. Inspect the item in person, test its main function, and check the accessories one by one. For cameras, test the picture quality; for bicycles, check the brakes and tires; for guitars, play a few notes. A quick inspection is better than a long discussion.',
+          'Take photos of the item and serial number if available, and note any existing scratches in the chat. Both parties should have the same information: what is included with the item, its condition, and the return time and place. If the item is not as expected, you have the right not to proceed with the rental.',
         ],
       },
       {
-        heading: 'الدفع والضمانة',
+        heading: 'Payment and Deposit',
         paragraphs: [
-          'الدفع كاش مباشرة لصاحب الحاجة وقت التسليم. السعر بالدينار التونسي، والتوتال يتأكّد قبل ما تاخذ الحاجة. ما تبعثش معطيات كارطة بنكية ولا أكواد تأكيد لأي حد عبر HobbyShare.',
-          'إذا فمّا ضمانة، اتّفقو على المبلغ وطريقة الإرجاع وشروط النقصان قبل ما تبدأ. خلّي الاتفاق في المحادثة. HobbyShare ما يحبسش الضمانة وما يتدخّلش في النزاعات المالية، أما المحادثة تبقى سجل مشترك.',
+          'Payment is arranged directly with the item owner. Listing prices are shown in euros, and the total should be confirmed before pickup. Do not send card details or confirmation codes to anyone through HobbyShare.',
+          'If there is a deposit, agree on the amount, return method, and conditions for any deductions beforehand. Keep the agreement in the chat. HobbyShare does not hold the deposit or intervene in financial disputes, but the chat remains a shared record.',
         ],
       },
       {
-        heading: 'الاستعمال والعناية والإرجاع',
+        heading: 'Use, Care, and Return',
         paragraphs: [
-          'استعمل الحاجة بعناية وللغرض اللي معمولة ليه. احترم تعليمات صاحبها، وما تعرّضهاش للماء أو الشمس أو الرمل إلا إذا مسموح. إذا الحاجة غالية وحساسة، رجّعها في نفس الشنطة ومع كل ملحقاتها.',
-          'رجّع الحاجة في الوقت المتفق عليه وفي نفس الحالة، مع مراعاة الاستعمال العادي. إذا تحتاج وقت زايد، اتّفق مع صاحبها قبل الموعد. وقت الإرجاع، افحصو مع بعضكم وقارنو بتصاور التسليم، وبعدها صاحب الحاجة يسجّل الكراء مكمّل.',
+          'Use the item carefully and for its intended purpose. Respect the owner’s instructions, and do not expose it to water, sun, or sand unless permitted. If the item is valuable and sensitive, return it in the same bag and with all its accessories.',
+          'Return the item at the agreed time and in the same condition, considering normal use. If you need more time, agree with the owner before the due date. At the time of return, inspect the item together and compare it with the delivery photos, then the owner will mark the rental as complete.',
         ],
       },
       {
-        heading: 'إذا صار مشكل',
+        heading: 'If a Problem Occurs',
         paragraphs: [
-          'كلّم الطرف الآخر الأول بهدوء في المحادثة. أغلب المشاكل تتحلّ إذا الطرفين يوصفو شنوّة صار ويتّفقو على حل. إذا الحاجة تخربت ولا ضاعت، صوّر الضرر وبلّغ صاحبها دغيا؛ وإذا لزم الأمر، اتّصل بالبوليس.',
-          'إذا الطرف الآخر ما يتعاونش، استعمل زر البلاغ في الإعلان ولا البروفايل واشرح شنوّة صار بالتفاصيل. فريق الإشراف يراجع البلاغ. البلاغات الكاذبة ولا الكيدية تنجم توصّل لقيود على الحساب.',
+          'Calmly inform the other party in the chat about the issue. Most problems can be solved if both parties describe what happened and agree on a solution. If the item is damaged or lost, take photos of the damage and inform the owner immediately; if necessary, contact the police.',
+          'If the other party does not cooperate, use the report button on the listing or profile and explain what happened in detail. The moderation team will review the report. False or malicious reports may lead to account restrictions.',
         ],
       },
       {
-        heading: 'حوايج ممنوعة',
+        heading: 'Prohibited Items',
         paragraphs: [
-          'ما تنجمش تنشر ولا تكرّي حوايج غير قانونية، مسروقة، مزيّفة، معيوبة ولا خطيرة. هذا يشمل الأسلحة، الذخيرة، المتفجرات، المخدرات، المواد الخطرة، الحيوانات الحيّة وأي حاجة تحتاج رخصة ولا تأمين ما عندكش.',
-          'إذا شفت إعلان يخالف القواعد، بلّغ عليه. الإشراف ينجم يحيّد الإعلان ولا يعلّق الحساب، ويعلّم صاحب الحساب بالسبب وكيفاش يعترض.',
+          'You may not list or rent illegal, stolen, counterfeit, defective, or dangerous items. This includes weapons, ammunition, explosives, drugs, hazardous materials, live animals, and any items requiring a license or insurance that you do not have.',
+          'If you see a listing that violates these rules, report it. The moderation team may remove the listing or suspend the account, and will inform the account holder of the reason and how to appeal.',
         ],
       },
     ],
   },
   '/help': {
-    eyebrow: 'المساعدة',
-    title: 'الأسئلة الشائعة والتواصل',
+    eyebrow: 'Help',
+    title: 'Frequently Asked Questions and Contact',
     updated: UPDATED,
     intro:
-      'لقينا هنا الأسئلة اللي تتكرّر على الحساب، الإعلانات، الحجوزات، الدفع والخصوصية. إذا ما لقيتش جواب، اكتبلنا على الإيميل ونردّو عليك.',
+      'Here are some frequently asked questions about accounts, listings, bookings, payments, and privacy. If you don’t find an answer, email us and we will respond.',
     sections: [
       {
-        heading: 'كيفاش نكري حاجة؟',
+        heading: 'How do I rent an item?',
         paragraphs: [
-          'قلّب في صفحة استكشف حسب المدينة، النوع، السعر ولا التواريخ. اختار الإعلان وشوف التفاصيل والتوفر، بعدها اختار تاريخ الاستلام والإرجاع وابعث الطلب. صاحب الحاجة يقبل ولا يرفض، وإذا قبل تقدر تراسلو في المحادثة باش ترتّبو التسليم والدفع كاش.',
+          'Browse the Explore page by city, category, price, or dates. Select a listing to view the details and availability, then choose your pickup and return dates and send a request. The item owner can accept or decline, and if accepted, you can message them to arrange cash payment and delivery.',
         ],
       },
       {
-        heading: 'كيفاش ننشر إعلان؟',
+        heading: 'How do I list an item?',
         paragraphs: [
-          'اعمل حساب مجاني أو سجّل دخول، بعدها اذهب لصفحة «كرّي حوايجك». اكتب عنوان ووصف واضح، اختار النوع والحالة والمدينة، حدّد السعر بالدينار التونسي ومدة التوفر، وزيد تصاور حقيقية للحاجة. بعد النشر، الإعلان يظهر في صفحة استكشف.',
+          'Create a free account or log in, then go to the "Rent Your Items" page. Enter a clear title and description, select the category, condition, and supported European country, set the daily price in euros and availability, and add real photos of the item. After publishing, the listing will appear on the Explore page.',
         ],
       },
       {
-        heading: 'الدفع والضمانة كيفاش يمشيو؟',
+        heading: 'How do payment and deposits work?',
         paragraphs: [
-          'HobbyShare ما يعالجش الدفع. السعر بالدينار التونسي، والدفع كاش مباشرة بين المستأجر وصاحب الحاجة وقت التسليم. الضمانة إذا موجودة يتّفق عليها الطرفين في المحادثة، والمنصّة ما تحبسش فلوس وما توفّرش تأمين. عمرك ما تبعث معطيات بنكية ولا أكواد لمرة وحدة لأي حد عبر المنصّة.',
+          'HobbyShare does not handle payments. Prices are listed in euros, and payment is arranged directly between the renter and the item owner. Any deposit is agreed upon by the parties in the chat; the platform does not hold funds or provide insurance. Never send bank details or one-time codes to anyone through the platform.',
         ],
       },
       {
-        heading: 'كيفاش نلغي طلب ولا حجز؟',
+        heading: 'How do I cancel a request or booking?',
         paragraphs: [
-          'الطلب في الانتظار تنجم تلغيه وقت ما تحب من لوحتك بلا ما تخلّص شي. الحجز المقبول ينجم يتلغى من لوحتك، والطرف الآخر يتعلّم تلقائيًا. إذا كان الموعد قريب، كلّم الطرف الآخر في المحادثة باش ما يبقاش يستنّى. إذا صاحب الحاجة لغى، التواريخ ترجع متاحة.',
+          'A pending request can be canceled at any time from your dashboard without any charge. An accepted booking can also be canceled from your dashboard, and the other party will be notified automatically. If the date is near, message the other party to avoid any inconvenience. If the item owner cancels, the dates will become available again.',
         ],
       },
       {
-        heading: 'كيفاش تخدم التقييمات؟',
+        heading: 'How do reviews work?',
         paragraphs: [
-          'غير بعد كراء مكمّل، وكل طرف ينجم يخلّي تقييم واحد. ما فمّاش تقييمات مشتراة ولا مصنوعة. التقييم لازم يكون صادق ومبني على التجربة، وبلا معلومات شخصية ولا تهديد ولا سبام. إذا شفت تقييم مخالف، بلّغ عليه.',
+          'Reviews can only be left after a completed rental, and each party can leave one review. There are no purchased or fake reviews. The review must be honest and based on the actual experience, without personal information, threats, or spam. If you see a suspicious review, report it.',
         ],
       },
       {
-        heading: 'كيفاش نبدّل كلمة السر ولا إيميل الحساب؟',
+        heading: 'How do I change my password or account email?',
         paragraphs: [
-          'من صفحة دخول، اختار «نسيت كلمة السر» واكتب إيميل حسابك باش توصلك رسالة إعادة التعيين. إذا ما وصلتش الرسالة، شوف ملف السبام ولا اكتبلنا من نفس الإيميل المسجّل. لتغيير معلومات البروفايل، ادخل للوحة ثم إعدادات البروفايل.',
+          'On the login page, select "Forgot Password" and enter your account email to receive a reset link. If you don’t receive the email, check your spam folder or email us from the registered email. To change profile information, go to your dashboard and then to profile settings.',
         ],
       },
       {
-        heading: 'الخصوصية والكوكيز والإشهار',
+        heading: 'Privacy, Cookies, and Advertising',
         paragraphs: [
-          'تفاصيل جمع البيانات وحقوقك موجودة في سياسة الخصوصية، وتفاصيل الكوكيز في سياسة الكوكيز، والقواعد في شروط الاستعمال. كيف الإشهار مفعّل، Google ينجم يستعمل كوكيز في صفحات تفاصيل الإعلانات حسب اختيارات موافقتك، وتنجم تبدّل الاختيار من «إعدادات الخصوصية» في الفوتر.',
+          'Details about data collection and your rights are in the privacy policy, cookie details are in the cookie policy, and the terms of use are in the terms and conditions. When advertising is enabled, Google may use cookies on ad detail pages according to your consent choices, which you can change in "Privacy Settings" in the footer.',
         ],
       },
       {
-        heading: 'كيفاش تتواصل معانا؟',
+        heading: 'How do I contact you?',
         paragraphs: [
-          `اكتبلنا على ${CONTACT_EMAIL}. باش نجاوبوك بسرعة، زيد عنوان الحساب، رابط الإعلان ولا الحجز إذا موجود، ووصف قصير للمشكلة. نتواصلو بالعربي التونسي والفرنساوي، ونحاولو نردّو في أقرب وقت.`,
+          `Email us at ${CONTACT_EMAIL}. To help us respond quickly, include your account address, listing or booking link if available, and a brief description of the issue. We currently provide support in English and try to respond as soon as possible.`,
         ],
       },
     ],
@@ -208,7 +208,7 @@ export default function Info() {
           to="/"
           className="inline-flex items-center gap-2 text-xs font-medium text-muted transition hover:text-ink"
         >
-          <ArrowRight size={14} /> رجّع لـ HobbyShare
+          <ArrowRight size={14} /> Back to HobbyShare
         </Link>
 
         <div className="mt-6 flex items-center gap-3">
@@ -223,7 +223,7 @@ export default function Info() {
           </div>
         </div>
 
-        <p className="mt-2 text-xs text-muted">آخر تحديث {content.updated}</p>
+        <p className="mt-2 text-xs text-muted">Last updated {content.updated}</p>
 
         <div className="mt-8 rounded-3xl border border-lime-dark/30 bg-lime-soft/60 px-5 py-4 text-sm leading-7 text-ink/80">
           {content.intro}
@@ -249,7 +249,7 @@ export default function Info() {
 
         <div className="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-line pt-6">
           <p className="text-xs leading-6 text-muted">
-            عندك سؤال؟ اكتبلنا على{' '}
+            Got a question? Email us at{' '}
             <a
               href={`mailto:${CONTACT_EMAIL}`}
               className="font-medium text-ink underline underline-offset-2"
@@ -260,10 +260,10 @@ export default function Info() {
           </p>
           <div className="flex flex-wrap gap-2">
             <Link to="/guides" className={buttonClass('outline', 'sm')}>
-              أدلّة الكراء
+              Rental Guides
             </Link>
             <Link to="/explore" className={buttonClass('dark', 'sm')}>
-              قلّب على حوايج
+              Browse Items
             </Link>
           </div>
         </div>

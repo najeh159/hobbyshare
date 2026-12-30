@@ -4,10 +4,10 @@ import ListingForm from '../components/listing/ListingForm.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 
 const TIPS = [
-  'صوّر الحاجة في النهار وورّي كل اللي داخل معاها.',
-  'وصف أي استعمال بصدق — الثقة هي اللي تخلّي الناس تكرّي.',
-  'حدّد سعر نهار معقول لكراء نهاية السيمانة.',
-  'حدّد مدة توفر واقعية وحدّثها دايما.',
+  'Take pictures in the daylight and show everything that comes with it.',
+  'Describe any usage honestly - trust is what gets people to rent.',
+  'Set a reasonable price for weekend rentals.',
+  'Specify a realistic availability duration and update it regularly.',
 ];
 
 export default function CreateListing() {
@@ -19,17 +19,16 @@ export default function CreateListing() {
         to="/dashboard?tab=listings"
         className="inline-flex items-center gap-2 text-xs font-medium text-muted transition hover:text-ink"
       >
-        <ArrowRight size={14} /> رجّع للوحة
+        <ArrowRight size={14} /> Back to Dashboard
       </Link>
 
       <div className="mt-5 max-w-2xl">
-        <span className="eyebrow">شارك حوايجك</span>
+        <span className="eyebrow">Share Your Items</span>
         <h1 className="mt-2 font-display text-4xl font-semibold tracking-[-0.04em] sm:text-5xl">
-          حطّ حاجة تستاهل تتكرّى.
+          Post Something Worth Renting.
         </h1>
         <p className="mt-3 text-sm leading-6 text-muted">
-          زيد تصاور، وصف الحالة وحدّد سعرك. انتَ تقبل كل طلب، ودائما تبقى تتحكّم وقتاش
-          تخرج حوايجك.
+          Add photos, describe the condition, and set your price. You accept all requests, and you always control when your items are picked up.
         </p>
       </div>
 
@@ -44,7 +43,7 @@ export default function CreateListing() {
               <span className="grid h-9 w-9 place-items-center rounded-xl bg-lime-soft">
                 <ShieldCheck size={16} />
               </span>
-              <h2 className="font-display text-lg font-semibold">نصائح الإعلان</h2>
+              <h2 className="font-display text-lg font-semibold">Listing Tips</h2>
             </div>
 
             <ul className="mt-4 space-y-3">
@@ -61,16 +60,16 @@ export default function CreateListing() {
             <div className="mt-5 space-y-3 border-t border-line/70 pt-4 text-[11px] leading-5 text-muted">
               <p className="flex items-start gap-2">
                 <Camera size={14} className="mt-0.5 shrink-0" />
-                حتى 6 تصاور، 5 ميغا لكل صورة. الصورة الأولى تولّي الغلاف.
+                Up to 6 photos, 5 MB per photo. The first photo will be the cover.
               </p>
               <p className="flex items-start gap-2">
                 <Wallet size={14} className="mt-0.5 shrink-0" />
-                السعر بالدينار التونسي. الدفع والضمانة كاش وقت التسليم.
+                List your price in euros. Arrange payment and any deposit directly with the renter.
               </p>
             </div>
 
             <div className="mt-5 rounded-2xl bg-bone/70 p-3.5 text-[11px] leading-5 text-muted">
-              تنشر باسم <span className="font-semibold text-ink">{user?.name}</span>
+              Posted by <span className="font-semibold text-ink">{user?.name}</span>
               {user?.location?.city ? ` · ${user.location.city}` : ''}
             </div>
           </div>

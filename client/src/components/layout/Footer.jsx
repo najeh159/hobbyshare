@@ -22,12 +22,11 @@ export default function Footer() {
           <div>
             <Logo />
             <p className="mt-4 max-w-sm text-sm leading-6 text-muted">
-              كرّي الحوايج اللي وراء هوايتك الجاية من عند ناس قريبين منك — وخلّي حوايجك أنتَ تربح
-              بين الاستعمالات. مبني لتونس، سيمانة بسيمانة.
+              Rent hobby gear from people nearby and earn from items you are not using.
             </p>
 
             <div className="mt-6 max-w-sm rounded-2xl border border-line bg-surface p-4">
-              <p className="text-xs font-semibold text-muted">تحتاج عون؟</p>
+              <p className="text-xs font-semibold text-muted">Need help?</p>
               <a
                 href={`mailto:${CONTACT_EMAIL}`}
                 className="mt-2 inline-flex items-center gap-2 text-sm font-medium text-ink hover:underline"
@@ -35,17 +34,17 @@ export default function Footer() {
                 <Mail size={15} /> {CONTACT_EMAIL}
               </a>
               <p className="mt-2 text-[11px] leading-5 text-muted">
-                مساعدة في الحساب، اعتراضات الإشراف وطلبات الخصوصية.
+                Assistance with account, moderation disputes, and privacy requests.
               </p>
             </div>
           </div>
 
           <div>
-            <h3 className="text-xs font-semibold text-muted">قلّب</h3>
+            <h3 className="text-xs font-semibold text-muted">Explore</h3>
             <ul className="mt-4 space-y-2.5 text-sm">
               <li>
                 <Link to="/explore" className="text-ink/80 transition hover:text-ink">
-                  كل الحوايج
+                  All Items
                 </Link>
               </li>
               {categories.slice(0, 5).map((category) => (
@@ -66,39 +65,39 @@ export default function Footer() {
             <ul className="mt-4 space-y-2.5 text-sm">
               <li>
                 <Link to="/#how-it-works" className="text-ink/80 transition hover:text-ink">
-                  كيفاش يخدم
+                  How it Works
                 </Link>
               </li>
               <li>
                 <Link to="/guides" className="text-ink/80 transition hover:text-ink">
-                  أدلّة الكراء
+                  Rental Guides
                 </Link>
               </li>
               <li>
                 <Link to="/about" className="text-ink/80 transition hover:text-ink">
-                  عن HobbyShare
+                  About HobbyShare
                 </Link>
               </li>
               <li>
                 <Link to="/safety" className="text-ink/80 transition hover:text-ink">
-                  الأمان والثقة
+                  Safety & Trust
                 </Link>
               </li>
               <li>
                 <Link to="/help" className="text-ink/80 transition hover:text-ink">
-                  المساعدة والأسئلة
+                  Help & FAQs
                 </Link>
               </li>
               {user ? (
                 <>
                   <li>
                     <Link to="/create-listing" className="text-ink/80 transition hover:text-ink">
-                      كرّي حوايجك
+                      Rent Your Items
                     </Link>
                   </li>
                   <li>
                     <Link to="/dashboard" className="text-ink/80 transition hover:text-ink">
-                      لوحتي
+                      Your Listings
                     </Link>
                   </li>
                 </>
@@ -106,12 +105,12 @@ export default function Footer() {
                 <>
                   <li>
                     <Link to="/signup" className="text-ink/80 transition hover:text-ink">
-                      اعمل حساب مجانًا
+                      Sign Up Free
                     </Link>
                   </li>
                   <li>
                     <Link to="/login" className="text-ink/80 transition hover:text-ink">
-                      سجّل دخول
+                      Log In
                     </Link>
                   </li>
                 </>
@@ -120,21 +119,21 @@ export default function Footer() {
           </div>
 
           <div>
-            <h3 className="text-xs font-semibold text-muted">قانوني</h3>
+            <h3 className="text-xs font-semibold text-muted">Legal</h3>
             <ul className="mt-4 space-y-2.5 text-sm">
               <li>
                 <Link to="/terms" className="text-ink/80 transition hover:text-ink">
-                  شروط الاستعمال
+                  Terms of Service
                 </Link>
               </li>
               <li>
                 <Link to="/privacy" className="text-ink/80 transition hover:text-ink">
-                  سياسة الخصوصية
+                  Privacy Policy
                 </Link>
               </li>
               <li>
                 <Link to="/cookies" className="text-ink/80 transition hover:text-ink">
-                  سياسة الكوكيز
+                  Cookie Policy
                 </Link>
               </li>
               {adsConfigured && (
@@ -144,7 +143,7 @@ export default function Footer() {
                     onClick={handlePrivacySettings}
                     className="text-ink/80 transition hover:text-ink"
                   >
-                    إعدادات الخصوصية
+                    Privacy Settings
                   </button>
                 </li>
               )}
@@ -157,19 +156,18 @@ export default function Footer() {
             <span>© {new Date().getFullYear()} HobbyShare</span>
             <span className="hidden h-1 w-1 rounded-full bg-line sm:block" />
             <span className="inline-flex items-center gap-1.5">
-              <MapPin size={13} /> جربة، مدنين · تونس
+              <MapPin size={13} /> Serving supported European countries
             </span>
           </div>
           <div className="flex items-center gap-4">
             <span className="rounded-full bg-lime-soft px-2.5 py-1 font-medium text-ink">
-              كراء بين الناس
+              Peer-to-Peer Rental
             </span>
           </div>
         </div>
 
         <p className="mt-4 max-w-3xl text-[11px] leading-5 text-muted/80">
-          الكراء يتّفق عليه مباشرة بين الأعضاء. HobbyShare ما يعالجش الدفع، وما يحبسش ضمانات وما
-          يوفّرش تأمين. الدفع والضمانة كاش وقت التسليم، والسعر المتفق عليه بالدينار التونسي.
+          Rentals are arranged directly between members. HobbyShare does not handle payments, provide guarantees, or offer insurance. Listing prices are shown in euros; members arrange payment directly.
         </p>
       </div>
     </footer>

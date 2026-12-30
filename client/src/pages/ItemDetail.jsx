@@ -57,10 +57,10 @@ export default function ItemDetail() {
   const seoListing = data?.listing;
 
   useSeo({
-    title: seoListing ? `${seoListing.title} · HobbyShare` : 'إعلان · HobbyShare',
+    title: seoListing ? `${seoListing.title} · HobbyShare` : 'Listing · HobbyShare',
     description: seoListing
-      ? `${String(seoListing.description || '').replace(/\s+/g, ' ').slice(0, 150)} للكراء من ${seoListing.location?.city || 'صاحب حاجة قريب'} بـ ${seoListing.dailyPrice} د.ت في النهار.`
-      : 'شوف هذا الإعلان للكراء على HobbyShare.',
+      ? `${String(seoListing.description || '').replace(/\s+/g, ' ').slice(0, 150)} for rent from ${seoListing.location?.city || 'an owner nearby'} at ${seoListing.dailyPrice} ${seoListing.currency || 'EUR'} per day.`
+      : 'Check out this listing for rent on HobbyShare.',
     image: seoListing?.images?.[0] || '',
     type: 'product',
     jsonLd: listingJsonLd(seoListing),
@@ -126,9 +126,9 @@ export default function ItemDetail() {
         return;
       }
       await navigator.clipboard.writeText(url);
-      toast.success('تنقل رابط الإعلان.');
+      toast.success('Listing URL copied.');
     } catch {
-      toast.info('انسخ العنوان من المتصفح باش تشارك الإعلان.');
+      toast.info('Copy the URL from the browser to share the listing.');
     }
   }
 
@@ -154,15 +154,15 @@ export default function ItemDetail() {
       <div className="container-page py-16">
         <EmptyState
           icon={PackageX}
-          title="الإعلان هذا ما موجودش"
-          description={error || 'صاحب الحاجة ينجم يكون حيّدها.'}
+          title="Listing not found"
+          description={error || 'The item may have been removed by the owner.'}
           action={
             <div className="flex flex-wrap justify-center gap-2">
               <Link to="/explore" className={buttonClass('dark', 'md')}>
-                شوف حوايج أخرى
+                View other items
               </Link>
               <Button variant="outline" onClick={() => setReloadKey((key) => key + 1)}>
-                عاود المحاولة
+                Try again
               </Button>
             </div>
           }
@@ -179,9 +179,9 @@ export default function ItemDetail() {
 
   return (
     <div className="container-page pb-24 pt-6 lg:pb-16 lg:pt-8">
-      <nav className="mb-5 flex flex-wrap items-center gap-2 text-xs text-muted" aria-label="مسار التنقّل">
+      <nav className="mb-5 flex flex-wrap items-center gap-2 text-xs text-muted" aria-label="Breadcrumb navigation">
         <Link to="/explore" className="transition hover:text-ink">
-          قلّب
+          Browse
         </Link>
         <span>/</span>
         <Link
@@ -202,7 +202,7 @@ export default function ItemDetail() {
               type="button"
               onClick={() => setLightboxOpen(true)}
               className="group relative block w-full overflow-hidden rounded-3xl bg-line/50"
-              aria-label="افتح صور الإعلان"
+              aria-label="Open listing images"
             >
               <ImageWithFallback
                 src={images[activeImage]}
@@ -210,7 +210,7 @@ export default function ItemDetail() {
                 className="aspect-[4/3] w-full object-cover transition duration-700 group-hover:scale-[1.01]"
               />
               <span className="absolute bottom-3 end-3 inline-flex items-center gap-1.5 rounded-full bg-ink/70 px-3 py-1.5 text-[11px] font-medium text-bone backdrop-blur">
-                <ImageIcon size={13} /> {images.length} صور
+                <ImageIcon size={13} /> {images.length} images
               </span>
             </button>
 
@@ -224,7 +224,7 @@ export default function ItemDetail() {
                     className={`relative h-16 w-20 shrink-0 overflow-hidden rounded-xl border-2 transition sm:h-[72px] sm:w-24 ${
                       activeImage === index ? 'border-ink' : 'border-transparent opacity-70 hover:opacity-100'
                     }`}
-                    aria-label={`ورّي الصورة ${index + 1}`}
+                    aria-label={`Show image ${index + 1}`}
                   >
                     <ImageWithFallback src={image} alt="" className="h-full w-full object-cover" />
                   </button>
@@ -248,12 +248,12 @@ export default function ItemDetail() {
               </span>
               {listing.owner?.emailVerified && (
                 <span className="inline-flex items-center gap-1 rounded-full border border-line px-3 py-1 text-[11px] font-medium text-muted">
-                  <ShieldCheck size={12} /> عضو مؤكّد
+                  <ShieldCheck size={12} /> Verified member
                 </span>
               )}
               {listing.status === 'paused' && (
                 <span className="rounded-full bg-[#FFF3D6] px-3 py-1 text-[11px] font-semibold text-[#8A5C00]">
-                  موقّف
+                  Paused
                 </span>
               )}
             </div>
@@ -269,7 +269,7 @@ export default function ItemDetail() {
                     onClick={() => setReportOpen(true)}
                     className="inline-flex shrink-0 items-center gap-2 rounded-full border border-line bg-surface px-3.5 py-2 text-xs font-medium text-muted transition hover:border-danger/30 hover:text-danger"
                   >
-                    <Flag size={14} /> بلّغ
+                    <Flag size={14} /> Report
                   </button>
                 )}
                 <FavoriteButton
@@ -283,7 +283,7 @@ export default function ItemDetail() {
                   onClick={handleShare}
                   className="inline-flex shrink-0 items-center gap-2 rounded-full border border-line bg-surface px-3.5 py-2 text-xs font-medium transition hover:border-ink/25"
                 >
-                  <Share2 size={14} /> شارك
+                  <Share2 size={14} /> Share
                 </button>
               </div>
             </div>
@@ -307,12 +307,12 @@ export default function ItemDetail() {
               )}
               {listing.views > 0 && (
                 <span className="inline-flex items-center gap-1.5">
-                  <Eye size={14} /> {listing.views} مشاهدة
+                  <Eye size={14} /> {listing.views} views
                 </span>
               )}
               {listing.favoriteCount > 0 && (
                 <span className="inline-flex items-center gap-1.5">
-                  {listing.favoriteCount} في المفضّلة
+                  {listing.favoriteCount} favorites
                 </span>
               )}
             </div>
@@ -322,7 +322,7 @@ export default function ItemDetail() {
                 amount={listing.dailyPrice}
                 currency={listing.currency}
                 className="font-display text-2xl font-semibold"
-                suffix=" / النهار"
+                suffix=" / day"
               />
             </div>
           </div>
@@ -331,27 +331,27 @@ export default function ItemDetail() {
 
           {/* Description */}
           <section>
-            <h2 className="font-display text-xl font-semibold">على الحاجة هذي</h2>
+            <h2 className="font-display text-xl font-semibold">About this item</h2>
             <p className="mt-3 whitespace-pre-line text-[15px] leading-7 text-ink/75">
               {listing.description}
             </p>
           </section>
 
           <section className="mt-7 grid gap-3 sm:grid-cols-2">
-            <Detail icon={Tag} label="النوع" value={categoryLabel(listing.category)} />
-            <Detail icon={Sparkles} label="الحالة" value={conditionLabel(listing.condition)} />
+            <Detail icon={Tag} label="Category" value={categoryLabel(listing.category)} />
+            <Detail icon={Sparkles} label="Condition" value={conditionLabel(listing.condition)} />
             <Detail
               icon={CalendarDays}
-              label="متاح"
+              label="Availability"
               value={
                 listing.availability?.from && listing.availability?.to
                   ? `${formatDate(listing.availability.from, { short: true })} – ${formatDate(listing.availability.to)}`
-                  : 'اسأل صاحب الحاجة'
+                  : 'Inquire with the owner'
               }
             />
             <Detail
               icon={MapPin}
-              label="الاستلام"
+              label="Pickup"
               value={`${listing.location.city}, ${listing.location.country}`}
             />
           </section>
@@ -373,12 +373,12 @@ export default function ItemDetail() {
                   <Avatar name={listing.owner.name} src={listing.owner.avatar} size="lg" />
                   <div>
                     <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">
-                      صاحب الحاجة
+                      Owner
                     </p>
                     <h2 className="font-display text-xl font-semibold">{listing.owner.name}</h2>
                     <p className="mt-0.5 text-xs text-muted">
                       {listing.owner.location?.city}
-                      {memberSince ? ` · عضو من ${memberSince}` : ''}
+                      {memberSince ? ` · Member since ${memberSince}` : ''}
                     </p>
                     {ownerStats?.reviewCount > 0 && (
                       <div className="mt-1.5">
@@ -388,7 +388,7 @@ export default function ItemDetail() {
                   </div>
                 </div>
                 <Link to={`/profile/${listing.ownerId}`} className={buttonClass('outline', 'sm')}>
-                  شوف البروفايل
+                  View profile
                 </Link>
               </div>
               {(ownerStats?.bio || listing.owner.bio) && (
@@ -398,11 +398,11 @@ export default function ItemDetail() {
               )}
               <div className="mt-5 flex flex-wrap gap-x-6 gap-y-2 border-t border-line/70 pt-4 text-xs text-muted">
                 <span>
-                  <strong className="text-ink">{ownerStats?.reviewCount || 0}</strong> تقييم
+                  <strong className="text-ink">{ownerStats?.reviewCount || 0}</strong> reviews
                 </span>
                 {listing.owner.emailVerified && (
                   <span className="inline-flex items-center gap-1.5">
-                    <ShieldCheck size={13} /> إيميل مؤكّد
+                    <ShieldCheck size={13} /> Verified email
                   </span>
                 )}
                 {ownerStats?.response?.label && (
@@ -423,13 +423,13 @@ export default function ItemDetail() {
             <section className="mt-12">
               <div className="flex items-end justify-between gap-4">
                 <h2 className="font-display text-2xl font-semibold tracking-[-0.02em]">
-                  زاد في {categoryLabel(listing.category)}
+                  More in {categoryLabel(listing.category)}
                 </h2>
                 <Link
                   to={`/explore?category=${encodeURIComponent(listing.category)}`}
                   className="text-sm font-semibold underline-offset-4 hover:underline"
                 >
-                  شوف الكل
+                  View all
                 </Link>
               </div>
               <div className="mt-5 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
@@ -453,10 +453,10 @@ export default function ItemDetail() {
               onBooked={refreshListing}
             />
             <div className="mt-4 rounded-2xl border border-line bg-white/50 p-4 text-[11px] leading-5 text-muted">
-              <p className="font-semibold text-ink">الدفع بالدينار التونسي</p>
+              <p className="font-semibold text-ink">Payment and pricing</p>
               <p className="mt-1">
-                صاحب الحاجة حاطّ السعر بالدينار التونسي. الدفع والضمانة كاش وقت التسليم،
-                والتوتال يتأكد قبل ما تاخذ الحاجة.
+                This listing is priced in {listing.currency || 'EUR'}. Members arrange payment and any deposit directly;
+                the total will be confirmed before pickup.
               </p>
             </div>
           </div>
@@ -471,12 +471,12 @@ export default function ItemDetail() {
               amount={listing.dailyPrice}
               currency={listing.currency}
               className="font-display text-xl font-semibold"
-              suffix=" / النهار"
+              suffix=" / day"
             />
             <p className="text-[10px] text-muted">{ownerFirstName} · {listing.location.city}</p>
           </div>
           <a href="#booking" className="btn btn-primary btn-md px-6">
-            اختار التواريخ
+            Select dates
           </a>
         </div>
       </div>
@@ -500,7 +500,7 @@ export default function ItemDetail() {
                 type="button"
                 onClick={() => setActiveImage((value) => (value - 1 + images.length) % images.length)}
                 className="absolute start-3 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full bg-surface/90 shadow-soft"
-                aria-label="الصورة اللي قبل"
+                aria-label="Previous image"
               >
                 <ChevronRight size={18} />
               </button>
@@ -508,7 +508,7 @@ export default function ItemDetail() {
                 type="button"
                 onClick={() => setActiveImage((value) => (value + 1) % images.length)}
                 className="absolute end-3 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full bg-surface/90 shadow-soft"
-                aria-label="الصورة اللي بعد"
+                aria-label="Next image"
               >
                 <ChevronLeft size={18} />
               </button>

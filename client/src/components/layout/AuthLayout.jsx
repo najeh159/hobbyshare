@@ -4,9 +4,9 @@ import { buttonClass } from '../ui/Button.jsx';
 import ImageWithFallback from '../ui/ImageWithFallback.jsx';
 
 const POINTS = [
-  'قلّب على حوايج من ناس قريبين منك',
-  'اطلب التواريخ وكلّم صاحب الحاجة في بلاصة وحدة',
-  'التقييم غير بعد كراء مكمّل',
+  'Browse items from people close to you',
+  'Request dates and contact the item owner in one place',
+  'Evaluation is after additional rental',
 ];
 
 export default function AuthLayout({ eyebrow, title, subtitle, children, footer, image }) {
@@ -16,7 +16,7 @@ export default function AuthLayout({ eyebrow, title, subtitle, children, footer,
         <div className="grid lg:grid-cols-[1fr_0.95fr]">
           <div className="flex flex-col justify-center p-6 sm:p-10 lg:p-12">
             <Link to="/" className="mb-8 inline-flex items-center gap-2 text-xs font-medium text-muted transition hover:text-ink">
-              <ArrowRight size={14} /> رجّع لـ HobbyShare
+              <ArrowRight size={14} /> Back to HobbyShare
             </Link>
 
             <span className="eyebrow">{eyebrow}</span>
@@ -31,16 +31,16 @@ export default function AuthLayout({ eyebrow, title, subtitle, children, footer,
 
             <div className="mt-8 flex items-center gap-2 border-t border-line/70 pt-4 text-[11px] text-muted">
               <ShieldCheck size={13} />
-              جلسات آمنة · بياناتك تبقى خاصة
+              Secure sessions · Your data remains private
             </div>
           </div>
 
           <div className="relative hidden min-h-[560px] lg:block">
-            <ImageWithFallback src={image} alt="" className="absolute inset-0 h-full w-full object-cover" />
+            <ImageWithFallback src={image} alt="Rental between people" className="absolute inset-0 h-full w-full object-cover" />
             <div className="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/25 to-ink/5" />
             <div className="absolute inset-x-0 bottom-0 p-9 text-bone">
               <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-2.5 py-1 text-[10px] font-medium backdrop-blur">
-                كراء بين الناس
+                Rental between people
               </span>
               <ul className="mt-5 space-y-3">
                 {POINTS.map((point) => (
@@ -51,7 +51,7 @@ export default function AuthLayout({ eyebrow, title, subtitle, children, footer,
                 ))}
               </ul>
               <Link to="/explore" className={buttonClass('primary', 'sm', 'mt-6')}>
-                قلّب في السوق
+                Browse the market
               </Link>
             </div>
           </div>

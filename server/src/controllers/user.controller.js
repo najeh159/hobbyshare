@@ -14,10 +14,10 @@ import { getOwnerResponseStats } from '../utils/responseTime.js';
 
 export const getProfile = asyncHandler(async (req, res) => {
   const { id } = req.params;
-  if (!mongoose.isValidObjectId(id)) throw new ApiError(404, 'البروفايل هذا ما لقيناهش.');
+  if (!mongoose.isValidObjectId(id)) throw new ApiError(404, 'Profile not found.');
 
   const user = await User.findById(id);
-  if (!user) throw new ApiError(404, 'البروفايل هذا ما لقيناهش.');
+  if (!user) throw new ApiError(404, 'Profile not found.');
 
   const publicListings = { ...PUBLIC_LISTING_FILTER, ownerId: user._id };
   const [listings, reviews, listingCount, ratingStats, completedCount, response] = await Promise.all([
@@ -59,7 +59,7 @@ export const updateMe = asyncHandler(async (req, res) => {
 
   if (req.body.location !== undefined) {
     const country = findCountry(req.body.location.countryCode);
-    if (!country) throw new ApiError(400, 'اختار بلد مدعوم.');
+    if (!country) throw new ApiError(400, 'Please select a supported country.');
     updates.location = {
       city: req.body.location.city,
       country: country.name,
@@ -74,7 +74,7 @@ export const updateMe = asyncHandler(async (req, res) => {
   if (req.body.avatar !== undefined) {
     const avatar = req.body.avatar.trim();
     if (avatar && !avatar.startsWith('/uploads/') && !/^https?:\/\//.test(avatar)) {
-      throw new ApiError(400, 'رابط الصورة الشخصية هذا ما صحيحش.');
+      throw new ApiError(400, 'Invalid avatar URL.');
     }
     updates.avatar = avatar;
   }

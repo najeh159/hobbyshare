@@ -7,8 +7,8 @@ export const ADSENSE_SLOT = /^\d+$/.test(rawSlot) ? rawSlot : '';
 
 /**
  * The server injects this meta tag only when the visitor is in an allowed
- * country (Tunisia by default), so the ad library and units never load for
- * visitors elsewhere. Ads are therefore not served to EEA/UK traffic.
+ * country allowlist, so the ad library and units never load for visitors
+ * outside that policy. Ads are currently not served to EEA/UK traffic.
  */
 const adsCountryAllowed =
   typeof document !== 'undefined' &&
@@ -25,13 +25,13 @@ if (import.meta.env.DEV && adsCountryAllowed && !adsConfigured && (rawClient || 
 let scriptPromise = null;
 
 /**
- * Loads the AdSense library for eligible (Tunisian) visitors only. The server
+ * Loads the AdSense library only when the server has approved the request. The server
  * already injects the script into HTML; this keeps programmatic loading gated
  * to the same condition.
  */
 export function loadAdSense(client) {
   if (!adsCountryAllowed) {
-    return Promise.reject(new Error('Ads are only enabled for visitors in Tunisia.'));
+    return Promise.reject(new Error('Advertising is unavailable for this visitor.'));
   }
   if (!client) return Promise.reject(new Error('AdSense publisher ID is missing.'));
   if (typeof window === 'undefined') return Promise.reject(new Error('No browser window.'));

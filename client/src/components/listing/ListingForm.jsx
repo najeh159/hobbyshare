@@ -8,7 +8,7 @@ import { useAuth } from '../../context/AuthContext.jsx';
 import { useCategories } from '../../context/CategoryContext.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
 import { api } from '../../lib/api.js';
-import { CONDITIONS, conditionLabel } from '../../lib/constants.js';
+import { CONDITIONS, COUNTRIES, conditionLabel } from '../../lib/constants.js';
 import { addDaysISO, todayISO } from '../../lib/dates.js';
 
 const EMPTY_FORM = {
@@ -17,8 +17,8 @@ const EMPTY_FORM = {
   category: '',
   condition: 'Good',
   dailyPrice: '',
-  currency: 'TND',
-  countryCode: 'TN',
+  currency: 'EUR',
+  countryCode: '',
   city: '',
   from: todayISO(),
   to: addDaysISO(todayISO(), 180),
@@ -34,6 +34,7 @@ export default function ListingForm({ listing = null, mode = 'create' }) {
   const [form, setForm] = useState(() => ({
     ...EMPTY_FORM,
     city: user?.location?.city || '',
+    countryCode: user?.location?.countryCode || '',
   }));
   const [existingImages, setExistingImages] = useState([]);
   const [files, setFiles] = useState([]);
@@ -53,9 +54,9 @@ export default function ListingForm({ listing = null, mode = 'create' }) {
       description: listing.description || '',
       category: listing.category || '',
       condition: listing.condition || 'Good',
-      dailyPrice: String(listing.dailyPrice ?? ''),
-      currency: 'TND',
-      countryCode: 'TN',
+      dailyPrice: listing.currency === 'EUR' ? String(listing.dailyPrice ?? '') : '',
+      currency: 'EUR',
+      countryCode: listing.location?.countryCode || user?.location?.countryCode || '',
       city: listing.location?.city || '',
       from: listing.availability?.from || todayISO(),
       to: listing.availability?.to || addDaysISO(todayISO(), 180),
@@ -85,24 +86,24 @@ export default function ListingForm({ listing = null, mode = 'create' }) {
     if (!incoming.length) return;
 
     if (remaining <= 0) {
-      toast.error('تنجم تزيد حتى 6 تصاور.');
+      toast.error('You can add up to 6 photos.');
       return;
     }
 
     const accepted = [];
     for (const file of incoming.slice(0, remaining)) {
       if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
-        toast.error(`${file.name} ماشي صورة JPG أو PNG أو WebP.`);
+        toast.error(`${file.name} is not a JPG, PNG, or WebP image.`);
         continue;
       }
       if (file.size > 5 * 1024 * 1024) {
-        toast.error(`${file.name} أكبر من 5 ميغا.`);
+        toast.error(`${file.name} is larger than 5 MB.`);
         continue;
       }
       accepted.push({ file, preview: URL.createObjectURL(file) });
     }
 
-    if (incoming.length > remaining) toast.info('زدنا غير التصاور اللي تساع في البلاصة.');
+    if (incoming.length > remaining) toast.info('Only the photos that fit were added.');
     setFiles((current) => [...current, ...accepted]);
     setErrors((current) => ({ ...current, images: undefined }));
   }
@@ -117,16 +118,17 @@ export default function ListingForm({ listing = null, mode = 'create' }) {
 
   function validate() {
     const next = {};
-    if (form.title.trim().length < 4) next.title = 'استعمل 4 حروف على الأقل.';
-    if (form.description.trim().length < 20) next.description = 'اكتب 20 حرف على الأقل.';
-    if (!form.category) next.category = 'اختار نوع.';
-    if (!form.condition) next.condition = 'اختار الحالة.';
-    if (!form.dailyPrice || Number(form.dailyPrice) <= 0) next.dailyPrice = 'حطّ سعر نهار أكبر من صفر.';
-    if (form.city.trim().length < 2) next.city = 'اكتب مدينة.';
-    if (!form.from || !form.to) next.availability = 'اختار مدة التوفر.';
-    else if (form.to < form.from) next.to = 'نهار النهاية لازم يكون بعد البداية.';
-    if (totalPhotos < 1) next.images = 'زيد صورة وحدة على الأقل.';
-    if (totalPhotos > 6) next.images = 'استعمل 6 تصاور كحد أقصى.';
+    if (form.title.trim().length < 4) next.title = 'Enter at least 4 characters.';
+    if (form.description.trim().length < 20) next.description = 'Enter at least 20 characters.';
+    if (!form.category) next.category = 'Select a category.';
+    if (!form.condition) next.condition = 'Select a condition.';
+    if (!form.dailyPrice || Number(form.dailyPrice) <= 0) next.dailyPrice = 'Enter a daily price greater than zero.';
+    if (!form.countryCode) next.countryCode = 'Select a supported European country.';
+    if (form.city.trim().length < 2) next.city = 'Enter a city.';
+    if (!form.from || !form.to) next.availability = 'Select an availability period.';
+    else if (form.to < form.from) next.to = 'The end date must be after the start date.';
+    if (totalPhotos < 1) next.images = 'Add at least one photo.';
+    if (totalPhotos > 6) next.images = 'You can add up to 6 photos.';
     return next;
   }
 
@@ -153,11 +155,11 @@ export default function ListingForm({ listing = null, mode = 'create' }) {
         category: form.category,
         condition: form.condition,
         dailyPrice: Number(form.dailyPrice),
-        currency: 'TND',
+        currency: 'EUR',
         images: [...existingImages, ...uploadedUrls],
         location: {
           city: form.city.trim(),
-          countryCode: 'TN',
+          countryCode: form.countryCode,
         },
         availability: {
           from: form.from,
@@ -170,7 +172,7 @@ export default function ListingForm({ listing = null, mode = 'create' }) {
           ? await api.patch(`/listings/${listing.id}`, payload)
           : await api.post('/listings', payload);
 
-      toast.success(mode === 'edit' ? 'الإعلان تحدّث.' : 'إعلانك ولا مباشر.');
+      toast.success(mode === 'edit' ? 'Listing updated.' : 'Your listing is live.');
       navigate(`/item/${data.listing.id}`);
     } catch (submitError) {
       const mapped = {};
@@ -191,7 +193,7 @@ export default function ListingForm({ listing = null, mode = 'create' }) {
 
   async function submitCategoryRequest() {
     if (categoryRequest.name.trim().length < 2) {
-      setCategoryRequestError('عطي النوع اسم.');
+      setCategoryRequestError('Give the category a name.');
       return;
     }
 
@@ -204,7 +206,7 @@ export default function ListingForm({ listing = null, mode = 'create' }) {
       });
       setCategoryRequest({ name: '', note: '' });
       setCategoryRequestSent(true);
-      toast.success('طلب النوع تبعث — مشرف باش يراجعو.');
+      toast.success('Category request sent — an administrator will review it.');
       await refreshCategories();
     } catch (requestError) {
       setCategoryRequestError(requestError.message);
@@ -218,29 +220,29 @@ export default function ListingForm({ listing = null, mode = 'create' }) {
     <form onSubmit={handleSubmit} className="space-y-6">
       <section className="card p-6 sm:p-8">
         <div className="flex items-center justify-between">
-          <h2 className="font-display text-xl font-semibold">الأساسيات</h2>
-          <span className="text-xs text-muted">خطوة 1 من 3</span>
+          <h2 className="font-display text-xl font-semibold">Basics</h2>
+          <span className="text-xs text-muted">Step 1 of 3</span>
         </div>
 
         <div className="mt-6 space-y-5">
-          <Field label="عنوان الإعلان" htmlFor="title" error={errors.title} required>
+          <Field label="Listing title" htmlFor="title" error={errors.title} required>
             <Input
               id="title"
               value={form.title}
               onChange={(event) => update('title', event.target.value)}
-              placeholder="مثال: Fujifilm X-T4 مع عدسة 35mm"
+              placeholder="e.g. Fujifilm X-T4 with a 35mm lens"
               maxLength={100}
             />
           </Field>
 
           <div className="grid gap-5 sm:grid-cols-2">
-            <Field label="النوع" htmlFor="category" error={errors.category} required>
+            <Field label="Category" htmlFor="category" error={errors.category} required>
               <Select
                 id="category"
                 value={form.category}
                 onChange={(event) => update('category', event.target.value)}
               >
-                <option value="">اختار نوع</option>
+                <option value="">Select a category</option>
                 {categories.map((category) => (
                   <option key={category.value} value={category.value}>
                     {category.label || category.value}
@@ -249,7 +251,7 @@ export default function ListingForm({ listing = null, mode = 'create' }) {
               </Select>
             </Field>
 
-            <Field label="الحالة" htmlFor="condition" error={errors.condition} required>
+            <Field label="Condition" htmlFor="condition" error={errors.condition} required>
               <Select
                 id="condition"
                 value={form.condition}
@@ -275,21 +277,21 @@ export default function ListingForm({ listing = null, mode = 'create' }) {
                 <span className="grid h-7 w-7 place-items-center rounded-full bg-lime-soft text-ink">
                   <Sparkles size={14} />
                 </span>
-                ما لقيتش النوع متاعك؟
+                Can't find your category?
               </span>
               <span className="text-[11px] font-medium text-muted">
-                {categoryRequestOpen ? 'سدّ' : 'اطلب نوع'}
+                {categoryRequestOpen ? 'Close' : 'Request a category'}
               </span>
             </button>
 
             {categoryRequestOpen && (
               <div className="mt-4 space-y-3 border-t border-line/70 pt-4">
                 <p className="text-[11px] leading-5 text-muted">
-                  اقترح نوع ومشرف باش يراجعو. كيف يتقبل يظهر في كل قوائم الأنواع، وباش نعلموك
-                  بالإيميل.
+                  Suggest a category for an administrator to review. If approved, it will appear in
+                  the category lists, and we'll let you know by email.
                 </p>
 
-                <Field label="اسم النوع" htmlFor="category-request-name">
+                <Field label="Category name" htmlFor="category-request-name">
                   <Input
                     id="category-request-name"
                     value={categoryRequest.name}
@@ -297,15 +299,15 @@ export default function ListingForm({ listing = null, mode = 'create' }) {
                       setCategoryRequest((current) => ({ ...current, name: event.target.value }));
                       setCategoryRequestError('');
                     }}
-                    placeholder="مثال: فخار وسيراميك"
+                    placeholder="e.g. Pottery and ceramics"
                     maxLength={40}
                   />
                 </Field>
 
                 <Field
-                  label="شنوّة باش تحطّ؟"
+                  label="What will you list?"
                   htmlFor="category-request-note"
-                  hint="اختياري — مثال قصير يعاون المراجعة."
+                  hint="Optional — a short example helps with the review."
                 >
                   <Textarea
                     id="category-request-note"
@@ -313,7 +315,7 @@ export default function ListingForm({ listing = null, mode = 'create' }) {
                     onChange={(event) =>
                       setCategoryRequest((current) => ({ ...current, note: event.target.value }))
                     }
-                    placeholder="فرن فخار، عجلة فخار وأدوات طين لورشات نهاية السيمانة…"
+                    placeholder="A pottery kiln, wheel, and clay tools for weekend workshops…"
                     maxLength={300}
                     rows={2}
                   />
@@ -321,7 +323,7 @@ export default function ListingForm({ listing = null, mode = 'create' }) {
 
                 {categoryRequestSent && !categoryRequestError && (
                   <p className="text-xs font-medium text-ink">
-                    الطلب تبعث. تنجم تكمّل إعلانك بنوع موجود.
+                    Request sent. You can continue your listing with an existing category.
                   </p>
                 )}
                 {categoryRequestError && (
@@ -335,24 +337,24 @@ export default function ListingForm({ listing = null, mode = 'create' }) {
                   loading={categoryRequesting}
                   onClick={submitCategoryRequest}
                 >
-                  ابعث الطلب
+                  Send request
                 </Button>
               </div>
             )}
           </div>
 
           <Field
-            label="الوصف"
+            label="Description"
             htmlFor="description"
             error={errors.description}
-            hint="اذكر شنوّة داخل، تفاصيل الاستلام وأي حاجة لازم المستأجر يعرفها."
+            hint="Describe what's included, pickup details, and anything the renter should know."
             required
           >
             <Textarea
               id="description"
               value={form.description}
               onChange={(event) => update('description', event.target.value)}
-              placeholder="احكيلنا على الحاجة، حالتها وشنوّة داخل معاها…"
+              placeholder="Tell us about the item, its condition, and what's included…"
               maxLength={2000}
               rows={6}
             />
@@ -364,27 +366,27 @@ export default function ListingForm({ listing = null, mode = 'create' }) {
       <section className="card p-6 sm:p-8">
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="font-display text-xl font-semibold">التصاور</h2>
-            <p className="mt-1 text-xs text-muted">حتى 6 تصاور، 5 ميغا لكل صورة. JPG أو PNG أو WebP.</p>
+            <h2 className="font-display text-xl font-semibold">Photos</h2>
+              <p className="mt-1 text-xs text-muted">Up to 6 photos, 5 MB each. JPG, PNG, or WebP.</p>
           </div>
-          <span className="text-xs text-muted">خطوة 2 من 3</span>
+          <span className="text-xs text-muted">Step 2 of 3</span>
         </div>
 
         <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
           {existingImages.map((url, index) => (
             <div key={`${url}-${index}`} className="group relative aspect-square overflow-hidden rounded-2xl bg-line/50">
-              <ImageWithFallback src={url} alt="صورة الإعلان" className="h-full w-full object-cover" />
+              <ImageWithFallback src={url} alt="Listing photo" className="h-full w-full object-cover" />
               <button
                 type="button"
                 onClick={() => setExistingImages((current) => current.filter((_, i) => i !== index))}
                 className="absolute end-2 top-2 grid h-7 w-7 place-items-center rounded-full bg-ink/75 text-bone backdrop-blur transition hover:bg-ink"
-                aria-label="حيّد الصورة"
+                aria-label="Remove photo"
               >
                 <X size={13} />
               </button>
               {index === 0 && (
                 <span className="absolute bottom-2 start-2 rounded-full bg-lime px-2 py-0.5 text-[10px] font-bold">
-                  الغلاف
+                  Cover photo
                 </span>
               )}
             </div>
@@ -392,17 +394,17 @@ export default function ListingForm({ listing = null, mode = 'create' }) {
 
           {files.map((item, index) => (
             <div key={item.preview} className="group relative aspect-square overflow-hidden rounded-2xl bg-line/50">
-              <img src={item.preview} alt="معاينة الصورة" className="h-full w-full object-cover" />
+              <img src={item.preview} alt="Photo preview" className="h-full w-full object-cover" />
               <button
                 type="button"
                 onClick={() => removeFile(index)}
                 className="absolute end-2 top-2 grid h-7 w-7 place-items-center rounded-full bg-ink/75 text-bone backdrop-blur transition hover:bg-ink"
-                aria-label="حيّد الصورة"
+                aria-label="Remove photo"
               >
                 <X size={13} />
               </button>
               <span className="absolute bottom-2 start-2 rounded-full bg-ink/75 px-2 py-0.5 text-[10px] font-semibold text-bone">
-                جديدة
+                New
               </span>
             </div>
           ))}
@@ -428,8 +430,8 @@ export default function ListingForm({ listing = null, mode = 'create' }) {
               }`}
             >
               <ImagePlus size={22} />
-              <span className="font-medium">زيد تصاور</span>
-              <span className="text-[10px] text-muted">باقي {remaining} بلاصة</span>
+              <span className="font-medium">Add photos</span>
+              <span className="text-[10px] text-muted">{remaining} spots left</span>
             </button>
           )}
         </div>
@@ -448,19 +450,19 @@ export default function ListingForm({ listing = null, mode = 'create' }) {
         {errors.images && <p className="mt-2 text-xs font-medium text-danger">{errors.images}</p>}
         {files.length > 0 && (
           <p className="mt-3 flex items-center gap-1.5 text-[11px] text-muted">
-            <Loader2 size={12} /> التصاور الجديدة تتحمّل وقت ما تنشر.
+            <Loader2 size={12} /> New photos will upload when you publish.
           </p>
         )}
       </section>
 
       <section className="card p-6 sm:p-8">
         <div className="flex items-center justify-between">
-          <h2 className="font-display text-xl font-semibold">السعر والتوفر</h2>
-          <span className="text-xs text-muted">خطوة 3 من 3</span>
+          <h2 className="font-display text-xl font-semibold">Price and availability</h2>
+          <span className="text-xs text-muted">Step 3 of 3</span>
         </div>
 
         <div className="mt-6 grid gap-5 sm:grid-cols-2">
-          <Field label="سعر النهار" htmlFor="price" error={errors.dailyPrice} required>
+          <Field label="Daily price" htmlFor="price" error={errors.dailyPrice} required>
             <div className="flex items-center gap-2">
               <Input
                 id="price"
@@ -474,22 +476,43 @@ export default function ListingForm({ listing = null, mode = 'create' }) {
                 className="hide-number-spin"
               />
               <span className="shrink-0 rounded-xl bg-bone px-3 py-2.5 text-xs font-semibold text-muted">
-                د.ت / النهار
+                EUR / day
               </span>
             </div>
           </Field>
 
-          <Field label="المدينة" htmlFor="city" error={errors.city} required>
+          {mode === 'edit' && listing?.currency !== 'EUR' && (
+            <p className="text-xs leading-5 text-amber-800 sm:col-span-2">
+              This listing was priced in Tunisian dinars. Enter its new price in euros before saving; the old amount has not been converted automatically.
+            </p>
+          )}
+
+          <Field label="Country" htmlFor="country" error={errors.countryCode} required>
+            <Select
+              id="country"
+              value={form.countryCode}
+              onChange={(event) => update('countryCode', event.target.value)}
+            >
+              <option value="">Select a country</option>
+              {COUNTRIES.map((country) => (
+                <option key={country.code} value={country.code}>
+                  {country.flag} {country.name}
+                </option>
+              ))}
+            </Select>
+          </Field>
+
+          <Field label="City" htmlFor="city" error={errors.city} required>
             <Input
               id="city"
               value={form.city}
               onChange={(event) => update('city', event.target.value)}
-              placeholder="مثال: جربة"
+              placeholder="e.g. Dublin"
               maxLength={60}
             />
           </Field>
 
-          <Field label="متاح من" htmlFor="available-from" error={errors.availability} required>
+          <Field label="Available from" htmlFor="available-from" error={errors.availability} required>
             <Input
               id="available-from"
               type="date"
@@ -499,7 +522,7 @@ export default function ListingForm({ listing = null, mode = 'create' }) {
             />
           </Field>
 
-          <Field label="متاح لحدود" htmlFor="available-to" error={errors.to} required>
+          <Field label="Available until" htmlFor="available-to" error={errors.to} required>
             <Input
               id="available-to"
               type="date"
@@ -511,8 +534,8 @@ export default function ListingForm({ listing = null, mode = 'create' }) {
         </div>
 
         <div className="mt-5 rounded-2xl bg-bone/70 p-4 text-xs leading-5 text-muted">
-          السعر بالدينار التونسي والدفع كاش وقت التسليم. HobbyShare ما ياخذش معلومية وما
-          يعالجش الدفع. الضمانة تتّفق مباشرة بينك وبين المستأجر.
+          Prices are in euros, and payment is made in cash at pickup. HobbyShare does not charge a
+          commission or process payments. Arrange any deposit directly with the renter.
         </div>
       </section>
 
@@ -523,10 +546,10 @@ export default function ListingForm({ listing = null, mode = 'create' }) {
           onClick={() => navigate(-1)}
           className="sm:w-auto"
         >
-          الغي
+          Cancel
         </Button>
         <Button type="submit" size="lg" loading={submitting} className="sm:min-w-52">
-          {mode === 'edit' ? 'احفظ التبديلات' : 'انشر الإعلان'}
+          {mode === 'edit' ? 'Save changes' : 'Publish listing'}
         </Button>
       </div>
     </form>

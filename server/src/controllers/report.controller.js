@@ -6,21 +6,21 @@ import { createNotifications } from '../utils/notify.js';
 
 async function assertTargetExists(targetType, targetId) {
   if (!mongoose.isValidObjectId(targetId)) {
-    throw new ApiError(404, 'الحاجة المبلّغ عليها ما لقيناهاش.');
+    throw new ApiError(404, 'The reported item was not found.');
   }
 
   if (targetType === 'listing') {
     const listing = await Listing.findById(targetId).select('ownerId title');
-    if (!listing) throw new ApiError(404, 'الإعلان هذا ما لقيناهش.');
+    if (!listing) throw new ApiError(404, 'The listing was not found.');
     return listing;
   }
   if (targetType === 'user') {
     const user = await User.findById(targetId).select('name');
-    if (!user) throw new ApiError(404, 'البروفايل هذا ما لقيناهش.');
+    if (!user) throw new ApiError(404, 'The profile was not found.');
     return user;
   }
   const review = await Review.findById(targetId).select('authorId targetUserId');
-  if (!review) throw new ApiError(404, 'التقييم هذا ما لقيناهش.');
+  if (!review) throw new ApiError(404, 'The review was not found.');
   return review;
 }
 
@@ -29,10 +29,10 @@ export const createReport = asyncHandler(async (req, res) => {
   const target = await assertTargetExists(targetType, targetId);
 
   if (targetType === 'user' && target._id.equals(req.user._id)) {
-    throw new ApiError(400, 'ما تنجمش تبلّغ على بروفايلك انت.');
+    throw new ApiError(400, 'You cannot report your own profile.');
   }
   if (targetType === 'listing' && target.ownerId?.equals(req.user._id)) {
-    throw new ApiError(400, 'ما تنجمش تبلّغ على إعلانك انت.');
+    throw new ApiError(400, 'You cannot report your own listing.');
   }
 
   const existing = await Report.findOne({
@@ -42,7 +42,7 @@ export const createReport = asyncHandler(async (req, res) => {
     status: 'open',
   });
   if (existing) {
-    throw new ApiError(409, 'عندك بلاغ مفتوح على هذا للتوّ. الفريق يراجع فيه.');
+    throw new ApiError(409, 'You have an open report for this item. The team is reviewing it.');
   }
 
   const report = await Report.create({
@@ -60,8 +60,8 @@ export const createReport = asyncHandler(async (req, res) => {
     admins.map((admin) => ({
       userId: admin._id,
       type: 'system',
-      title: 'بلاغ جديد على محتوى',
-      body: `${reason} — بلّغ عليه ${req.user.name}.`,
+      title: 'New Report on Content',
+      body: `${reason} — Reported by ${req.user.name}.`,
       link: '/admin',
     }))
   );

@@ -17,7 +17,7 @@ export function serializeSelf(user) {
     bio: u.bio || '',
     phone: u.phone || '',
     location: u.location || {},
-    preferredCurrency: u.preferredCurrency || 'TND',
+    preferredCurrency: u.preferredCurrency || 'EUR',
     emailNotifications: u.emailNotifications !== false,
     emailVerified: Boolean(u.emailVerified),
     emailVerifiedAt: u.emailVerifiedAt || null,

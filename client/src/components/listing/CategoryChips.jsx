@@ -3,7 +3,7 @@ import { useCategories } from '../../context/CategoryContext.jsx';
 export default function CategoryChips({ value = '', onChange, className = '' }) {
   const { categories } = useCategories();
   const items = [
-    { value: '', label: 'كل الحوايج' },
+    { value: '', label: 'All Items' },
     ...categories.map((c) => ({ value: c.value, label: c.label || c.value })),
   ];
   return (

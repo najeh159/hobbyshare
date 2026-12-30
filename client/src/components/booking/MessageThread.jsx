@@ -9,16 +9,16 @@ import { useToast } from '../../context/ToastContext.jsx';
 import { formatDateRange } from '../../lib/dates.js';
 
 const STATUS_LABELS = {
-  pending: 'في الانتظار',
-  accepted: 'مقبول',
-  rejected: 'مرفوض',
-  cancelled: 'ملغي',
-  completed: 'مكمّل',
+  pending: 'Pending',
+  accepted: 'Accepted',
+  rejected: 'Rejected',
+  cancelled: 'Cancelled',
+  completed: 'Completed',
 };
 
 function formatTime(value) {
   if (!value) return '';
-  return new Date(value).toLocaleString('ar-TN', {
+  return new Date(value).toLocaleString('en-GB', {
     day: 'numeric',
     month: 'short',
     hour: '2-digit',
@@ -94,10 +94,10 @@ export default function MessageThread({ open, booking, onClose }) {
     <Modal
       open={open}
       onClose={onClose}
-      title="الرسائل"
+      title="Messages"
       description={
         booking
-          ? `${booking.listing?.title || 'كراء'} · ${formatDateRange(booking.startDate, booking.endDate)}`
+          ? `${booking.listing?.title || 'Rental'} · ${formatDateRange(booking.startDate, booking.endDate)}`
           : undefined
       }
       size="lg"
@@ -109,9 +109,9 @@ export default function MessageThread({ open, booking, onClose }) {
               <Avatar name={counterpart.name} src={counterpart.avatar} size="sm" />
             )}
             <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-semibold">{counterpart?.name || 'عضو HobbyShare'}</p>
+              <p className="truncate text-sm font-semibold">{counterpart?.name || 'HobbyShare Member'}</p>
               <p className="truncate text-[11px] text-muted">
-                {isOwner ? 'المستأجر' : 'صاحب الحاجة'} · خلّي تفاصيل الاستلام في المحادثة
+                {isOwner ? 'Renter' : 'Owner'} · Please keep the delivery details in the chat
               </p>
             </div>
             <span className="rounded-full bg-lime-soft px-2.5 py-1 text-[10px] font-semibold">
@@ -131,9 +131,9 @@ export default function MessageThread({ open, booking, onClose }) {
                 <span className="grid h-12 w-12 place-items-center rounded-full bg-surface">
                   <MessageSquare size={20} className="text-muted" />
                 </span>
-                <p className="mt-3 text-sm font-semibold">ابدا المحادثة</p>
+                <p className="mt-3 text-sm font-semibold">Start the conversation</p>
                 <p className="mt-1 max-w-xs text-xs leading-5 text-muted">
-                  اتّفقو على وقت وبلاصة التسليم. عمرك ما تشارك تفاصيل دفع برّا المنصّة.
+                  Agree on a time and place for the delivery. Never share payment details outside the platform.
                 </p>
               </div>
             ) : (
@@ -152,7 +152,7 @@ export default function MessageThread({ open, booking, onClose }) {
                         {message.body}
                       </div>
                       <p className={`mt-1 text-[10px] text-muted ${mine ? 'text-end' : ''}`}>
-                        {mine ? 'انت' : message.sender?.name?.split(' ')[0] || 'هوما'} ·{' '}
+                        {mine ? 'You' : message.sender?.name?.split(' ')[0] || 'Them'} ·{' '}
                         {formatTime(message.createdAt)}
                       </p>
                     </div>
@@ -164,7 +164,7 @@ export default function MessageThread({ open, booking, onClose }) {
 
           {closed ? (
             <div className="border-t border-line/70 bg-surface px-4 py-3 text-center text-xs text-muted">
-              الكراء هذا {STATUS_LABELS[booking.status] || booking.status}. الرسائل مسدودة.
+              This rental is {STATUS_LABELS[booking.status] || booking.status}. Messages are closed.
             </div>
           ) : (
             <form onSubmit={send} className="flex items-end gap-2 border-t border-line/70 bg-surface p-3">
@@ -179,11 +179,11 @@ export default function MessageThread({ open, booking, onClose }) {
                 }}
                 rows={1}
                 maxLength={2000}
-                placeholder="اكتب رسالة…"
+                placeholder="Type a message…"
                 className="max-h-32 min-h-11 flex-1 resize-none rounded-2xl border border-line bg-bone/40 px-3.5 py-3 text-sm outline-none transition focus:border-ink/30 focus:ring-4 focus:ring-lime/25"
               />
               <Button type="submit" icon={Send} loading={sending} disabled={!body.trim()}>
-                ابعث
+                Send
               </Button>
             </form>
           )}

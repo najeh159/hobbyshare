@@ -48,7 +48,7 @@ export function injectSeo(
   const safeTitle = escapeHtml(title || 'HobbyShare');
   const safeDescription = escapeHtml(
     description ||
-      'كرّي حوايج الهواية من ناس قريبين ليك في تونس — سكيت، كاميرات، ڨيتارات وأكثر.'
+      'Rent hobby gear from people nearby across supported European countries — skateboards, cameras, guitars, and more.'
   );
   const canonical = escapeHtml(url || env.appUrl);
   const safeImage = escapeHtml(absoluteUrl(image || DEFAULT_OG_IMAGE));
@@ -70,7 +70,7 @@ export function injectSeo(
   const tags = [
     `<link rel="canonical" href="${canonical}" />`,
     `<meta property="og:site_name" content="HobbyShare" />`,
-    `<meta property="og:locale" content="${lang === 'fr' ? 'fr_FR' : 'ar_TN'}" />`,
+    `<meta property="og:locale" content="en_US" />`,
     `<meta property="og:type" content="${escapeHtml(type)}" />`,
     `<meta property="og:title" content="${safeTitle}" />`,
     `<meta property="og:description" content="${safeDescription}" />`,
@@ -86,7 +86,7 @@ export function injectSeo(
       : '<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1" />',
   ];
   if (ads && env.adsenseClient) {
-    // Tunisia-only monetisation: non-Tunisian visitors never load AdSense JS.
+    // Advertising eligibility remains governed by the server's separate country policy.
     tags.push('<meta name="hs-ads" content="enabled" />');
     if (preloadAdSense) {
       tags.push(
@@ -112,11 +112,11 @@ export function websiteJsonLd() {
         '@type': 'WebSite',
         '@id': `${env.appUrl}/#website`,
         name: 'HobbyShare',
-        alternateName: 'HobbyShare تونس',
+        alternateName: 'HobbyShare Europe',
         url: env.appUrl,
-        inLanguage: 'ar',
+        inLanguage: 'en',
         description:
-          'منصّة تونسية لكراء حوايج الهوايات بين الناس — سكيت، كاميرات، ڨيتارات، خيام وأكثر، بالدينار التونسي.',
+          'A marketplace for renting hobby gear between people across supported European countries, with listing prices in euros.',
         potentialAction: {
           '@type': 'SearchAction',
           target: {
@@ -132,12 +132,12 @@ export function websiteJsonLd() {
         name: 'HobbyShare',
         url: env.appUrl,
         logo: absoluteUrl('/icon-512.png'),
-        areaServed: { '@type': 'Country', name: 'Tunisia' },
+        areaServed: { '@type': 'Place', name: 'Supported European countries' },
         contactPoint: {
           '@type': 'ContactPoint',
           email: 'najehzayoud573@gmail.com',
           contactType: 'customer support',
-          availableLanguage: ['ar', 'fr'],
+          availableLanguage: ['en'],
         },
       },
     ],
@@ -151,7 +151,7 @@ export function collectionJsonLd({ title, description, url, items = [], breadcru
       name: title,
       description,
       url,
-      inLanguage: 'ar',
+      inLanguage: 'en',
       isPartOf: { '@type': 'WebSite', name: 'HobbyShare', url: env.appUrl },
     },
   ];
@@ -169,7 +169,7 @@ export function collectionJsonLd({ title, description, url, items = [], breadcru
   graph.push({
     '@type': 'BreadcrumbList',
     itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'الرئيسية', item: env.appUrl },
+      { '@type': 'ListItem', position: 1, name: 'Home', item: env.appUrl },
       ...breadcrumb.map((crumb, index) => ({
         '@type': 'ListItem',
         position: index + 2,
@@ -190,7 +190,7 @@ export function guideJsonLd(guide) {
         '@type': 'Article',
         headline: guide.title,
         description: guide.description,
-        inLanguage: 'ar',
+        inLanguage: 'en',
         url,
         mainEntityOfPage: { '@type': 'WebPage', '@id': url },
         datePublished: guide.updated,
@@ -209,8 +209,8 @@ export function guideJsonLd(guide) {
       {
         '@type': 'BreadcrumbList',
         itemListElement: [
-          { '@type': 'ListItem', position: 1, name: 'الرئيسية', item: env.appUrl },
-          { '@type': 'ListItem', position: 2, name: 'أدلّة الكراء', item: absoluteUrl('/guides') },
+          { '@type': 'ListItem', position: 1, name: 'Home', item: env.appUrl },
+          { '@type': 'ListItem', position: 2, name: 'Rental Guides', item: absoluteUrl('/guides') },
           { '@type': 'ListItem', position: 3, name: guide.title, item: url },
         ],
       },
@@ -249,7 +249,7 @@ export function listingJsonLd(listing) {
             price: listing.dailyPrice,
             priceCurrency: listing.currency,
             unitCode: 'DAY',
-            unitText: 'يوم',
+            unitText: 'Day',
           },
         },
         ...(listing.location?.city
@@ -264,8 +264,8 @@ export function listingJsonLd(listing) {
       {
         '@type': 'BreadcrumbList',
         itemListElement: [
-          { '@type': 'ListItem', position: 1, name: 'الرئيسية', item: env.appUrl },
-          { '@type': 'ListItem', position: 2, name: 'استكشف', item: absoluteUrl('/explore') },
+          { '@type': 'ListItem', position: 1, name: 'Home', item: env.appUrl },
+          { '@type': 'ListItem', position: 2, name: 'Explore', item: absoluteUrl('/explore') },
           { '@type': 'ListItem', position: 3, name: listing.title, item: url },
         ],
       },

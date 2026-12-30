@@ -2,12 +2,13 @@ import { useEffect, useRef, useState } from 'react';
 import { CalendarDays, Camera, LogOut, Mail, Save, ShieldAlert, ShieldCheck } from 'lucide-react';
 import Avatar from '../ui/Avatar.jsx';
 import Button from '../ui/Button.jsx';
-import { Field, Input, Textarea } from '../ui/Field.jsx';
+import { Field, Input, Select, Textarea } from '../ui/Field.jsx';
 import PushNotificationsCard from './PushNotificationsCard.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
 import { api } from '../../lib/api.js';
 import { formatDate, toDateOnly } from '../../lib/dates.js';
+import { COUNTRIES } from '../../lib/constants.js';
 
 export default function ProfileSettings() {
   const { user, updateUser, logout, refresh } = useAuth();
@@ -18,6 +19,7 @@ export default function ProfileSettings() {
     name: '',
     bio: '',
     city: '',
+    countryCode: '',
     phone: '',
     emailNotifications: true,
   });
@@ -33,6 +35,7 @@ export default function ProfileSettings() {
       name: user.name || '',
       bio: user.bio || '',
       city: user.location?.city || '',
+      countryCode: user.location?.countryCode || '',
       phone: user.phone || '',
       emailNotifications: user.emailNotifications !== false,
     });
@@ -48,11 +51,11 @@ export default function ProfileSettings() {
     event.target.value = '';
     if (!file) return;
     if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
-      toast.error('اختار صورة JPG أو PNG أو WebP.');
+      toast.error('Please select a JPG, PNG, or WebP image.');
       return;
     }
     if (file.size > 5 * 1024 * 1024) {
-      toast.error('صورة البروفايل لازم تكون 5 ميغا ولا أقل.');
+      toast.error('Profile picture must be 5MB or less.');
       return;
     }
     setAvatarBusy(true);
@@ -60,7 +63,7 @@ export default function ProfileSettings() {
       const upload = await api.upload([file]);
       const data = await api.patch('/users/me', { avatar: upload.urls[0] });
       updateUser(data.user);
-      toast.success('صورة البروفايل تبدّلت.');
+      toast.success('Profile picture updated.');
     } catch (uploadError) {
       toast.error(uploadError.message);
     } finally {
@@ -71,9 +74,10 @@ export default function ProfileSettings() {
   async function handleSubmit(event) {
     event.preventDefault();
     const nextErrors = {};
-    if (form.name.trim().length < 2) nextErrors.name = 'اكتب اسمك.';
-    if (form.city.trim().length < 2) nextErrors.city = 'اكتب مدينتك.';
-    if (form.bio.length > 500) nextErrors.bio = 'خلّي البيو أقل من 500 حرف.';
+    if (form.name.trim().length < 2) nextErrors.name = 'Please enter your name.';
+    if (form.city.trim().length < 2) nextErrors.city = 'Please enter your city.';
+    if (!form.countryCode) nextErrors.countryCode = 'Please select a supported European country.';
+    if (form.bio.length > 500) nextErrors.bio = 'Bio must be 500 characters or less.';
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length) return;
 
@@ -83,15 +87,15 @@ export default function ProfileSettings() {
         name: form.name.trim(),
         bio: form.bio.trim(),
         phone: form.phone.trim(),
-        preferredCurrency: 'TND',
+        preferredCurrency: 'EUR',
         emailNotifications: form.emailNotifications,
         location: {
           city: form.city.trim(),
-          countryCode: 'TN',
+          countryCode: form.countryCode,
         },
       });
       updateUser(data.user);
-      toast.success('البروفايل تحفظ.');
+      toast.success('Profile saved.');
     } catch (saveError) {
       const mapped = {};
       (saveError.errors || []).forEach((item) => {
@@ -107,9 +111,9 @@ export default function ProfileSettings() {
   async function handleLogout() {
     try {
       await logout();
-      toast.success('خرجت.');
+      toast.success('Logged out.');
     } catch {
-      toast.error('ما نجّمناش نخرّجوك.');
+      toast.error('Logout failed.');
     }
   }
 
@@ -118,7 +122,7 @@ export default function ProfileSettings() {
     setVerifyMessage('');
     try {
       await api.post('/auth/resend-verification');
-      setVerifyMessage('إيميل التأكيد تبعث. شوف الإيميل والسبام.');
+      setVerifyMessage('Verification email resent. Please check your inbox and spam folder.');
       await refresh().catch(() => {});
     } catch (error) {
       setVerifyMessage(error.message);
@@ -141,7 +145,7 @@ export default function ProfileSettings() {
               onClick={() => fileRef.current?.click()}
               disabled={avatarBusy}
               className="absolute -bottom-1 -end-1 grid h-9 w-9 place-items-center rounded-full border-2 border-surface bg-ink text-bone shadow-soft transition hover:bg-ink/90 disabled:opacity-50"
-              aria-label="حمّل صورة البروفايل"
+              aria-label="Upload a profile picture"
             >
               <Camera size={15} />
             </button>
@@ -155,9 +159,9 @@ export default function ProfileSettings() {
           />
           <h2 className="mt-4 font-display text-xl font-semibold">{form.name || user.name}</h2>
           <p className="mt-1 text-sm text-muted">
-            {user.location?.city ? `${user.location.city}، ${user.location.country}` : 'زيد بلاصتك'}
+            {user.location?.city ? `${user.location.city}, ${user.location.country}` : 'Add your location'}
           </p>
-          {avatarBusy && <p className="mt-2 text-[11px] text-muted">نحمّل في الصورة…</p>}
+          {avatarBusy && <p className="mt-2 text-[11px] text-muted">Uploading image…</p>}
 
           <div className="mt-5 space-y-2 border-t border-line/70 pt-4 text-start text-xs text-muted">
             <p className="flex items-center gap-2">
@@ -165,7 +169,7 @@ export default function ProfileSettings() {
             </p>
             <p className={`flex items-center gap-2 ${user.emailVerified ? 'text-ink' : 'text-[#8A5C00]'}`}>
               {user.emailVerified ? <ShieldCheck size={13} /> : <ShieldAlert size={13} />}
-              {user.emailVerified ? 'الإيميل مؤكّد' : 'الإيميل مازال ما تأكّدش'}
+              {user.emailVerified ? 'Email verified' : 'Email not verified'}
             </p>
             {!user.emailVerified && (
               <div className="space-y-2 pt-1">
@@ -176,7 +180,7 @@ export default function ProfileSettings() {
                   loading={verifyBusy}
                   onClick={handleResendVerification}
                 >
-                  عاود ابعث إيميل التأكيد
+                  Resend verification email
                 </Button>
                 {verifyMessage && (
                   <p className="text-[11px] leading-4 text-muted">{verifyMessage}</p>
@@ -184,28 +188,28 @@ export default function ProfileSettings() {
               </div>
             )}
             <p className="flex items-center gap-2">
-              <CalendarDays size={13} /> عضو من{' '}
+              <CalendarDays size={13} /> Member since{' '}
               {user.createdAt ? formatDate(toDateOnly(user.createdAt), { short: true }) : '—'}
             </p>
           </div>
 
           <Button variant="outline" size="sm" className="mt-5 w-full" icon={LogOut} onClick={handleLogout}>
-            اخرج
+            Logout
           </Button>
         </div>
 
         <div className="rounded-2xl border border-line bg-lime-soft/50 p-4 text-[11px] leading-5 text-ink/70">
-          بروفايلك عمومي. المستأجرين يشوفو اسمك، صورتك، مدينتك، البيو والتقييمات. الإيميل
-          والتليفون يبقاو خاصين.
+          Your profile is public. Renters can see your name, photo, city, bio, and ratings. Email
+          and phone number remain private.
         </div>
       </div>
 
       <form onSubmit={handleSubmit} className="card p-6 sm:p-8">
-        <h2 className="font-display text-xl font-semibold">تفاصيل البروفايل</h2>
-        <p className="mt-1 text-sm text-muted">خلّيها محدّثة — تعاون المستأجرين يثقو فيك.</p>
+        <h2 className="font-display text-xl font-semibold">Profile Details</h2>
+        <p className="mt-1 text-sm text-muted">Keep it updated — helps renters trust you.</p>
 
         <div className="mt-6 grid gap-5 sm:grid-cols-2">
-          <Field label="الاسم الكامل" htmlFor="settings-name" error={errors.name} required>
+          <Field label="Full Name" htmlFor="settings-name" error={errors.name} required>
             <Input
               id="settings-name"
               value={form.name}
@@ -215,35 +219,50 @@ export default function ProfileSettings() {
           </Field>
 
           <Field
-            label="الإيميل"
+            label="Email"
             htmlFor="settings-email"
-            hint="كلّمنا إذا تحب تبدّل إيميل الحساب."
+            hint="Contact us if you want to change your account email."
           >
             <Input id="settings-email" value={user.email} disabled />
           </Field>
 
-          <Field label="المدينة" htmlFor="settings-city" error={errors.city} required>
+          <Field label="City" htmlFor="settings-city" error={errors.city} required>
             <Input
               id="settings-city"
               value={form.city}
               onChange={(event) => update('city', event.target.value)}
               maxLength={60}
-              placeholder="جربة"
+              placeholder="e.g. Berlin"
             />
           </Field>
 
+          <Field label="Country" htmlFor="settings-country" error={errors.countryCode} required>
+            <Select
+              id="settings-country"
+              value={form.countryCode}
+              onChange={(event) => update('countryCode', event.target.value)}
+            >
+              <option value="">Select a country</option>
+              {COUNTRIES.map((country) => (
+                <option key={country.code} value={country.code}>
+                  {country.flag} {country.name}
+                </option>
+              ))}
+            </Select>
+          </Field>
+
           <Field
-            label="التليفون (اختياري)"
+            label="Phone (Optional)"
             htmlFor="settings-phone"
             error={errors.phone}
-            hint="الصيغة الدولية، مثال: +216 20 123 456."
+            hint="Include your international country code, e.g., +44 20 123 4567."
           >
             <Input
               id="settings-phone"
               type="tel"
               value={form.phone}
               onChange={(event) => update('phone', event.target.value)}
-              placeholder="+216 20 123 456"
+              placeholder="+44 20 123 4567"
             />
           </Field>
 
@@ -254,9 +273,9 @@ export default function ProfileSettings() {
                   <Mail size={15} />
                 </span>
                 <div>
-                  <p className="text-sm font-semibold">إشعارات الإيميل</p>
+                  <p className="text-sm font-semibold">Email Notifications</p>
                   <p className="mt-0.5 text-[11px] leading-5 text-muted">
-                    الطلبات، الرسائل، التقييمات وتحديثات الإشراف. بلا إيميلات تسويق.
+                    For requests, messages, reviews, and updates. No marketing emails.
                   </p>
                 </div>
               </div>
@@ -266,7 +285,7 @@ export default function ProfileSettings() {
                   checked={form.emailNotifications}
                   onChange={(event) => update('emailNotifications', event.target.checked)}
                   className="peer sr-only"
-                  aria-label="ابعث إشعارات الإيميل"
+                  aria-label="Enable email notifications"
                 />
                 <span className="h-6 w-11 rounded-full bg-line transition peer-checked:bg-ink" />
                 <span className="pointer-events-none absolute start-0.5 top-0.5 h-5 w-5 rounded-full bg-surface shadow-sm transition peer-checked:-translate-x-5" />
@@ -279,17 +298,17 @@ export default function ProfileSettings() {
           </div>
 
           <Field
-            label="بيو قصير"
+            label="Short Bio"
             htmlFor="settings-bio"
             error={errors.bio}
-            hint={`${form.bio.length}/500 حرف.`}
+            hint={`${form.bio.length}/500 characters.`}
             className="sm:col-span-2"
           >
             <Textarea
               id="settings-bio"
               value={form.bio}
               onChange={(event) => update('bio', event.target.value)}
-              placeholder="شنوّة تكرّي؟ وشنوّة تحب تكرّي؟"
+              placeholder="What do you offer? What do you like to rent?"
               rows={4}
               maxLength={500}
             />
@@ -298,7 +317,7 @@ export default function ProfileSettings() {
 
         <div className="mt-6 flex justify-end border-t border-line/70 pt-5">
           <Button type="submit" icon={Save} loading={saving}>
-            احفظ التبديلات
+            Save Changes
           </Button>
         </div>
       </form>

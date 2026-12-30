@@ -29,7 +29,7 @@ export default function ListingCard({ listing, onFavoriteChange, linkSearch = ''
         </span>
         {isNew(listing.createdAt) && (
           <span className="absolute end-3 top-3 rounded-full bg-lime px-2.5 py-1 text-[11px] font-bold text-ink shadow-sm">
-            جديد
+                New
           </span>
         )}
         <FavoriteButton
@@ -48,7 +48,7 @@ export default function ListingCard({ listing, onFavoriteChange, linkSearch = ''
         <p className="mt-1.5 flex items-center gap-1 text-[13px] text-muted">
           <MapPin size={13} className="shrink-0" />
           {listing.location?.city}
-          {listing.location?.country ? `، ${listing.location.country}` : ''}
+          {listing.location?.country ? `, ${listing.location.country}` : ''}
         </p>
 
         <div className="mt-auto flex items-end justify-between gap-3 border-t border-line/60 pt-4">
@@ -56,10 +56,10 @@ export default function ListingCard({ listing, onFavoriteChange, linkSearch = ''
             <Price
               amount={listing.dailyPrice}
               currency={listing.currency}
-              suffix=" / النهار"
+                 suffix=" / day"
               className="font-display text-lg font-semibold"
             />
-            <p className="mt-0.5 text-[11px] text-muted">الحالة: {conditionLabel(listing.condition)}</p>
+                <p className="mt-0.5 text-[11px] text-muted">Condition: {conditionLabel(listing.condition)}</p>
           </div>
           {listing.owner && (
             <div className="flex items-center gap-1.5 pb-0.5">

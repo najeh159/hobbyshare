@@ -1,19 +1,15 @@
-import { CURRENCIES } from '../constants.js';
-
 export function roundMoney(value) {
   return Math.round((Number(value) + Number.EPSILON) * 100) / 100;
 }
 
-/** Converts using the supported TND-only rate table. */
+/** No foreign-exchange rates are configured; never silently convert currencies. */
 export function convertCurrency(amount, from, to) {
-  const fromRate = CURRENCIES[from]?.rate ?? 1;
-  const toRate = CURRENCIES[to]?.rate ?? 1;
-  return roundMoney((Number(amount) / fromRate) * toRate);
+  if (from !== to) throw new Error(`Currency conversion from ${from} to ${to} is not configured.`);
+  return roundMoney(amount);
 }
 
-/** Multiplier that converts a listing price in `from` into `to`. */
+/** Multiplier for the same currency only. */
 export function currencyFactor(from, to) {
-  const fromRate = CURRENCIES[from]?.rate ?? 1;
-  const toRate = CURRENCIES[to]?.rate ?? 1;
-  return toRate / fromRate;
+  if (from !== to) throw new Error(`Currency conversion from ${from} to ${to} is not configured.`);
+  return 1;
 }

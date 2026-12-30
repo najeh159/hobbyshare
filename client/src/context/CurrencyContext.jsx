@@ -3,12 +3,11 @@ import { formatCurrency } from '../lib/currency.js';
 
 const CurrencyContext = createContext(null);
 
-// HobbyShare Tunisia prices everything in dinars; the context stays so pages
-// that ask for a formatter keep working without branching on currency.
-const CURRENCY = 'TND';
+// Listing prices use euros. The context remains for components sharing a formatter.
+const CURRENCY = 'EUR';
 
 export function CurrencyProvider({ children }) {
-  const format = useCallback((amount) => formatCurrency(amount, CURRENCY), []);
+  const format = useCallback((amount, currency = CURRENCY) => formatCurrency(amount, currency), []);
   const isConverted = useCallback(() => false, []);
   const setCurrency = useCallback(() => {}, []);
   const convert = useCallback((amount) => Number(amount) || 0, []);

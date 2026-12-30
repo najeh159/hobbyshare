@@ -31,46 +31,46 @@ import { api } from '../lib/api.js';
 import { formatDate } from '../lib/dates.js';
 
 const FILTERS = [
-  { value: 'open', label: 'مفتوحين' },
-  { value: 'resolved', label: 'محلولين' },
-  { value: 'dismissed', label: 'متجاهلين' },
-  { value: 'all', label: 'الكل' },
+  { value: 'open', label: 'Open' },
+  { value: 'resolved', label: 'Resolved' },
+  { value: 'dismissed', label: 'Dismissed' },
+  { value: 'all', label: 'All' },
 ];
 
 const CATEGORY_FILTERS = [
-  { value: 'pending', label: 'في الانتظار' },
-  { value: 'approved', label: 'مقبول' },
-  { value: 'rejected', label: 'مرفوض' },
-  { value: 'all', label: 'الكل' },
+  { value: 'pending', label: 'Pending' },
+  { value: 'approved', label: 'Approved' },
+  { value: 'rejected', label: 'Rejected' },
+  { value: 'all', label: 'All' },
 ];
 
 const TABS = [
-  { key: 'reports', label: 'البلاغات', icon: Flag },
-  { key: 'members', label: 'الأعضاء', icon: Users },
-  { key: 'categories', label: 'الأنواع', icon: Sparkles },
-  { key: 'emails', label: 'الإيميلات', icon: Mail },
+  { key: 'reports', label: 'Reports', icon: Flag },
+  { key: 'members', label: 'Members', icon: Users },
+  { key: 'categories', label: 'Categories', icon: Sparkles },
+  { key: 'emails', label: 'Emails', icon: Mail },
 ];
 
-const ADMIN_TAB = { key: 'admins', label: 'الأدمن', icon: Crown };
+const ADMIN_TAB = { key: 'admins', label: 'Admins', icon: Crown };
 
 const REPORT_STATUS = {
-  open: 'مفتوح',
-  resolved: 'محلول',
-  dismissed: 'متجاهل',
+  open: 'Open',
+  resolved: 'Resolved',
+  dismissed: 'Dismissed',
 };
 
 const REQUEST_STATUS = {
-  pending: 'في الانتظار',
-  approved: 'مقبول',
-  rejected: 'مرفوض',
+  pending: 'Pending',
+  approved: 'Approved',
+  rejected: 'Rejected',
 };
 
 const PERMISSION_LABELS = {
-  stats: 'أرقام عامة',
-  reports: 'البلاغات والإشراف',
-  members: 'دليل الأعضاء',
-  categories: 'طلبات الأنواع',
-  emails: 'صندوق الإيميلات',
+  stats: 'General Stats',
+  reports: 'Reports & Moderation',
+  members: 'Members Directory',
+  categories: 'Category Requests',
+  emails: 'Email Inbox',
 };
 
 export default function Admin() {
@@ -128,7 +128,7 @@ export default function Admin() {
 
     const results = await Promise.allSettled(jobs);
     const failure = results.find((result) => result.status === 'rejected');
-    setError(failure ? failure.reason?.message || 'ما نجّمناش نحمّلو لوحة الإشراف.' : '');
+    setError(failure ? failure.reason?.message || 'We couldn’t load the admin panel.' : '');
     setLoading(false);
   }, [can, filter, isOwner]);
 
@@ -141,11 +141,11 @@ export default function Admin() {
       <div className="container-page py-16">
         <EmptyState
           icon={ShieldAlert}
-          title="للأدمن فقط"
-          description="البلاصة هذي لفريق الثقة والأمان في HobbyShare."
+          title="Admins Only"
+          description="This area is for the Trust and Safety team at HobbyShare."
           action={
             <Link to="/" className={buttonClass('dark', 'md')}>
-              رجّع للرئيسية
+              Back to Home
             </Link>
           }
         />
@@ -161,7 +161,7 @@ export default function Admin() {
         action: action || 'none',
         note:
           action === 'hide_listing'
-            ? 'تحيّد بعد مراجعة الإشراف.'
+            ? 'Hidden after moderation review.'
             : report.resolutionNote || '',
       });
       toast.success(successMessage);
@@ -179,8 +179,8 @@ export default function Admin() {
       await api.patch(`/admin/category-requests/${request.id}`, { status });
       toast.success(
         status === 'approved'
-          ? `«${request.name}» ولّى متوفّر في اختيار الأنواع.`
-          : `«${request.name}» ترفض.`
+          ? `«${request.name}» is now available as a category option.`
+          : `«${request.name}» has been rejected.`
       );
       if (status === 'approved') await refreshCategories();
       await load();
@@ -199,7 +199,7 @@ export default function Admin() {
       const data = await api.post('/admin/admins', { email: adminEmail.trim() });
       setAdmins((current) => [...current.filter((item) => item.id !== data.admin.id), data.admin]);
       setAdminEmail('');
-      toast.success(`${data.admin.name} ولّى ينجم يفتح لوحة الإشراف.`);
+      toast.success(`${data.admin.name} can now access the admin panel.`);
     } catch (actionError) {
       toast.error(actionError.message);
     } finally {
@@ -213,7 +213,7 @@ export default function Admin() {
     try {
       const data = await api.patch(`/admin/admins/${admin.id}`, { permissions: next });
       setAdmins((current) => current.map((item) => (item.id === data.admin.id ? data.admin : item)));
-      toast.success(`${admin.name}: ${PERMISSION_LABELS[key]} ${next[key] ? 'مفعّل' : 'مطفي'}.`);
+      toast.success(`${admin.name}: ${PERMISSION_LABELS[key]} is now ${next[key] ? 'enabled' : 'disabled'}.`);
     } catch (actionError) {
       toast.error(actionError.message);
     } finally {
@@ -227,9 +227,9 @@ export default function Admin() {
       const data = await api.post('/admin/emails/test');
       const result = data.email || {};
       if (result.status === 'sent') {
-        toast.success(`إيميل تجربة تبعث لـ ${result.to} عبر ${result.provider}.`);
+        toast.success(`Test email sent to ${result.to} via ${result.provider}.`);
       } else {
-        toast.error(result.error || `الإرسال ما نجحش (${result.status || 'فشل'}).`);
+        toast.error(result.error || `Sending failed (${result.status || 'Failed'}).`);
       }
       await load();
     } catch (error) {
@@ -244,7 +244,7 @@ export default function Admin() {
     try {
       await api.delete(`/admin/admins/${admin.id}`);
       setAdmins((current) => current.filter((item) => item.id !== admin.id));
-      toast.success(`${admin.name} رجع حساب عضو عادي.`);
+      toast.success(`${admin.name} has been downgraded to a regular member.`);
       await load();
     } catch (actionError) {
       toast.error(actionError.message);
@@ -271,17 +271,17 @@ export default function Admin() {
     <div className="container-page py-8 lg:py-12">
       <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
         <div>
-          <span className="eyebrow">الثقة والأمان</span>
+          <span className="eyebrow">Trust & Safety</span>
           <h1 className="mt-2 font-display text-4xl font-semibold tracking-[-0.04em] sm:text-5xl">
-            لوحة الإشراف
+            Admin Panel
           </h1>
           <p className="mt-2 max-w-xl text-sm leading-6 text-muted">
-            راجع البلاغات، راقب الإعلانات وخلّي السوق صحيح.
+            Review reports, monitor listings, and keep the marketplace safe.
           </p>
         </div>
         <div className="flex items-center gap-2 rounded-full border border-line bg-surface px-3.5 py-2 text-xs font-medium">
           <ShieldCheck size={14} />
-          داخل بحساب {user?.name}
+          Logged in as {user?.name}
         </div>
       </div>
 
@@ -289,7 +289,7 @@ export default function Admin() {
         <div className="mt-6 flex items-center justify-between gap-3 rounded-2xl border border-danger/20 bg-danger-soft/50 px-4 py-3">
           <p className="text-sm text-danger">{error}</p>
           <Button variant="outline" size="sm" onClick={() => setReloadKey((key) => key + 1)}>
-            عاود جرّب
+            Retry
           </Button>
         </div>
       )}
@@ -300,24 +300,24 @@ export default function Admin() {
             ? [0, 1, 2, 3].map((row) => <Skeleton key={row} className="h-24 rounded-2xl" />)
             : stats && (
                 <>
-                  <StatCard icon={Users} label="الأعضاء" value={stats.users} note={`+${stats.newUsers} هذا الأسبوع`} />
+                  <StatCard icon={Users} label="Members" value={stats.users} note={`+${stats.newUsers} this week`} />
                   <StatCard
                     icon={Package}
-                    label="إعلانات نشطة"
+                    label="Active Listings"
                     value={stats.activeListings}
-                    note={`${stats.listings} الكل`}
+                    note={`${stats.listings} total`}
                   />
                   <StatCard
                     icon={CalendarCheck2}
-                    label="كراءات نشطة"
+                    label="Active Bookings"
                     value={stats.activeBookings}
-                    note={`${stats.bookings} من البداية`}
+                    note={`${stats.bookings} since inception`}
                   />
                   <StatCard
                     icon={Flag}
-                    label="بلاغات مفتوحة"
+                    label="Open Reports"
                     value={stats.openReports}
-                    note={stats.openReports ? 'لازم متابعة' : 'كل شي واضح'}
+                    note={stats.openReports ? 'Requires attention' : 'All clear'}
                     highlight={stats.openReports > 0}
                   />
                 </>
@@ -355,7 +355,7 @@ export default function Admin() {
 
       {isStaff && !visibleTabs.length && (
         <div className="mt-6 rounded-2xl border border-line bg-surface px-4 py-6 text-center text-sm text-muted">
-          حسابك كأدمن ما عندو حتى قسم مفعّل. اطلب من صاحب الموقع يعطيك الصلاحيات.
+          Your admin account has no active sections. Please request access from the site owner.
         </div>
       )}
 
@@ -388,8 +388,8 @@ export default function Admin() {
             <EmptyState
               icon={ShieldCheck}
               className="mt-6"
-              title={filter === 'open' ? 'ما فمّاش بلاغات مفتوحة' : 'ما فمّاش شي في العرض هذا'}
-              description="كي الأعضاء يبلّغو على إعلانات، بروفايلات ولا تقييمات، يظهرو هنا."
+              title={filter === 'open' ? 'No Open Reports' : 'No Reports for this Filter'}
+              description="When members report listings, profiles, or reviews, they appear here."
             />
           ) : (
             <div className="mt-4 space-y-3">
@@ -413,14 +413,14 @@ export default function Admin() {
             <input
               value={userQuery}
               onChange={(event) => setUserQuery(event.target.value)}
-              placeholder="قلّب على الأعضاء بالاسم، الإيميل ولا المدينة"
+              placeholder="Search members by name, email, or city"
               className="input-base ps-10"
             />
           </div>
 
           <div className="mt-4 overflow-hidden rounded-3xl border border-line bg-surface">
             {!filteredUsers.length ? (
-              <p className="px-5 py-10 text-center text-sm text-muted">ما فمّاش عضو يطابق البحث.</p>
+              <p className="px-5 py-10 text-center text-sm text-muted">No members match the search.</p>
             ) : (
               filteredUsers.map((member) => (
                 <div
@@ -438,12 +438,12 @@ export default function Admin() {
                       </Link>
                       {(member.role === 'admin' || member.role === 'owner') && (
                         <span className="rounded-full bg-ink px-2 py-0.5 text-[10px] font-semibold text-lime">
-                          {member.role === 'owner' ? 'صاحب الموقع' : 'أدمن'}
+                          {member.role === 'owner' ? 'Site Owner' : 'Admin'}
                         </span>
                       )}
                     </div>
                     <p className="truncate text-[11px] text-muted">
-                      {member.email} · {member.location?.city || 'بلا مدينة'} · انضم{' '}
+                      {member.email} · {member.location?.city || 'No City'} · Joined{' '}
                       {formatDate(member.createdAt, { short: true })}
                     </p>
                   </div>
@@ -451,7 +451,7 @@ export default function Admin() {
                     <p className="font-display text-base font-semibold text-ink">
                       {member.listingCount}
                     </p>
-                    <p>إعلانات</p>
+                    <p>Listings</p>
                   </div>
                 </div>
               ))
@@ -463,8 +463,8 @@ export default function Admin() {
       {activeTab === 'categories' && (
         <section className="mt-6">
           <div className="rounded-2xl border border-line bg-lime-soft/40 px-4 py-3 text-[11px] leading-5 text-ink/70">
-            الأعضاء ينجمو يطلبوا نوع ناقص من فورم الإعلان. كيف تقبل طلب، يزيد في كل اختيارات الأنواع
-            ويوصّل إشعار للعضو؛ كيف ترفض، الكاطالوغ يبقى كيف ما هو.
+            Members can request a missing category type through the listing form. When you approve a request, it adds to all category options
+            and sends a notification to the member; if you reject it, the catalog remains unchanged.
           </div>
 
           <div className="no-scrollbar mt-4 flex gap-2 overflow-x-auto pb-1">
@@ -494,8 +494,8 @@ export default function Admin() {
             <EmptyState
               icon={Sparkles}
               className="mt-6"
-              title={categoryFilter === 'pending' ? 'ما فمّاش طلبات أنواع' : 'ما فمّاش شي في العرض هذا'}
-              description="كي صاحب حاجة يطلب نوع جديد، يظهر هنا للمراجعة."
+              title={categoryFilter === 'pending' ? 'No Category Requests' : 'No Requests for this Filter'}
+              description="When a member requests a new category, it appears here for review."
             />
           ) : (
             <div className="mt-4 space-y-3">
@@ -531,7 +531,7 @@ export default function Admin() {
                         </div>
 
                         <p className="mt-1 text-[11px] text-muted">
-                          طلبه {request.requester?.name || 'عضو ما نعرفوهش'}
+                          Requested by {request.requester?.name || 'Unknown Member'}
                           {request.requester?.email ? ` · ${request.requester.email}` : ''}
                         </p>
 
@@ -543,7 +543,7 @@ export default function Admin() {
 
                         {request.status !== 'pending' && request.reviewedAt && (
                           <p className="mt-2 text-[11px] text-muted">
-                            راجعه {request.reviewer?.name || 'أدمن'} ·{' '}
+                            Reviewed by {request.reviewer?.name || 'Admin'} ·{' '}
                             {formatDate(request.reviewedAt, { short: true })}
                             {request.resolutionNote ? ` · ${request.resolutionNote}` : ''}
                           </p>
@@ -559,7 +559,7 @@ export default function Admin() {
                             disabled={busy === busyKey}
                             onClick={() => actCategory(request, 'approved')}
                           >
-                            اقبل
+                            Approve
                           </Button>
                           <Button
                             size="sm"
@@ -568,7 +568,7 @@ export default function Admin() {
                             disabled={busy === busyKey}
                             onClick={() => actCategory(request, 'rejected')}
                           >
-                            ارفض
+                            Reject
                           </Button>
                         </div>
                       )}
@@ -585,10 +585,10 @@ export default function Admin() {
         <section className="mt-6">
           <div className="flex flex-col gap-3 rounded-2xl border border-line bg-lime-soft/40 px-4 py-3 text-[11px] leading-5 text-ink/70 sm:flex-row sm:items-center sm:justify-between">
             <p>
-              الإيميلات تعاود نفس إشعارات التطبيق وتحترم اختيار كل عضو. النقل الافتراضي يسجّل محلّيًا؛
-              حطّ <code>EMAIL_TRANSPORT=gmail</code> (ولا <code>mailjet</code> / <code>brevo</code> /{' '}
-              <code>resend</code>) مع المفاتيح المناسبة باش يتبعث فعلاً. Gmail يبعث من عنوانك بلا
-              دومين.
+              Emails serve the same notifications as the app and respect each member's preferences. The default transport saves locally;
+              Set <code>EMAIL_TRANSPORT=gmail</code> (or <code>mailjet</code> / <code>brevo</code> /{' '}
+              <code>resend</code>) with the appropriate keys to actually send. Gmail sends from your address without
+              a domain.
             </p>
             <Button
               variant="dark"
@@ -598,7 +598,7 @@ export default function Admin() {
               onClick={testEmail}
             >
               <Mail size={14} />
-              {busy === 'email:test' ? 'نبعثو…' : 'ابعث إيميل تجربة'}
+              {busy === 'email:test' ? 'Sending…' : 'Send Test Email'}
             </Button>
           </div>
 
@@ -612,8 +612,8 @@ export default function Admin() {
             <EmptyState
               icon={Mail}
               className="mt-6"
-              title="ما فمّاش إيميلات للتوّ"
-              description="طلبات الكراء، الرسائل، التقييمات وتحديثات الإشراف يظهرو هنا كي يتبعثو."
+              title="No Emails Yet"
+              description="Rental requests, messages, reviews, and moderation updates appear here when sent."
             />
           ) : (
             <div className="mt-4 overflow-hidden rounded-3xl border border-line bg-surface">
@@ -643,8 +643,8 @@ export default function Admin() {
                     </span>
                   </div>
                   <p className="mt-1 truncate text-[11px] text-muted">
-                    لـ {email.recipientName ? `${email.recipientName} · ` : ''}
-                    {email.to} · عبر {email.provider}
+                    To {email.recipientName ? `${email.recipientName} · ` : ''}
+                    {email.to} · via {email.provider}
                     {email.providerId ? ` · id ${email.providerId.slice(0, 10)}…` : ''}
                   </p>
                   {email.error && <p className="mt-1 text-[11px] text-danger">{email.error}</p>}
@@ -658,8 +658,7 @@ export default function Admin() {
       {activeTab === 'admins' && isOwner && (
         <section className="mt-6">
           <div className="rounded-2xl border border-line bg-lime-soft/40 px-4 py-3 text-[11px] leading-5 text-ink/70">
-            انت صاحب الموقع. انت وحدك تنجم تزيد ولا تحيّد أدمن وتغيّر الأقسام اللي ينجمو
-            يستعملوها. الأدمن ما ينجمش يرقّي روحو ولا يمسّ التاب هذا.
+            As the site owner, you alone can add or remove admins and change the sections they can access. Admins cannot promote themselves or access this tab.
           </div>
 
           <form onSubmit={addAdmin} className="mt-4 flex flex-col gap-2 sm:flex-row">
@@ -667,12 +666,12 @@ export default function Admin() {
               type="email"
               value={adminEmail}
               onChange={(event) => setAdminEmail(event.target.value)}
-              placeholder="member@example.com — لازم يكون عندو حساب للتوّ"
+              placeholder="member@example.com — must have an account first"
               className="input-base flex-1"
             />
             <Button type="submit" variant="dark" disabled={busy === 'admin:add' || !adminEmail.trim()}>
               <UserPlus size={15} />
-              {busy === 'admin:add' ? 'نزيدو…' : 'زيد أدمن'}
+              {busy === 'admin:add' ? 'Adding…' : 'Add Admin'}
             </Button>
           </form>
 
@@ -692,7 +691,7 @@ export default function Admin() {
                           }`}
                         >
                           {isOwnerRow && <Crown size={10} />}
-                          {isOwnerRow ? 'صاحب الموقع' : 'أدمن'}
+                          {isOwnerRow ? 'Site Owner' : 'Admin'}
                         </span>
                       </div>
                       <p className="truncate text-[11px] text-muted">{admin.email}</p>
@@ -705,14 +704,14 @@ export default function Admin() {
                         onClick={() => removeAdmin(admin)}
                       >
                         <Trash2 size={13} />
-                        حيّد
+                        Remove
                       </Button>
                     )}
                   </div>
 
                   {isOwnerRow ? (
                     <p className="mt-3 text-[11px] text-muted">
-                      صلاحيات كاملة على كل الأقسام. الحساب هذا ما ينجمش يتحيّد ولا يتقيّد.
+                      Full permissions on all sections. This account cannot be removed or restricted.
                     </p>
                   ) : (
                     <div className="mt-3 flex flex-wrap gap-1.5">
@@ -789,7 +788,7 @@ function ReportCard({ report, busy, onAct }) {
             {target.image ? (
               <ImageWithFallback
                 src={target.image}
-                alt={target.label || 'الحاجة المبلّغ عليها'}
+                alt={target.label || 'Reported item'}
                 className="h-14 w-14 shrink-0 rounded-xl object-cover"
               />
             ) : (
@@ -803,16 +802,16 @@ function ReportCard({ report, busy, onAct }) {
                   to={target.href}
                   className="line-clamp-1 text-sm font-semibold hover:underline"
                 >
-                  {target.label || 'الحاجة المبلّغ عليها'}
+                  {target.label || 'Reported item'}
                 </Link>
               ) : (
-                <p className="text-sm font-semibold">{target.label || 'الحاجة المبلّغ عليها'}</p>
+                <p className="text-sm font-semibold">{target.label || 'Reported item'}</p>
               )}
               <p className="mt-0.5 line-clamp-2 text-xs leading-5 text-muted">
-                {target.subtitle || 'تفاصيل الحاجة مش متوفرة.'}
+                {target.subtitle || 'Details not available.'}
               </p>
               <p className="mt-1 text-[11px] text-muted">
-                بلّغ عليه {report.reporter?.name || 'عضو'}
+                Reported by {report.reporter?.name || 'Member'}
               </p>
             </div>
           </div>
@@ -824,7 +823,7 @@ function ReportCard({ report, busy, onAct }) {
           )}
 
           {report.resolutionNote && (
-            <p className="mt-2 text-[11px] text-muted">ملاحظة المشرف: {report.resolutionNote}</p>
+            <p className="mt-2 text-[11px] text-muted">Moderator's note: {report.resolutionNote}</p>
           )}
         </div>
 
@@ -842,11 +841,11 @@ function ReportCard({ report, busy, onAct }) {
                       report,
                       'resolved',
                       target.hidden ? 'restore_listing' : 'hide_listing',
-                      target.hidden ? 'الإعلان رجع.' : 'الإعلان تخبّى.'
+                      target.hidden ? 'Listing restored.' : 'Listing hidden.'
                     )
                   }
                 >
-                  {target.hidden ? 'رجّع الإعلان' : 'خبّي الإعلان'}
+                  {target.hidden ? 'Restore Listing' : 'Hide Listing'}
                 </Button>
               )}
 
@@ -857,10 +856,10 @@ function ReportCard({ report, busy, onAct }) {
                   icon={Trash2}
                   loading={busy === `${report.id}:remove_review`}
                   onClick={() =>
-                    onAct(report, 'resolved', 'remove_review', 'التقييم تحيّد.')
+                    onAct(report, 'resolved', 'remove_review', 'Review removed.')
                   }
                 >
-                  حيّد التقييم
+                  Remove Review
                 </Button>
               )}
 
@@ -869,18 +868,18 @@ function ReportCard({ report, busy, onAct }) {
                 size="sm"
                 icon={Check}
                 loading={busy === `${report.id}:resolved`}
-                onClick={() => onAct(report, 'resolved', 'none', 'البلاغ تحلّ.')}
+                onClick={() => onAct(report, 'resolved', 'none', 'Report resolved.')}
               >
-                حلّ البلاغ
+                Resolve Report
               </Button>
               <Button
                 variant="ghost"
                 size="sm"
                 icon={X}
                 loading={busy === `${report.id}:dismissed`}
-                onClick={() => onAct(report, 'dismissed', 'none', 'البلاغ تجاهل.')}
+                onClick={() => onAct(report, 'dismissed', 'none', 'Report dismissed.')}
               >
-                تجاهل
+                Dismiss
               </Button>
             </>
           ) : (
@@ -888,8 +887,8 @@ function ReportCard({ report, busy, onAct }) {
               <p className="font-medium text-ink">{REPORT_STATUS[report.status] || report.status}</p>
               <p className="mt-1">
                 {report.resolvedAt
-                  ? `تسدّ ${formatDate(report.resolvedAt, { short: true })}`
-                  : 'بلا تاريخ حلّ'}
+                  ? `Closed on ${formatDate(report.resolvedAt, { short: true })}`
+                  : 'No resolution date'}
               </p>
               {report.targetType === 'listing' && target.hidden && (
                 <Button
@@ -903,11 +902,11 @@ function ReportCard({ report, busy, onAct }) {
                       report,
                       report.status,
                       'restore_listing',
-                      'الإعلان رجع.'
+                      'Listing restored.'
                     )
                   }
                 >
-                  رجّع الإعلان
+                  Restore Listing
                 </Button>
               )}
             </div>

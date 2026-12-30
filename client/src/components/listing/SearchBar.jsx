@@ -29,12 +29,12 @@ export default function SearchBar({ compact = false, initialQuery = '', initialC
         <input
           value={query}
           onChange={(event) => setQuery(event.target.value)}
-          placeholder="قلّب على حاجة…"
+          placeholder="Search for something…"
           className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-muted/60"
-          aria-label="قلّب على حاجة"
+          aria-label="Search for something"
         />
         <button type="submit" className="text-xs font-semibold text-ink hover:underline">
-          قلّب
+          Search
         </button>
       </form>
     );
@@ -49,14 +49,14 @@ export default function SearchBar({ compact = false, initialQuery = '', initialC
         <Search size={18} className="shrink-0 text-muted" />
         <span className="min-w-0 flex-1">
           <span className="block text-[10px] font-semibold text-muted">
-            شنوّة
+            What
           </span>
           <input
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="كاميرا، خيمة…"
+            placeholder="Camera, Tent…"
             className="w-full bg-transparent text-sm font-medium outline-none placeholder:font-normal placeholder:text-muted/60"
-            aria-label="قلّب على حاجة"
+            aria-label="Search for something"
           />
         </span>
       </label>
@@ -65,15 +65,15 @@ export default function SearchBar({ compact = false, initialQuery = '', initialC
 
       <label className="min-w-0 rounded-2xl px-4 py-2.5 transition hover:bg-bone/60 sm:w-32 sm:py-1.5">
         <span className="block text-[10px] font-semibold text-muted">
-          النوع
+          Category
         </span>
         <select
           value={category}
           onChange={(event) => setCategory(event.target.value)}
           className="w-full cursor-pointer bg-transparent text-sm font-medium outline-none"
-          aria-label="النوع"
+          aria-label="Category"
         >
-          <option value="">كل الحوايج</option>
+          <option value="">All Items</option>
           {categories.map((item) => (
             <option key={item.value} value={item.value}>
               {item.label || item.value}
@@ -88,14 +88,14 @@ export default function SearchBar({ compact = false, initialQuery = '', initialC
         <MapPin size={17} className="shrink-0 text-muted" />
         <span className="min-w-0 flex-1">
           <span className="block text-[10px] font-semibold text-muted">
-            وين
+            Location
           </span>
           <input
             value={city}
             onChange={(event) => setCity(event.target.value)}
-            placeholder="أي مدينة"
+            placeholder="Any city"
             className="w-full bg-transparent text-sm font-medium outline-none placeholder:font-normal placeholder:text-muted/60"
-            aria-label="المدينة"
+            aria-label="City"
           />
         </span>
       </label>
@@ -103,10 +103,10 @@ export default function SearchBar({ compact = false, initialQuery = '', initialC
       <button
         type="submit"
         className="btn btn-primary btn-md h-12 w-full shrink-0 px-5 sm:h-14 sm:w-14 sm:rounded-full sm:p-0"
-        aria-label="قلّب"
+        aria-label="Search"
       >
         <Search size={19} className="hidden sm:block" />
-        <span className="sm:hidden">قلّب</span>
+        <span className="sm:hidden">Search</span>
       </button>
     </form>
   );

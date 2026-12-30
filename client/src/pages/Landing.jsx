@@ -33,18 +33,18 @@ const HERO_PHOTOS = {
 const HOW_IT_WORKS = [
   {
     icon: Search,
-    title: 'لقى اللي تحب',
-    text: 'قلّب حسب النوع والمدينة وسعر النهار. كل إعلان يوضّح شنوّة داخل مع الحاجة.',
+    title: 'Find What You Love',
+    text: 'Browse by type, city, and daily price. Each listing shows what’s included.',
   },
   {
     icon: CalendarDays,
-    title: 'اختار التواريخ',
-    text: 'حدّد الأيام وابعث الطلب. صاحب الحاجة يقبل، والتواريخ تتقفل على اسمك.',
+    title: 'Select Dates',
+    text: 'Specify the days and send a request. The owner confirms, and the dates are reserved in your name.',
   },
   {
     icon: Sparkles,
-    title: 'اخرج وعيش',
-    text: 'تقابلو في بلاصة قريبة، استمتع بالحاجة وردّها وقت ما تكمّل. بلا اشتراكات وبلا تخزين.',
+    title: 'Meet and Enjoy',
+    text: 'Meet in a convenient location, enjoy the item, and return it when you’re done. No subscriptions, no storage.',
   },
 ];
 
@@ -52,9 +52,9 @@ export default function Landing() {
   const { categories } = useCategories();
   const { user } = useAuth();
   useSeo({
-    title: 'HobbyShare تونس — كرّي هوايتك من عند ناس قريبين',
+    title: 'HobbyShare — Rent Your Hobby from People Nearby',
     description:
-      'كرّي كاميرا، بسكليت، ڨيتار، خيمة وأكثر من عند ناس في جربة ومدنين. الدفع كاش وقت التسليم، والسعر بالدينار التونسي.',
+      'Rent cameras, bicycles, guitars, camping gear, and more from people nearby across Europe. Prices are listed in euros.',
     image: HERO_PHOTOS.main,
     jsonLd: websiteJsonLd(),
   });
@@ -94,20 +94,19 @@ export default function Landing() {
           <div className="animate-fade-up">
             <span className="inline-flex items-center gap-2 rounded-full border border-line bg-white/70 px-3 py-1.5 text-[11px] font-semibold text-muted">
               <span className="h-1.5 w-1.5 rounded-full bg-lime-dark" />
-              كراء بين الناس · جربة ومدنين · تونس
+              Peer-to-peer rentals · Across Europe
             </span>
 
             <h1 className="mt-6 max-w-[620px] text-balance font-display text-[clamp(2.6rem,6vw,4.6rem)] font-semibold leading-[1.08]">
-              هوايتك الجاية{' '}
+              Your Next Hobby{' '}
               <span className="relative inline-block whitespace-nowrap">
                 <span className="absolute inset-x-0 bottom-[0.08em] -z-10 h-[0.26em] -rotate-1 rounded-full bg-lime" />
-                تبدأ هنا.
+                Starts Here.
               </span>
             </h1>
 
             <p className="mt-6 max-w-lg text-balance text-[16px] leading-7 text-muted sm:text-[17px]">
-              كرّي كاميرا، ڨيتار، خيمة وأكثر من عند ناس قريبين منك — لنهاية السيمانة، لمشروع ولا
-              للموسم كامل. جرّب أكثر، املُك أقل.
+              Rent a camera, guitar, tent, and more from people near you — for the weekend, a project, or the whole season. Try more, own less.
             </p>
 
             <div className="mt-8 max-w-xl">
@@ -115,7 +114,7 @@ export default function Landing() {
             </div>
 
             <div className="mt-5 flex flex-wrap items-center gap-2">
-              <span className="text-xs font-medium text-muted">الأكثر تقليبًا:</span>
+              <span className="text-xs font-medium text-muted">Most Searched:</span>
               {POPULAR_SEARCHES.map((term) => (
                 <Link
                   key={term}
@@ -128,7 +127,7 @@ export default function Landing() {
             </div>
 
             <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-xs text-muted">
-              {['بلا معلومية اشتراك', 'تسليم من يد ليد', 'تواريخ مرنة'].map((item) => (
+              {['No Subscription Fees', 'In-Person Delivery', 'Flexible Dates'].map((item) => (
                 <span key={item} className="inline-flex items-center gap-1.5">
                   <span className="grid h-4 w-4 place-items-center rounded-full bg-lime-soft">
                     <Check size={10} strokeWidth={3} />
@@ -144,7 +143,7 @@ export default function Landing() {
             <div className="relative -rotate-[1.5deg] overflow-hidden rounded-[2.5rem] border-4 border-white shadow-lift">
               <ImageWithFallback
                 src={HERO_PHOTOS.main}
-                alt="كاميرا متاحة للكراء على HobbyShare"
+                alt="Camera available for rent on HobbyShare"
                 className="aspect-[4/5] w-full object-cover"
                 loading="eager"
                 fetchPriority="high"
@@ -152,11 +151,11 @@ export default function Landing() {
               <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-ink/45 to-transparent" />
               <div className="absolute bottom-4 inset-x-4 flex items-center justify-between text-bone">
                 <div>
-                  <p className="text-[10px] text-bone/70">حوايج للكراء</p>
-                  <p className="font-display text-base font-semibold">كاميرا تصوير</p>
+                  <p className="text-[10px] text-bone/70">Items for Rent</p>
+                  <p className="font-display text-base font-semibold">Camera</p>
                 </div>
                 <span className="rounded-full bg-white/15 px-2.5 py-1 text-[11px] font-medium backdrop-blur">
-                  جربة
+                  Europe
                 </span>
               </div>
             </div>
@@ -164,15 +163,15 @@ export default function Landing() {
             <div className="absolute -bottom-2 -right-4 w-36 rotate-[4deg] overflow-hidden rounded-3xl border-4 border-white shadow-lift sm:w-44">
               <ImageWithFallback
                 src={HERO_PHOTOS.small}
-                alt="ڨيتار متاح للكراء على HobbyShare"
+                alt="Guitar available for rent on HobbyShare"
                 className="aspect-square w-full object-cover"
               />
             </div>
 
             <div className="absolute -left-2 top-16 rounded-2xl border border-line/70 bg-white/95 px-3.5 py-2.5 shadow-lift backdrop-blur animate-fade-up">
-              <p className="text-[10px] text-muted">تسعير واضح</p>
-              <p className="mt-0.5 font-display text-base font-semibold">بالدينار التونسي</p>
-              <p className="mt-0.5 text-[10px] text-muted">تسليم وجهًا لوجه</p>
+              <p className="text-[10px] text-muted">Transparent Pricing</p>
+              <p className="mt-0.5 font-display text-base font-semibold">Prices in euros</p>
+              <p className="mt-0.5 text-[10px] text-muted">Face-to-Face Delivery</p>
             </div>
 
             <div className="absolute bottom-10 left-0 flex items-center gap-2.5 rounded-2xl border border-line/70 bg-white/95 px-3.5 py-2.5 shadow-lift backdrop-blur">
@@ -180,8 +179,8 @@ export default function Landing() {
                 <ShieldCheck size={16} />
               </span>
               <div>
-                <p className="text-[10px] text-muted">موافقة صاحب الحاجة</p>
-                <p className="mt-0.5 text-[11px] font-medium text-ink">التواريخ تتقفل وقت القبول</p>
+                <p className="text-[10px] text-muted">Owner Approval</p>
+                <p className="mt-0.5 text-[11px] font-medium text-ink">Dates are reserved upon approval</p>
               </div>
             </div>
           </div>
@@ -190,14 +189,14 @@ export default function Landing() {
         <div className="container-page relative pb-8">
           <div className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-line bg-white/60 px-5 py-4 text-xs text-muted sm:px-7">
             <span className="inline-flex items-center gap-2 font-medium text-ink">
-              <ShieldCheck size={16} /> سوق كراء مبني على الثقة
+              <ShieldCheck size={16} /> A Trust-Based Rental Market
             </span>
             <span className="hidden h-4 w-px bg-line sm:block" />
-            <span>الطلب يتقبل من صاحب الحاجة</span>
+            <span>Approval required from the item owner</span>
             <span className="hidden h-4 w-px bg-line sm:block" />
-            <span>الأسعار بالدينار التونسي</span>
+            <span>Prices in euros</span>
             <span className="hidden h-4 w-px bg-line sm:block" />
-            <span>جربة، مدنين وباقي تونس</span>
+            <span>Across supported European countries</span>
           </div>
         </div>
       </section>
@@ -206,16 +205,16 @@ export default function Landing() {
       <section className="container-page py-16 lg:py-20">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <span className="eyebrow">قلّب حسب هوايتك</span>
+            <span className="eyebrow">Browse by Hobby</span>
             <h2 className="mt-2 font-display text-3xl font-semibold sm:text-4xl">
-              لكل هواية حاجة.
+              Every Hobby Needs Something.
             </h2>
           </div>
           <Link
             to="/explore"
             className="inline-flex items-center gap-1.5 text-sm font-semibold underline-offset-4 hover:underline"
           >
-            شوف كل الحوايج <ArrowUpLeft size={15} />
+            View All Items <ArrowUpLeft size={15} />
           </Link>
         </div>
 
@@ -244,16 +243,16 @@ export default function Landing() {
       <section className="container-page pb-16 lg:pb-20">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <span className="eyebrow">مختارة هذا السيمانة</span>
+            <span className="eyebrow">Featured This Week</span>
             <h2 className="mt-2 font-display text-3xl font-semibold sm:text-4xl">
-              حوايج مختارة.
+              Curated Items.
             </h2>
           </div>
           <Link
             to="/explore"
             className="inline-flex items-center gap-1.5 text-sm font-semibold underline-offset-4 hover:underline"
           >
-            شوف الكل <ArrowLeft size={15} />
+            View All <ArrowLeft size={15} />
           </Link>
         </div>
 
@@ -261,7 +260,7 @@ export default function Landing() {
           <div className="mt-8 flex flex-col items-start justify-between gap-4 rounded-3xl border border-danger/20 bg-danger-soft/50 px-6 py-5 sm:flex-row sm:items-center">
             <p className="text-sm text-danger">{error}</p>
             <button type="button" onClick={() => setReloadKey((key) => key + 1)} className="btn btn-outline btn-sm">
-              عاود المحاولة
+              Try Again
             </button>
           </div>
         ) : loading ? (
@@ -285,12 +284,12 @@ export default function Landing() {
       <section id="how-it-works" className="scroll-mt-24 bg-ink py-20 text-bone lg:py-24">
         <div className="container-page">
           <div className="max-w-2xl">
-            <span className="eyebrow text-bone/50">كيفاش يخدم HobbyShare</span>
+            <span className="eyebrow text-bone/50">How HobbyShare Works</span>
             <h2 className="mt-3 text-balance font-display text-3xl font-semibold sm:text-5xl">
-              ثلاث خطوات من الفضول لخطة السبت.
+              Three Steps from Curiosity to Saturday Plan.
             </h2>
             <p className="mt-4 max-w-lg text-sm leading-6 text-bone/60">
-              بلا تطبيقات تتسجّل وبلا معلوميات. غير كلام مع صاحب الحاجة وتسليم في بلاصة قريبة.
+              No apps to install, no personal info required. Just chat with the item owner and arrange a meet-up.
             </p>
           </div>
 
@@ -321,16 +320,16 @@ export default function Landing() {
       <section className="container-page py-16 lg:py-20">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <span className="eyebrow">جديد على الرف</span>
+            <span className="eyebrow">New on the Shelf</span>
             <h2 className="mt-2 font-display text-3xl font-semibold sm:text-4xl">
-              زادو هنا.
+              Recently Added.
             </h2>
           </div>
           <Link
             to="/explore?sort=newest"
             className="inline-flex items-center gap-1.5 text-sm font-semibold underline-offset-4 hover:underline"
           >
-            شوف الجديد <ArrowLeft size={15} />
+            See What's New <ArrowLeft size={15} />
           </Link>
         </div>
 
@@ -353,11 +352,10 @@ export default function Landing() {
       <section className="container-page pb-16 lg:pb-24">
         <div className="grid gap-4 lg:grid-cols-2">
           <div className="rounded-4xl border border-line bg-surface p-7 sm:p-9">
-            <span className="eyebrow">للمستأجرين</span>
-            <h3 className="mt-3 font-display text-3xl font-semibold">جرّب قبل ما تشري.</h3>
+            <span className="eyebrow">For Renters</span>
+            <h3 className="mt-3 font-display text-3xl font-semibold">Try Before You Buy.</h3>
             <p className="mt-3 max-w-md text-sm leading-6 text-muted">
-              جرّب هواية جديدة بلا ما تخلّص برشة فلوس في حوايج غالية. كرّي بالضبط اللي تحتاجه، في
-              الوقت اللي تحتاجه.
+              Experiment with a new hobby without spending a lot on expensive gear. Rent exactly what you need, when you need it.
             </p>
             <ul className="mt-6 space-y-3">
               {BENEFITS.renters.map((benefit) => (
@@ -370,19 +368,18 @@ export default function Landing() {
               ))}
             </ul>
             <Link to="/explore" className={buttonClass('dark', 'md', 'mt-7')}>
-              شوف الحوايج <ArrowLeft size={16} />
+              View Items <ArrowLeft size={16} />
             </Link>
           </div>
 
           <div className="relative overflow-hidden rounded-4xl bg-lime p-7 text-ink sm:p-9">
             <div className="pointer-events-none absolute -left-16 -top-16 h-48 w-48 rounded-full bg-white/30 blur-2xl" />
-            <span className="eyebrow text-ink/60">لأصحاب الحوايج</span>
+            <span className="eyebrow text-ink/60">For Item Owners</span>
             <h3 className="mt-3 font-display text-3xl font-semibold">
-              خلّي حوايجك تخلّص على روحها.
+              Let Your Items Earn for You.
             </h3>
             <p className="mt-3 max-w-md text-sm leading-6 text-ink/70">
-              الكاميرا، الخيمة ولا الآلة اللي راقدة في الدار تنجم تعاون واحد آخر يبدا هواية — وتدخّل
-              لك فلوس بين الاستعمالات.
+              Your camera, tent, or unused equipment can help someone start a hobby — and earn you money in between uses.
             </p>
             <ul className="mt-6 space-y-3">
               {BENEFITS.owners.map((benefit) => (
@@ -395,7 +392,7 @@ export default function Landing() {
               ))}
             </ul>
             <Link to={user ? '/create-listing' : '/signup'} className={buttonClass('dark', 'md', 'mt-7')}>
-              كرّي حوايجك <ArrowLeft size={16} />
+              List Your Items <ArrowLeft size={16} />
             </Link>
           </div>
         </div>
@@ -405,13 +402,13 @@ export default function Landing() {
       <section className="container-page pb-16 lg:pb-24">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <span className="eyebrow">كيفاش يشدّ بعضه</span>
+            <span className="eyebrow">How It Works</span>
             <h2 className="mt-2 font-display text-3xl font-semibold sm:text-4xl">
-              مبني على تسليم حقيقي.
+              Based on Real Deliveries.
             </h2>
           </div>
           <p className="max-w-sm text-xs leading-5 text-muted">
-            قواعد السوق اللي تحمي الطرفين في كل كراء.
+            Market rules that protect both parties in every rental.
           </p>
         </div>
 
@@ -419,18 +416,18 @@ export default function Landing() {
           {[
             {
               icon: Search,
-              title: 'محلي بالطبيعة',
-              body: 'قلّب حسب المدينة، شوف الحاجة وقت التسليم واتّفق على التفاصيل مباشرة مع صاحبها.',
+              title: 'Local by Nature',
+              body: 'Browse by city, see item availability, and discuss details directly with the owner.',
             },
             {
               icon: CalendarDays,
-              title: 'تواريخ تتحفظ',
-              body: 'كل نهار كراء محسوب، الحجوزات المقبولة تقفل الروزنامة، والطلبات المتعارضة تترفض وحدها.',
+              title: 'Reserved Dates',
+              body: 'Each rental day is accounted for, accepted bookings block the calendar, and conflicting requests are automatically declined.',
             },
             {
               icon: ShieldCheck,
-              title: 'محاسبة بالعادة',
-              body: 'التقييم يتفتح غير بعد كراء مكمّل، والمحتوى المبلّغ عليه يشوفه إنسان مع سبب وإمكانية اعتراض.',
+              title: 'Customary Accounting',
+              body: 'Ratings are unlocked only after a complete rental, and reported content is reviewed by a person with a valid reason and the option to contest.',
             },
           ].map((card) => (
             <div key={card.title} className="flex flex-col rounded-3xl border border-line bg-surface p-6">
@@ -446,19 +443,19 @@ export default function Landing() {
       <section className="container-page pb-16 lg:pb-24">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="max-w-xl">
-            <span className="eyebrow">أدلّة الكراء</span>
+            <span className="eyebrow">Rental Guides</span>
             <h2 className="mt-2 font-display text-3xl font-semibold sm:text-4xl">
-              اقرى قبل ما تكرّي.
+              Read Before You Rent.
             </h2>
             <p className="mt-3 text-sm leading-6 text-muted">
-              نصائح عملية للتسليم، الدفع كاش، العناية بالحوايج والاختيار بين الشراء والكراء.
+              Practical tips on delivery, cash payment, item care, and choosing between buying and renting.
             </p>
           </div>
           <Link
             to="/guides"
             className="inline-flex items-center gap-1.5 text-sm font-semibold underline-offset-4 hover:underline"
           >
-            كل الأدلّة <ArrowLeft size={15} />
+            All Guides <ArrowLeft size={15} />
           </Link>
         </div>
 
@@ -478,7 +475,7 @@ export default function Landing() {
               <p className="mt-2 flex-1 text-[13px] leading-6 text-muted">{guide.description}</p>
               <div className="mt-4 flex items-center justify-between border-t border-line/70 pt-3 text-[11px] text-muted">
                 <span className="inline-flex items-center gap-1">
-                  <Clock size={12} /> {guide.readMinutes} دقايق قراية
+                  <Clock size={12} /> {guide.readMinutes} minutes read
                 </span>
                 <ArrowLeft size={14} className="transition group-hover:-translate-x-0.5" />
               </div>
@@ -498,23 +495,23 @@ export default function Landing() {
           <div className="pointer-events-none absolute -left-20 -top-24 h-72 w-72 rounded-full bg-lime/20 blur-3xl" />
           <div className="relative flex flex-col items-start justify-between gap-8 lg:flex-row lg:items-end">
             <div className="max-w-2xl">
-              <span className="eyebrow text-bone/50">واجد وقت ما تحب</span>
+              <span className="eyebrow text-bone/50">Available Anytime</span>
               <h2 className="mt-3 text-balance font-display text-4xl font-semibold sm:text-5xl">
-                الخزانة عامرة. هوايتك الجاية ناقصة.
+                Your Closet is Full. Your Next Hobby is Missing.
               </h2>
               <p className="mt-4 max-w-lg text-sm leading-6 text-bone/60">
-                شوف اللي موجود قريب منك اليوم، ولا حوّل الحوايج اللي عندك لإعلان كراء جديد.
+                Check what's available near you today, or turn your unused items into a new rental listing.
               </p>
             </div>
             <div className="flex flex-wrap gap-3">
               <Link to="/explore" className={buttonClass('primary', 'lg')}>
-                شوف الحوايج <ArrowLeft size={17} />
+                View Items <ArrowLeft size={17} />
               </Link>
               <Link
                 to={user ? '/create-listing' : '/signup'}
                 className="btn btn-lg border border-white/20 text-bone transition hover:bg-white/10"
               >
-                كرّي حوايجك
+                List Your Items
               </Link>
             </div>
           </div>
@@ -529,19 +526,18 @@ function LaunchNotice() {
     <div className="mt-8 flex flex-col items-start justify-between gap-5 rounded-3xl border border-line bg-surface px-6 py-7 sm:flex-row sm:items-center">
       <div className="max-w-xl">
         <p className="font-display text-lg font-semibold">
-          ما فمّاش إعلانات منشورة توّا.
+          No listings published yet.
         </p>
         <p className="mt-1 text-sm leading-6 text-muted">
-          نبداو بحوايج حقيقية من جربة ومدنين. إذا عندك كاميرا، ڨيتار، خيمة ولا تجهيزات
-          راقدة، اعمل حساب وانشر أول إعلان مجانًا.
+          Be the first to share hobby gear in your area. If you have a camera, guitar, tent, or unused equipment, create an account and publish your first listing for free.
         </p>
       </div>
       <div className="flex shrink-0 flex-wrap gap-2">
         <Link to="/signup" className={buttonClass('dark', 'sm')}>
-          انشر إعلان
+          Publish a Listing
         </Link>
         <Link to="/guides" className={buttonClass('outline', 'sm')}>
-          أدلّة الكراء
+          Rental Guides
         </Link>
       </div>
     </div>

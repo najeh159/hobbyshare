@@ -7,21 +7,21 @@ import {
   findCountry,
 } from '../constants.js';
 import { parseDateOnly } from '../utils/dates.js';
-// Keep fallback validation messages in Derja even when a field is missing or
-// malformed before a schema-specific message applies.
+// Keep fallback validation messages readable in English even when a field is
+// missing or malformed before a schema-specific message applies.
 z.config({
   customError: (issue) => {
     switch (issue.code) {
       case 'invalid_type':
-        return issue.input === undefined ? 'هذا الخانة لازم.' : 'نوع القيمة هذا ما صحيحش.';
+        return issue.input === undefined ? 'This field is required.' : 'Invalid value type.';
       case 'too_small':
-        return 'القيمة قصيرة برشة.';
+        return 'Value is too short.';
       case 'too_big':
-        return 'القيمة كبيرة برشة.';
+        return 'Value is too large.';
       case 'invalid_format':
-        return 'الصيغة هذا ما صحيحش.';
+        return 'Invalid format.';
       case 'invalid_value':
-        return 'اختار قيمة من اللائحة.';
+        return 'Select a value from the list.';
       default:
         return undefined;
     }
@@ -30,19 +30,19 @@ z.config({
 
 const dateOnly = z
   .string()
-  .regex(/^\d{4}-\d{2}-\d{2}$/, 'استعمل صيغة YYYY-MM-DD للتواريخ.')
+  .regex(/^\d{4}-\d{2}-\d{2}$/, 'Use the format YYYY-MM-DD for dates.')
   .refine(
     (value) => parseDateOnly(value) !== null,
-    'تاريخ الرزنامة هذا ما صحيحش.'
+    'Invalid calendar date.'
   );
   
 const countryCode = z
   .string()
   .trim()
-  .refine((value) => Boolean(findCountry(value)), 'اختار بلد مدعوم.');
+  .refine((value) => Boolean(findCountry(value)), 'Select a supported country.');
 
 const location = z.object({
-  city: z.string().trim().min(2, 'اكتب المدينة.').max(60),
+  city: z.string().trim().min(2, 'Enter the city.').max(60),
   countryCode,
 });
 
@@ -52,33 +52,33 @@ const image = z
   .max(600)
   .refine(
     (value) => value.startsWith('/uploads/') || /^https?:\/\//.test(value),
-    'رابط صورة واحد ما صحيحش.'
+    'Invalid image URL.'
   );
 
 export const registerSchema = z.object({
-  name: z.string().trim().min(2, 'اكتب اسمك.').max(60),
-  email: z.string().trim().toLowerCase().email('اكتب إيميل صحيح.'),
-  password: z.string().min(8, 'استعمل 8 حروف على الأقل.').max(72),
+  name: z.string().trim().min(2, 'Enter your name.').max(60),
+  email: z.string().trim().toLowerCase().email('Enter a valid email.'),
+  password: z.string().min(8, 'Use at least 8 characters.').max(72),
   location,
   phone: z.string().trim().max(30).optional().default(''),
 });
 
 export const loginSchema = z.object({
-  email: z.string().trim().toLowerCase().email('اكتب إيميل صحيح.'),
-  password: z.string().min(1, 'اكتب كلمة السر.').max(72),
+  email: z.string().trim().toLowerCase().email('Enter a valid email.'),
+  password: z.string().min(1, 'Enter your password.').max(72),
 });
 
 export const verifyEmailSchema = z.object({
-  token: z.string().trim().min(20, 'رابط التأكيد هذا ما صحيحش.').max(200),
+  token: z.string().trim().min(20, 'Invalid confirmation link.').max(200),
 });
 
 export const forgotPasswordSchema = z.object({
-  email: z.string().trim().toLowerCase().email('اكتب إيميل صحيح.'),
+  email: z.string().trim().toLowerCase().email('Enter a valid email.'),
 });
 
 export const resetPasswordSchema = z.object({
-  token: z.string().trim().min(20, 'رابط تجديد كلمة السر هذا ما صحيحش.').max(200),
-  password: z.string().min(8, 'استعمل 8 حروف على الأقل.').max(72),
+  token: z.string().trim().min(20, 'Invalid password reset link.').max(200),
+  password: z.string().min(8, 'Use at least 8 characters.').max(72),
 });
 
 export const updateProfileSchema = z.object({
@@ -92,21 +92,21 @@ export const updateProfileSchema = z.object({
 });
 
 export const createListingSchema = z.object({
-  title: z.string().trim().min(4, 'عطي الحاجة عنوان.').max(100),
+  title: z.string().trim().min(4, 'Give the item a title.').max(100),
   description: z
     .string()
     .trim()
-    .min(20, 'وصف الحاجة في 20 حرف على الأقل.')
+    .min(20, 'Describe the item in at least 20 characters.')
     .max(2000),
-  category: z.string().trim().min(2, 'اختار نوع.').max(40, 'اسم النوع 40 حرف كحد أقصى.'),
+  category: z.string().trim().min(2, 'Select a category.').max(40, 'Category name can be up to 40 characters long.'),
   dailyPrice: z.coerce
-    .number({ invalid_type_error: 'اكتب سعر النهار.' })
-    .positive('سعر النهار لازم يكون أكبر من صفر.')
+    .number({ invalid_type_error: 'Enter a daily price.' })
+    .positive('Daily price must be greater than zero.')
     .max(100000),
-  currency: z.enum(CURRENCY_CODES, { message: 'اختار العملة.' }),
-  images: z.array(image).min(1, 'زيد صورة على الأقل.').max(6, 'زيد 6 تصاور كحد أقصى.'),
+  currency: z.enum(CURRENCY_CODES, { message: 'Select a currency.' }),
+  images: z.array(image).min(1, 'Add at least one image.').max(6, 'You can upload up to 6 images.'),
   location,
-  condition: z.enum(CONDITIONS, { message: 'اختار حالة الحاجة.' }),
+  condition: z.enum(CONDITIONS, { message: 'Select the item condition.' }),
   availability: z.object({
     from: dateOnly,
     to: dateOnly,
@@ -116,17 +116,17 @@ export const createListingSchema = z.object({
 export const updateListingSchema = createListingSchema.partial();
 
 export const categoryRequestSchema = z.object({
-  name: z.string().trim().min(2, 'عطي النوع اسم.').max(40, 'اسم النوع 40 حرف كحد أقصى.'),
-  note: z.string().trim().max(300, 'خلّي الملاحظة تحت 300 حرف.').optional().default(''),
+  name: z.string().trim().min(2, 'Give the category a name.').max(40, 'Category name can be up to 40 characters long.'),
+  note: z.string().trim().max(300, 'Keep the note under 300 characters.').optional().default(''),
 });
 
 export const categoryRequestReviewSchema = z.object({
-  status: z.enum(['approved', 'rejected'], { message: 'اختار تقبل ولا ترفض.' }),
-  note: z.string().trim().max(300, 'خلّي الملاحظة تحت 300 حرف.').optional().default(''),
+  status: z.enum(['approved', 'rejected'], { message: 'Select approve or reject.' }),
+  note: z.string().trim().max(300, 'Keep the note under 300 characters.').optional().default(''),
 });
 
 export const createBookingSchema = z.object({
-  listingId: z.string().min(1, 'اختار حاجة.'),
+  listingId: z.string().min(1, 'Select an item.'),
   startDate: dateOnly,
   endDate: dateOnly,
 });
@@ -134,7 +134,7 @@ export const createBookingSchema = z.object({
 export const createReviewSchema = z.object({
   bookingId: z.string().min(1),
   rating: z.coerce.number().int().min(1).max(5),
-  comment: z.string().trim().min(4, 'اكتب كلمة ولا زوز.').max(600),
+  comment: z.string().trim().min(4, 'Write a comment.').max(600),
 });
 
 export const handoverItemSchema = z.object({
@@ -143,7 +143,7 @@ export const handoverItemSchema = z.object({
 });
 
 export const pushSubscribeSchema = z.object({
-  endpoint: z.string().trim().url('اشتراك الإشعارات هذا ما صحيحش.').max(1000),
+  endpoint: z.string().trim().url('Invalid notification subscription.').max(1000),
   keys: z.object({
     p256dh: z.string().trim().min(10).max(200),
     auth: z.string().trim().min(4).max(100),
@@ -151,7 +151,7 @@ export const pushSubscribeSchema = z.object({
 });
 
 export const pushUnsubscribeSchema = z.object({
-  endpoint: z.string().trim().url('اشتراك الإشعارات هذا ما صحيحش.').max(1000),
+  endpoint: z.string().trim().url('Invalid notification subscription.').max(1000),
 });
 
 export const blockedDatesSchema = z.object({
@@ -164,11 +164,11 @@ export const blockedDatesSchema = z.object({
           note: z.string().trim().max(120).optional().default(''),
         })
         .refine((range) => range.endDate >= range.startDate, {
-          message: 'تاريخ نهاية السدّ لازم يكون نفس تاريخ البداية ولا بعدها.',
+          message: 'End date must be the same as or after the start date.',
           path: ['endDate'],
         })
     )
-    .max(60, 'تنجم تسدّ 60 فترة كحد أقصى في المرة.'),
+    .max(60, 'You can block up to 60 periods at a time.'),
 });
 
 export const listingStatusSchema = z.object({
@@ -176,13 +176,13 @@ export const listingStatusSchema = z.object({
 });
 
 export const messageSchema = z.object({
-  body: z.string().trim().min(1, 'اكتب رسالة.').max(2000, 'خلّي الرسالة تحت 2000 حرف.'),
+  body: z.string().trim().min(1, 'Enter a message.').max(2000, 'Keep the message under 2000 characters.'),
 });
 
 export const reportSchema = z.object({
   targetType: z.enum(REPORT_TARGET_TYPES),
-  targetId: z.string().min(1, 'اختار شنوّة تبلّغ عليه.'),
-  reason: z.enum(REPORT_REASONS, { message: 'اختار سبب.' }),
+  targetId: z.string().min(1, 'Select what you are reporting.'),
+  reason: z.enum(REPORT_REASONS, { message: 'Select a reason.' }),
   details: z.string().trim().max(600).optional().default(''),
 });
 
@@ -203,7 +203,7 @@ const adminPermissionsSchema = z
   .partial();
 
 export const adminGrantSchema = z.object({
-  email: z.string().trim().toLowerCase().email('اكتب إيميل العضو.'),
+  email: z.string().trim().toLowerCase().email('Enter the member\'s email.'),
   permissions: adminPermissionsSchema.optional(),
 });
 

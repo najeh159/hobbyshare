@@ -1,8 +1,8 @@
 import { useEffect } from 'react';
 
-const DEFAULT_TITLE = 'HobbyShare — كرّي حوايج الهوايات من ناس قريبين منك';
+const DEFAULT_TITLE = 'HobbyShare — Rent hobby stuff from people near you';
 const DEFAULT_DESCRIPTION =
-  'كرّي سكيت، كاميرات، ڨيتارات، حوايج التخييم وأكثر من ناس قريبين منك. هوايتك الجاية تبدا من هنا.';
+  'Rent skates, cameras, guitars, camping gear and more from people nearby. Your next hobby starts here.';
 const JSON_LD_ID = 'hs-page-jsonld';
 
 function ensureMeta(attr, key) {
@@ -61,7 +61,7 @@ export function useSeo({
 
     ensureMeta('property', 'og:site_name').content = 'HobbyShare';
     ensureMeta('property', 'og:locale').content =
-      document.documentElement.lang === 'fr' ? 'fr_FR' : 'ar_TN';
+      document.documentElement.lang === 'fr' ? 'fr_FR' : 'en_US';
     ensureMeta('property', 'og:type').content = type;
     ensureMeta('property', 'og:title').content = title;
     ensureMeta('property', 'og:description').content = description;
@@ -112,11 +112,11 @@ export function websiteJsonLd() {
         '@type': 'WebSite',
         '@id': `${origin}/#website`,
         name: 'HobbyShare',
-        alternateName: 'HobbyShare تونس',
+        alternateName: 'HobbyShare Europe',
         url: origin,
-        inLanguage: 'ar',
+        inLanguage: 'en',
         description:
-          'منصّة تونسية لكراء حوايج الهوايات بين الناس — سكيت، كاميرات، ڨيتارات، خيام وأكثر، بالدينار التونسي.',
+          'A marketplace for renting hobby gear between people across supported European countries, with listing prices in euros.',
         potentialAction: {
           '@type': 'SearchAction',
           target: {
@@ -132,12 +132,12 @@ export function websiteJsonLd() {
         name: 'HobbyShare',
         url: origin,
         logo: `${origin}/icon-512.png`,
-        areaServed: { '@type': 'Country', name: 'Tunisia' },
+        areaServed: { '@type': 'Place', name: 'Supported European countries' },
         contactPoint: {
           '@type': 'ContactPoint',
           email: 'najehzayoud573@gmail.com',
           contactType: 'customer support',
-          availableLanguage: ['ar', 'fr'],
+          availableLanguage: ['en'],
         },
       },
     ],
@@ -155,7 +155,7 @@ export function guideJsonLd(guide) {
         '@type': 'Article',
         headline: guide.title,
         description: guide.description,
-        inLanguage: 'ar',
+        inLanguage: 'en',
         url,
         mainEntityOfPage: { '@type': 'WebPage', '@id': url },
         datePublished: guide.updated,
@@ -172,8 +172,8 @@ export function guideJsonLd(guide) {
       {
         '@type': 'BreadcrumbList',
         itemListElement: [
-          { '@type': 'ListItem', position: 1, name: 'الرئيسية', item: origin },
-          { '@type': 'ListItem', position: 2, name: 'أدلّة الكراء', item: `${origin}/guides` },
+          { '@type': 'ListItem', position: 1, name: 'Home', item: origin },
+          { '@type': 'ListItem', position: 2, name: 'Rental Guides', item: `${origin}/guides` },
           { '@type': 'ListItem', position: 3, name: guide.title, item: url },
         ],
       },
@@ -222,7 +222,7 @@ export function listingJsonLd(listing) {
             price: listing.dailyPrice,
             priceCurrency: listing.currency,
             unitCode: 'DAY',
-            unitText: 'يوم',
+            unitText: 'Day',
           },
         },
         ...(listing.location?.city
@@ -237,8 +237,8 @@ export function listingJsonLd(listing) {
       {
         '@type': 'BreadcrumbList',
         itemListElement: [
-          { '@type': 'ListItem', position: 1, name: 'الرئيسية', item: origin },
-          { '@type': 'ListItem', position: 2, name: 'استكشاف', item: `${origin}/explore` },
+          { '@type': 'ListItem', position: 1, name: 'Home', item: origin },
+          { '@type': 'ListItem', position: 2, name: 'Explore', item: `${origin}/explore` },
           { '@type': 'ListItem', position: 3, name: listing.title, item: url },
         ],
       },

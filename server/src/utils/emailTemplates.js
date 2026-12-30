@@ -21,7 +21,7 @@ function escapeHtml(value) {
  */
 export function renderNotificationEmail({ recipientName = '', title, body = '', link = '' }) {
   const firstName = recipientName.trim().split(/\s+/)[0] || '';
-  const greeting = firstName ? `أهلا ${firstName},` : 'أهلا,';
+  const greeting = firstName ? `Hello ${firstName},` : 'Hello,';
   const url = absoluteAppUrl(link || '/notifications');
   const settingsUrl = absoluteAppUrl('/dashboard?tab=settings');
   const privacyUrl = absoluteAppUrl('/privacy');
@@ -40,22 +40,22 @@ export function renderNotificationEmail({ recipientName = '', title, body = '', 
     title,
     body,
     '',
-    `افتح HobbyShare: ${url}`,
+    `Open HobbyShare: ${url}`,
     '',
-    'وصلك هذا حيت إشعارات الإيميل مفعّلة في حسابك على HobbyShare.',
-    `طفّيهم: ${settingsUrl}`,
+    'You received this because email notifications are enabled on your HobbyShare account.',
+    `Disable them: ${settingsUrl}`,
   ]
     .filter((line, index, lines) => !(line === '' && lines[index - 1] === ''))
     .join('\n');
 
   const html = `<!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>${safeTitle}</title>
   </head>
-  <body dir="rtl" style="margin:0;padding:0;background:#f4f1ea;color:#161616;font-family:'Segoe UI',Tahoma,Arial,sans-serif;">
+  <body style="margin:0;padding:0;background:#f4f1ea;color:#161616;font-family:'Segoe UI',Tahoma,Arial,sans-serif;">
     <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f4f1ea;padding:32px 16px;">
       <tr>
         <td align="center">
@@ -73,7 +73,7 @@ export function renderNotificationEmail({ recipientName = '', title, body = '', 
                 <h1 style="margin:0 0 12px;font-size:22px;line-height:30px;letter-spacing:-0.02em;">${safeTitle}</h1>
                 <p style="margin:0 0 24px;font-size:14px;line-height:22px;color:#4b4842;">${safeBody}</p>
                 <a href="${safeUrl}" style="display:inline-block;background:#161616;color:#f4f1ea;text-decoration:none;font-size:13px;font-weight:600;padding:12px 20px;border-radius:999px;">
-                  افتح HobbyShare
+                  Open HobbyShare
                 </a>
               </td>
             </tr>
@@ -81,13 +81,13 @@ export function renderNotificationEmail({ recipientName = '', title, body = '', 
               <td style="padding:28px 32px 32px;">
                 <div style="border-top:1px solid #ece7dd;padding-top:18px;">
                   <p style="margin:0;font-size:11px;line-height:18px;color:#8a857b;">
-                    وصلك هذا حيت إشعارات الإيميل مفعّلة في حسابك على HobbyShare.
-                    <a href="${safeSettingsUrl}" style="color:#4b4842;">طفّيهم</a> من إعدادات البروفايل.
+                    You received this because email notifications are enabled on your HobbyShare account.
+                    <a href="${safeSettingsUrl}" style="color:#4b4842;">Disable them</a> in your profile settings.
                   </p>
                   <p style="margin:8px 0 0;font-size:11px;line-height:18px;color:#8a857b;">
-                    <a href="${safePrivacyUrl}" style="color:#6f6b63;">سياسة الخصوصية</a>
+                    <a href="${safePrivacyUrl}" style="color:#6f6b63;">Privacy Policy</a>
                     ·
-                    <a href="${safeTermsUrl}" style="color:#6f6b63;">شروط الاستعمال</a>
+                    <a href="${safeTermsUrl}" style="color:#6f6b63;">Terms of Service</a>
                   </p>
                 </div>
               </td>
@@ -117,7 +117,7 @@ export function renderActionEmail({
   footnote = '',
 }) {
   const firstName = recipientName.trim().split(/\s+/)[0] || '';
-  const greeting = firstName ? `أهلا ${firstName},` : 'أهلا,';
+  const greeting = firstName ? `Hello ${firstName},` : 'Hello,';
   const safeTitle = escapeHtml(title);
   const safeIntro = escapeHtml(intro);
   const safeLabel = escapeHtml(actionLabel);
@@ -136,19 +136,19 @@ export function renderActionEmail({
     expiryText,
     footnote,
     '',
-    'إذا ما طلبتش هذا، تنجم تتجاهل الإيميل.',
+    'If you didn’t request this, you can ignore this email.',
   ]
     .filter(Boolean)
     .join('\n');
 
   const html = `<!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>${safeTitle}</title>
   </head>
-  <body dir="rtl" style="margin:0;padding:0;background:#f4f1ea;color:#161616;font-family:'Segoe UI',Tahoma,Arial,sans-serif;">
+  <body style="margin:0;padding:0;background:#f4f1ea;color:#161616;font-family:'Segoe UI',Tahoma,Arial,sans-serif;">
     <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f4f1ea;padding:32px 16px;">
       <tr>
         <td align="center">
@@ -175,10 +175,10 @@ export function renderActionEmail({
               <td style="padding:28px 32px 32px;">
                 <div style="border-top:1px solid #ece7dd;padding-top:18px;">
                   <p style="margin:0;font-size:11px;line-height:18px;color:#8a857b;">
-                    ${safeFootnote || 'هذا إيميل حساب معاملاتي من HobbyShare.'}
+                    ${safeFootnote || 'This is a transactional email from HobbyShare regarding your account.'}
                   </p>
                   <p style="margin:8px 0 0;font-size:11px;line-height:18px;color:#8a857b;">
-                    إذا ما طلبتش هذا، تنجم تتجاهلو بلا مشكل.
+                    If you didn’t request this, you can ignore this email without any problem.
                   </p>
                 </div>
               </td>

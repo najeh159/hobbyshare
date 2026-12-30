@@ -35,18 +35,18 @@ export default function EditListing() {
     };
   }, [id]);
 
-  if (loading) return <PageLoader label="نحمّلو في إعلانك…" />;
+  if (loading) return <PageLoader label="Loading your listing..." />;
 
   if (error || !listing) {
     return (
       <div className="container-page py-16">
         <EmptyState
           icon={Wrench}
-          title="الإعلان ما لقيناهش"
-          description={error || 'يمكن الإعلان هذا تحيّد.'}
+          title="Listing Not Found"
+          description={error || 'This listing may have been removed.'}
           action={
             <Link to="/dashboard?tab=listings" className={buttonClass('dark', 'md')}>
-              رجّع لإعلاناتي
+              Back to My Listings
             </Link>
           }
         />
@@ -59,15 +59,15 @@ export default function EditListing() {
       <div className="container-page py-16">
         <EmptyState
           icon={LockKeyhole}
-          title="الإعلان هذا متاع حد آخر"
-          description="تنجم تعدّل غير الإعلانات اللي عملتها انتَ."
+          title="This listing belongs to someone else"
+          description="You can only edit listings that you own."
           action={
             <div className="flex flex-wrap justify-center gap-2">
               <Link to={`/item/${listing.id}`} className={buttonClass('dark', 'md')}>
-                شوف الإعلان
+                View Listing
               </Link>
               <Link to="/dashboard?tab=listings" className={buttonClass('outline', 'md')}>
-                إعلاناتي
+                My Listings
               </Link>
             </div>
           }
@@ -82,16 +82,16 @@ export default function EditListing() {
         to={`/item/${listing.id}`}
         className="inline-flex items-center gap-2 text-xs font-medium text-muted transition hover:text-ink"
       >
-        <ArrowRight size={14} /> رجّع للإعلان
+        <ArrowRight size={14} /> Back to Listing
       </Link>
 
       <div className="mt-5 max-w-2xl">
-        <span className="eyebrow">عدّل الإعلان</span>
+        <span className="eyebrow">Edit Listing</span>
         <h1 className="mt-2 text-balance font-display text-4xl font-semibold tracking-[-0.04em] sm:text-5xl">
-          بدّل «{listing.title}».
+          Update "{listing.title}".
         </h1>
         <p className="mt-3 text-sm leading-6 text-muted">
-          عدّل التصاور، الوصف، السعر ولا التوفر. التبديلات تظهر دغيا.
+          Update the photos, description, price, or availability. Changes will be reflected immediately.
         </p>
       </div>
 
@@ -100,8 +100,7 @@ export default function EditListing() {
       </div>
 
       <div className="mt-8 max-w-3xl rounded-2xl border border-line bg-white/50 p-4 text-[11px] leading-5 text-muted">
-        نصيحة: إذا فمّا كراء مقبول لتواريخ معيّنة، خلّي مدة التوفر واسعة باش تشملهم — الحجوزات
-        الموجودة تبقى صحيحة كيف ما كانت.
+        Tip: If there are specific dates with accepted bookings, keep the availability duration wide to include them — existing reservations remain valid as they were.
       </div>
     </div>
   );

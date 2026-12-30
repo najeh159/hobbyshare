@@ -11,14 +11,14 @@ export default function ExploreFilters({ filters, onChange, onClear, activeCount
     <div className="space-y-6">
       <div>
         <div className="mb-2.5 flex items-center justify-between">
-          <h3 className="text-sm font-semibold">النوع</h3>
+          <h3 className="text-sm font-semibold">Type</h3>
           {activeCount > 0 && (
             <button
               type="button"
               onClick={onClear}
               className="inline-flex items-center gap-1 text-[11px] font-medium text-muted transition hover:text-ink"
             >
-              <RotateCcw size={11} /> رجّع
+              <RotateCcw size={11} /> Reset
             </button>
           )}
         </div>
@@ -32,7 +32,7 @@ export default function ExploreFilters({ filters, onChange, onClear, activeCount
                 : 'border-line bg-surface hover:border-ink/25'
             }`}
           >
-            الكل
+            All
           </button>
           {categories.map((category) => (
             <button
@@ -53,19 +53,19 @@ export default function ExploreFilters({ filters, onChange, onClear, activeCount
 
       <div className="h-px bg-line/80" />
 
-      <Field label="المدينة" htmlFor="filter-city">
+      <Field label="City" htmlFor="filter-city">
         <Input
           id="filter-city"
           value={filters.city || ''}
           onChange={(event) => onChange({ city: event.target.value })}
-          placeholder="جربة، مدنين، تونس…"
+          placeholder="Gabes, Medenine, Tunis…"
         />
       </Field>
 
       <div>
-        <h3 className="mb-2 text-sm font-medium">التواريخ المتاحة</h3>
+        <h3 className="mb-2 text-sm font-medium">Available Dates</h3>
         <div className="grid grid-cols-2 gap-2">
-          <Field label="من" htmlFor="filter-from">
+          <Field label="From" htmlFor="filter-from">
             <Input
               id="filter-from"
               type="date"
@@ -78,7 +78,7 @@ export default function ExploreFilters({ filters, onChange, onClear, activeCount
               }}
             />
           </Field>
-          <Field label="لحدود" htmlFor="filter-to">
+          <Field label="To" htmlFor="filter-to">
             <Input
               id="filter-to"
               type="date"
@@ -91,13 +91,13 @@ export default function ExploreFilters({ filters, onChange, onClear, activeCount
         </div>
         <p className="mt-1.5 text-[11px] leading-4 text-muted">
           {filters.from
-            ? 'غير الحوايج اللي متاحة في المدة كاملة.'
-            : 'اختار نهار البداية، وبعدها حدّد وقتاش ترجّعها.'}
+            ? 'Excludes items not available for the entire duration.'
+            : 'Select a start date, then specify the return date.'}
         </p>
       </div>
 
       <div>
-        <h3 className="mb-2 text-sm font-medium">سعر النهار (د.ت)</h3>
+        <h3 className="mb-2 text-sm font-medium">Price per Day (EUR)</h3>
         <div className="grid grid-cols-2 gap-2">
           <Input
             type="number"
@@ -105,8 +105,8 @@ export default function ExploreFilters({ filters, onChange, onClear, activeCount
             inputMode="numeric"
             value={filters.minPrice || ''}
             onChange={(event) => onChange({ minPrice: event.target.value })}
-            placeholder="من"
-            aria-label="أقل سعر في النهار"
+            placeholder="Min"
+            aria-label="Minimum price per day"
             className="hide-number-spin"
           />
           <Input
@@ -115,19 +115,19 @@ export default function ExploreFilters({ filters, onChange, onClear, activeCount
             inputMode="numeric"
             value={filters.maxPrice || ''}
             onChange={(event) => onChange({ maxPrice: event.target.value })}
-            placeholder="لحدود"
-            aria-label="أعلى سعر في النهار"
+            placeholder="Max"
+            aria-label="Maximum price per day"
             className="hide-number-spin"
           />
         </div>
         <p className="mt-1.5 text-[11px] leading-4 text-muted">
-          الأسعار بالدينار التونسي، والدفع كاش وقت التسليم.
+          Prices are listed in euros. Members arrange payment directly.
         </p>
       </div>
 
       <div className="h-px bg-line/80" />
 
-      <Field label="ترتيب حسب" htmlFor="filter-sort">
+      <Field label="Sort By" htmlFor="filter-sort">
         <Select
           id="filter-sort"
           value={filters.sort || 'newest'}

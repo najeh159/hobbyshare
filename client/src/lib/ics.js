@@ -58,29 +58,29 @@ function event({ uid, date, summary, description, location }) {
 export function buildBookingIcs(booking, role = 'renter') {
   if (!booking?.id || !booking.startDate || !booking.endDate) return '';
 
-  const title = booking.listing?.title || 'كراء HobbyShare';
+  const title = booking.listing?.title || 'HobbyShare Rental';
   const counterpart =
     role === 'owner'
-      ? booking.renter?.name || 'المستأجر'
-      : booking.owner?.name || 'صاحب الحاجة';
+      ? booking.renter?.name || 'Renter'
+      : booking.owner?.name || 'Owner';
   const place = booking.listing?.location
     ? [booking.listing.location.city, booking.listing.location.country].filter(Boolean).join(', ')
     : '';
   const contact =
     role === 'owner'
-      ? `سلّم الحاجة لـ ${counterpart}.`
-      : `تلاقى مع ${counterpart} باش تاخذ الحاجة.`;
+      ? `Delivered the item to ${counterpart}.`
+      : `Met with ${counterpart} to pick up the item.`;
   const link = typeof window !== 'undefined' ? `${window.location.origin}/dashboard?tab=active` : '';
 
   const details = [
     title,
     contact,
-    place ? `منطقة الاستلام: ${place}.` : '',
+    place ? `Pickup Location: ${place}.` : '',
     booking.totalPrice != null
-      ? `توتال الكراء المتفق عليه: ${booking.currency} ${booking.totalPrice}.`
+      ? `Agreed rental total: ${booking.currency} ${booking.totalPrice}.`
       : '',
-    link ? `افتح الكراء: ${link}` : '',
-    'اتّفقو على الوقت والبلاصة بالضبط في محادثة HobbyShare.',
+    link ? `Open rental: ${link}` : '',
+    'Agree on the exact time and place in the HobbyShare chat.',
   ]
     .filter(Boolean)
     .join('\n');
@@ -88,20 +88,20 @@ export function buildBookingIcs(booking, role = 'renter') {
   const lines = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//HobbyShare//Rental calendar//AR',
+    'PRODID:-//HobbyShare//Rental calendar//EN',
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
     event({
       uid: `${booking.id}-pickup@hobbyshare`,
       date: booking.startDate,
-      summary: `استلام: ${title}`,
+      summary: `Pickup: ${title}`,
       description: details,
       location: place,
     }),
     event({
       uid: `${booking.id}-return@hobbyshare`,
       date: booking.endDate,
-      summary: `إرجاع: ${title}`,
+      summary: `Return: ${title}`,
       description: details,
       location: place,
     }),

@@ -51,10 +51,10 @@ export default function Navbar() {
   async function handleLogout() {
     try {
       await logout();
-      toast.success('خرجت. نراك قريب.');
+      toast.success('You have logged out. See you soon.');
       navigate('/');
     } catch {
-      toast.error('ما نجّمناش نخرّجوك. عاود المحاولة.');
+      toast.error('We could not log you out. Please try again.');
     }
   }
 
@@ -66,17 +66,17 @@ export default function Navbar() {
         <div className="container-page flex h-[72px] items-center justify-between gap-4">
           <Logo />
 
-          <nav className="hidden items-center gap-7 lg:flex" aria-label="التنقّل الرئيسي">
+          <nav className="hidden items-center gap-7 lg:flex" aria-label="Main navigation">
             <Link
               to="/explore"
               className={`text-sm font-medium transition hover:text-ink ${
                 location.pathname === '/explore' ? 'text-ink' : 'text-muted'
               }`}
             >
-              استكشف
+              Explore
             </Link>
             <Link to="/#how-it-works" className="text-sm font-medium text-muted transition hover:text-ink">
-              كيفاش يخدم
+              How it works
             </Link>
             <Link
               to="/guides"
@@ -84,7 +84,7 @@ export default function Navbar() {
                 location.pathname.startsWith('/guides') ? 'text-ink' : 'text-muted'
               }`}
             >
-              أدلّة
+              Guides
             </Link>
             <Link
               to="/safety"
@@ -92,7 +92,7 @@ export default function Navbar() {
                 location.pathname === '/safety' ? 'text-ink' : 'text-muted'
               }`}
             >
-              الأمان
+              Safety
             </Link>
             <Link
               to="/help"
@@ -100,7 +100,7 @@ export default function Navbar() {
                 location.pathname === '/help' ? 'text-ink' : 'text-muted'
               }`}
             >
-              مساعدة
+              Help
             </Link>
           </nav>
 
@@ -112,7 +112,7 @@ export default function Navbar() {
               className={buttonClass('outline', 'sm', 'hidden md:inline-flex')}
             >
               <Plus size={15} />
-              كرّي حوايجك
+              List your items
             </Link>
 
             {loading ? (
@@ -145,28 +145,28 @@ export default function Navbar() {
                       className="mt-1 flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm transition hover:bg-bone"
                       role="menuitem"
                     >
-                      <LayoutDashboard size={16} /> لوحتي
+                      <LayoutDashboard size={16} /> Dashboard
                     </Link>
                     <Link
                       to={`/profile/${user.id}`}
                       className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm transition hover:bg-bone"
                       role="menuitem"
                     >
-                      <UserRound size={16} /> بروفايلي
+                      <UserRound size={16} /> Profile
                     </Link>
                     <Link
                       to="/dashboard?tab=saved"
                       className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm transition hover:bg-bone"
                       role="menuitem"
                     >
-                      <Heart size={16} /> المفضّلة
+                      <Heart size={16} /> Favorites
                     </Link>
                     <Link
                       to="/notifications"
                       className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm transition hover:bg-bone"
                       role="menuitem"
                     >
-                      <Bell size={16} /> إشعارات
+                      <Bell size={16} /> Notifications
                     </Link>
                     {(user.role === 'admin' || user.role === 'owner') && (
                       <Link
@@ -174,7 +174,7 @@ export default function Navbar() {
                         className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm transition hover:bg-bone"
                         role="menuitem"
                       >
-                        <ShieldCheck size={16} /> الإدارة
+                        <ShieldCheck size={16} /> Admin
                       </Link>
                     )}
                     <button
@@ -183,7 +183,7 @@ export default function Navbar() {
                       className="mt-1 flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm text-danger transition hover:bg-danger-soft"
                       role="menuitem"
                     >
-                      <LogOut size={16} /> اخرج
+                      <LogOut size={16} /> Logout
                     </button>
                   </div>
                 )}
@@ -194,10 +194,10 @@ export default function Navbar() {
                   to="/login"
                   className="hidden rounded-full px-3 py-2 text-sm font-medium text-ink transition hover:bg-ink/[0.05] sm:block"
                 >
-                  دخول
+                  Login
                 </Link>
                 <Link to="/signup" className={buttonClass('primary', 'sm')}>
-                  سجّل مجانًا
+                  Sign up for free
                 </Link>
               </>
             )}
@@ -233,37 +233,37 @@ export default function Navbar() {
                 to="/explore"
                 className="rounded-2xl px-3 py-3.5 font-display text-2xl font-semibold transition hover:bg-white"
               >
-                استكشف الحوايج
+                Explore items
               </Link>
               <Link
                 to="/#how-it-works"
                 className="rounded-2xl px-3 py-3.5 font-display text-2xl font-semibold transition hover:bg-white"
               >
-                كيفاش يخدم
+                How it works
               </Link>
               <Link
                 to="/guides"
                 className="rounded-2xl px-3 py-3.5 font-display text-2xl font-semibold transition hover:bg-white"
               >
-                أدلّة
+                Guides
               </Link>
               <Link
                 to="/safety"
                 className="rounded-2xl px-3 py-3.5 font-display text-2xl font-semibold transition hover:bg-white"
               >
-                الأمان والثقة
+                Safety and Trust
               </Link>
               <Link
                 to="/help"
                 className="rounded-2xl px-3 py-3.5 font-display text-2xl font-semibold transition hover:bg-white"
               >
-                المساعدة
+                Help
               </Link>
               <Link
                 to={user ? '/create-listing' : '/signup'}
                 className="rounded-2xl px-3 py-3.5 font-display text-2xl font-semibold transition hover:bg-white"
               >
-                كرّي حوايجك
+                List your items
               </Link>
             </nav>
 
@@ -275,32 +275,32 @@ export default function Navbar() {
                   to="/dashboard"
                   className="flex items-center gap-3 rounded-2xl px-3 py-3 text-[15px] font-medium transition hover:bg-white"
                 >
-                  <LayoutDashboard size={18} /> لوحتي
+                  <LayoutDashboard size={18} /> Dashboard
                 </Link>
                 <Link
                   to={`/profile/${user.id}`}
                   className="flex items-center gap-3 rounded-2xl px-3 py-3 text-[15px] font-medium transition hover:bg-white"
                 >
-                  <UserRound size={18} /> بروفايلي
+                  <UserRound size={18} /> Profile
                 </Link>
                 <Link
                   to="/dashboard?tab=saved"
                   className="flex items-center gap-3 rounded-2xl px-3 py-3 text-[15px] font-medium transition hover:bg-white"
                 >
-                  <Heart size={18} /> المفضّلة
+                  <Heart size={18} /> Favorites
                 </Link>
                 <Link
                   to="/notifications"
                   className="flex items-center gap-3 rounded-2xl px-3 py-3 text-[15px] font-medium transition hover:bg-white"
                 >
-                  <Bell size={18} /> إشعارات
+                  <Bell size={18} /> Notifications
                 </Link>
                 {(user.role === 'admin' || user.role === 'owner') && (
                   <Link
                     to="/admin"
                     className="flex items-center gap-3 rounded-2xl px-3 py-3 text-[15px] font-medium transition hover:bg-white"
                   >
-                    <ShieldCheck size={18} /> الإدارة
+                    <ShieldCheck size={18} /> Admin
                   </Link>
                 )}
                 <button
@@ -308,28 +308,27 @@ export default function Navbar() {
                   onClick={handleLogout}
                   className="flex w-full items-center gap-3 rounded-2xl px-3 py-3 text-[15px] font-medium text-danger transition hover:bg-danger-soft"
                 >
-                  <LogOut size={18} /> اخرج
+                  <LogOut size={18} /> Logout
                 </button>
               </div>
             ) : (
               <div className="grid grid-cols-2 gap-3">
                 <Link to="/login" className={buttonClass('outline', 'lg')}>
-                  دخول
+                  Login
                 </Link>
                 <Link to="/signup" className={buttonClass('primary', 'lg')}>
-                  سجّل مجانًا
+                  Sign up for free
                 </Link>
               </div>
             )}
 
             <div className="mt-8 flex items-center justify-between rounded-2xl border border-line bg-white/70 px-4 py-3">
-              <span className="text-sm font-medium">عملة العرض</span>
+              <span className="text-sm font-medium">Display Currency</span>
               <CurrencySelect />
             </div>
 
             <p className="mt-8 text-xs leading-5 text-muted">
-              HobbyShare سوق تونسي بين الناس لكراء حوايج الهوايات. الأسعار بالدينار التونسي، والدفع
-              والضمانة يتّفقو عليهم الأعضاء مباشرة وقت التسليم.
+              HobbyShare helps people across supported European countries rent hobby gear from one another. Listings are priced in euros, and members arrange payment directly.
             </p>
           </div>
         </div>

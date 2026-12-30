@@ -15,19 +15,19 @@ export const CATEGORIES = [
 ];
 
 export const CATEGORY_LABELS = {
-  Skateboarding: 'سكيت',
-  Music: 'موسيقى',
-  Photography: 'تصوير',
-  'Camping & Outdoors': 'خيام وطبيعة',
-  Sports: 'رياضة',
-  Gaming: 'ألعاب',
-  Creative: 'إبداع',
-  Cycling: 'بسكليت',
-  'Water Sports': 'رياضات الماء',
-  Fitness: 'لياقة',
-  'Tools & DIY': 'أدوات وإصلاح',
-  'Party & Events': 'حفلات ومناسبات',
-  'Kids & Family': 'صغار وعايلة',
+  Skateboarding: 'Skateboarding',
+  Music: 'Music',
+  Photography: 'Photography',
+  'Camping & Outdoors': 'Camping & outdoors',
+  Sports: 'Sports',
+  Gaming: 'Gaming',
+  Creative: 'Creative',
+  Cycling: 'Cycling',
+  'Water Sports': 'Water sports',
+  Fitness: 'Fitness',
+  'Tools & DIY': 'Tools & DIY',
+  'Party & Events': 'Party & events',
+  'Kids & Family': 'Kids & family',
 };
 
 export function categoryLabel(value) {
@@ -38,20 +38,29 @@ export const CATEGORY_REQUEST_STATUSES = ['pending', 'approved', 'rejected'];
 
 export const CONDITIONS = ['New', 'Like new', 'Good', 'Fair'];
 
-/**
- * HobbyShare is a single-country marketplace: everything is priced in Tunisian
- * dinars and settled in cash between the two members. Keeping one currency
- * avoids pretending this is an international store.
- */
 export const CURRENCIES = {
-  TND: { code: 'TND', name: 'دينار تونسي', symbol: 'د.ت', rate: 1 },
+  EUR: { code: 'EUR', name: 'Euro', symbol: '€', rate: 1 },
+  // Retained only to read existing records; new listings and profile preferences are EUR-only.
+  TND: { code: 'TND', name: 'Tunisian dinar (legacy)', symbol: 'TND', rate: 1 },
 };
 
-export const CURRENCY_CODES = Object.keys(CURRENCIES);
+export const CURRENCY_CODES = ['EUR'];
 
-export const COUNTRIES = [
-  { code: 'TN', name: 'تونس', currency: 'TND', dial: '+216', flag: '🇹🇳' },
+export const EUROPEAN_COUNTRY_CODES = [
+  'AL', 'AD', 'AT', 'BY', 'BE', 'BA', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', 'FR', 'DE',
+  'GR', 'HU', 'IS', 'IE', 'IT', 'XK', 'LV', 'LI', 'LT', 'LU', 'MT', 'MD', 'MC', 'ME', 'NL',
+  'MK', 'NO', 'PL', 'PT', 'RO', 'RU', 'SM', 'RS', 'SK', 'SI', 'ES', 'SE', 'CH', 'TR', 'UA',
+  'GB', 'VA', 'AM', 'AZ', 'GE', 'KZ',
 ];
+
+const regionNames = new Intl.DisplayNames(['en'], { type: 'region' });
+export const COUNTRIES = EUROPEAN_COUNTRY_CODES
+  .map((code) => ({
+    code,
+    name: code === 'XK' ? 'Kosovo' : regionNames.of(code),
+    currency: 'EUR',
+  }))
+  .sort((a, b) => a.name.localeCompare(b.name, 'en'));
 
 export const COUNTRY_CODES = COUNTRIES.map((c) => c.code);
 
@@ -63,30 +72,28 @@ export const BOOKING_STATUSES = ['pending', 'accepted', 'rejected', 'cancelled',
  */
 export const HANDOVER_CHECKLISTS = {
   owner: [
-    { key: 'cleaned', label: 'الحاجة منظّفة وواجدة للاستعمال' },
-    { key: 'accessories', label: 'الملحقات والمفاتيح والشارجور الكل موجود' },
-    { key: 'condition', label: 'تصاور للحالة الحالية تاخذت' },
-    { key: 'instructions', label: 'شرح الاستعمال والسلامة والإرجاع تبعث' },
+    { key: 'cleaned', label: 'The item is clean and ready to use' },
+    { key: 'accessories', label: 'All accessories, keys, and chargers are included' },
+    { key: 'condition', label: 'Photos of the current condition have been taken' },
+    { key: 'instructions', label: 'Usage, safety, and return instructions were shared' },
   ],
   renter: [
-    { key: 'inspected', label: 'شفت الحاجة وقت الاستلام' },
-    { key: 'accessories', label: 'تأكدت اللي الملحقات والشارجور موجودين' },
-    { key: 'return', label: 'تعرف نهار ووقت ومكان الإرجاع' },
+    { key: 'inspected', label: 'I inspected the item at pickup' },
+    { key: 'accessories', label: 'I checked that the accessories and charger are included' },
+    { key: 'return', label: 'I know the return date, time, and location' },
   ],
 };
 
 export const LISTING_STATUSES = ['active', 'paused'];
 
 /**
- * Public marketplace scope. HobbyShare is Tunisia-only and priced in TND, so
- * legacy or malformed records from other markets stay invisible to visitors,
- * search engines, sitemaps and ad review.
+ * Public marketplace listings use EUR and a country in the geographic-Europe allowlist.
  */
 export const PUBLIC_LISTING_FILTER = Object.freeze({
   status: 'active',
   hidden: { $ne: true },
-  currency: 'TND',
-  'location.countryCode': 'TN',
+  currency: 'EUR',
+  'location.countryCode': { $in: EUROPEAN_COUNTRY_CODES },
 });
 
 export function isPublicListing(listing) {
@@ -94,21 +101,21 @@ export function isPublicListing(listing) {
     listing &&
       listing.status === 'active' &&
       listing.hidden !== true &&
-      listing.currency === 'TND' &&
-      listing.location?.countryCode === 'TN'
+      listing.currency === 'EUR' &&
+      EUROPEAN_COUNTRY_CODES.includes(listing.location?.countryCode)
   );
 }
 
 export const REPORT_TARGET_TYPES = ['listing', 'user', 'review'];
 
 export const REPORT_REASONS = [
-  'حاجة ممنوعة ولا ما فيهاش أمان',
-  'نصب ولا احتيال',
-  'الإعلان فيه معلومات غالطة',
-  'محتوى يزعّج',
-  'تحرّش',
-  'سبام',
-  'حاجة أخرى',
+  'Prohibited or unsafe item',
+  'Scam or fraud',
+  'Misleading listing information',
+  'Inappropriate content',
+  'Harassment',
+  'Spam',
+  'Other',
 ];
 
 export const REPORT_STATUSES = ['open', 'resolved', 'dismissed'];
@@ -119,11 +126,11 @@ export const ROLES = ['user', 'admin', 'owner'];
 export const ADMIN_PERMISSION_KEYS = ['stats', 'reports', 'members', 'categories', 'emails'];
 
 export const ADMIN_PERMISSION_LABELS = {
-  stats: 'أرقام عامة',
-  reports: 'البلاغات وقرارات المراجعة',
-  members: 'دليل الأعضاء',
-  categories: 'طلبات الأنواع',
-  emails: 'صندوق الإيميلات',
+  stats: 'Overview statistics',
+  reports: 'Reports and moderation decisions',
+  members: 'Member directory',
+  categories: 'Category requests',
+  emails: 'Email inbox',
 };
 
 export function defaultAdminPermissions() {

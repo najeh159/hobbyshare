@@ -14,17 +14,17 @@ function extractToken(req) {
 
 export const requireAuth = asyncHandler(async (req, res, next) => {
   const token = extractToken(req);
-  if (!token) throw new ApiError(401, 'سجّل دخول باش تكمّل.');
+  if (!token) throw new ApiError(401, 'Please log in to continue.');
 
   let payload;
   try {
     payload = jwt.verify(token, env.jwtSecret);
   } catch {
-    throw new ApiError(401, 'الجلسة متاعك انتهت. عاود سجّل دخول.');
+    throw new ApiError(401, 'Session expired. Please log in again.');
   }
 
   const user = await User.findById(payload.sub);
-  if (!user) throw new ApiError(401, 'الحساب هذا ما عادش موجود.');
+  if (!user) throw new ApiError(401, 'This account no longer exists.');
 
   // Password resets invalidate sessions issued before the change.
   if (
@@ -32,7 +32,7 @@ export const requireAuth = asyncHandler(async (req, res, next) => {
     payload.iat &&
     payload.iat * 1000 + 1000 < user.sessionValidAfter.getTime()
   ) {
-    throw new ApiError(401, 'كلمة السر تبدّلت. عاود سجّل دخول.');
+    throw new ApiError(401, 'Password has been changed. Please log in again.');
   }
 
   req.user = user;
@@ -51,18 +51,18 @@ export function hasPermission(user, key) {
 }
 
 export function requireAdmin(req, res, next) {
-  if (!req.user) return next(new ApiError(401, 'سجّل دخول باش تكمّل.'));
+  if (!req.user) return next(new ApiError(401, 'Please log in to continue.'));
   if (!isStaff(req.user)) {
-    return next(new ApiError(403, 'ما عندكش صلاحية لهذا القسم.'));
+    return next(new ApiError(403, 'You do not have permission to access this section.'));
   }
   return next();
 }
 
 /** Only the owner account may manage admins or change their permissions. */
 export function requireOwner(req, res, next) {
-  if (!req.user) return next(new ApiError(401, 'سجّل دخول باش تكمّل.'));
+  if (!req.user) return next(new ApiError(401, 'Please log in to continue.'));
   if (req.user.role !== 'owner') {
-    return next(new ApiError(403, 'غير صاحب HobbyShare ينجم يدبّر حسابات المشرفين.'));
+    return next(new ApiError(403, 'Only the owner of HobbyShare can manage admin accounts.'));
   }
   return next();
 }
@@ -70,9 +70,9 @@ export function requireOwner(req, res, next) {
 /** Guards a single admin section with a permission key (`reports`, `members`, …). */
 export function requirePermission(key) {
   return function permissionGuard(req, res, next) {
-    if (!req.user) return next(new ApiError(401, 'سجّل دخول باش تكمّل.'));
+    if (!req.user) return next(new ApiError(401, 'Please log in to continue.'));
     if (!hasPermission(req.user, key)) {
-      return next(new ApiError(403, 'حساب الإدارة متاعك ما عندوش صلاحية لهذا القسم.'));
+      return next(new ApiError(403, 'Your admin account does not have permission to access this section.'));
     }
     return next();
   };

@@ -32,7 +32,7 @@ export const uploadImages = multer({
   limits: { fileSize: 5 * 1024 * 1024, files: 6 },
   fileFilter(req, file, cb) {
     if (!ALLOWED.has(file.mimetype)) {
-      return cb(new ApiError(400, 'مسموح غير تصاور JPG وPNG وWebP.'));
+      return cb(new ApiError(400, 'Only JPG, PNG, and WebP images are allowed.'));
     }
     cb(null, true);
   },

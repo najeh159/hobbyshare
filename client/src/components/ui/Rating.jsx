@@ -11,12 +11,17 @@ export default function Rating({ value = 0, count, size = 14, className = '', sh
             size={size}
             className={star <= rounded ? 'fill-ink text-ink' : 'fill-transparent text-line'}
             strokeWidth={1.7}
+            aria-label={
+              star <= rounded
+                ? 'Rated ' + star + ' out of 5'
+                : 'Not rated'
+            }
           />
         ))}
       </span>
       {showValue && (
         <span className="text-xs font-medium text-muted">
-          {value ? Number(value).toFixed(1) : 'جديد'}
+          {value ? Number(value).toFixed(1) : 'New'}
           {typeof count === 'number' && count > 0 && ` (${count})`}
         </span>
       )}

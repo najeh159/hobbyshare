@@ -8,15 +8,15 @@ import { serializeMessage } from '../utils/serialize.js';
 
 async function loadBookingForParticipant(id, userId) {
   if (!mongoose.isValidObjectId(id)) {
-    throw new ApiError(404, 'طلب الكراء هذا ما لقيناهش.');
+    throw new ApiError(404, 'Booking request not found.');
   }
   const booking = await Booking.findById(id);
-  if (!booking) throw new ApiError(404, 'طلب الكراء هذا ما لقيناهش.');
+  if (!booking) throw new ApiError(404, 'Booking request not found.');
 
   const isRenter = booking.renterId.equals(userId);
   const isOwner = booking.ownerId.equals(userId);
   if (!isRenter && !isOwner) {
-    throw new ApiError(403, 'انت ماشي طرف في المحادثة هذه.');
+    throw new ApiError(403, 'You are not a participant in this conversation.');
   }
   return booking;
 }
@@ -44,7 +44,7 @@ export const listMessages = asyncHandler(async (req, res) => {
 export const sendMessage = asyncHandler(async (req, res) => {
   const booking = await loadBookingForParticipant(req.params.id, req.user._id);
   if (['rejected', 'cancelled'].includes(booking.status)) {
-    throw new ApiError(409, 'الكراء هذا مسدود، الرسائل ما عادش متوفرة.');
+    throw new ApiError(409, 'This booking is closed, messages are no longer available.');
   }
 
   const message = await Message.create({
@@ -64,7 +64,7 @@ export const sendMessage = asyncHandler(async (req, res) => {
   await createNotification({
     userId: recipientId,
     type: 'message',
-    title: `رسالة جديدة من ${firstName}`,
+    title: `New message from ${firstName}`,
     body: listing?.title
       ? `${listing.title}: ${req.body.body.slice(0, 120)}`
       : req.body.body.slice(0, 120),

@@ -16,7 +16,7 @@ export default function ForgotPassword() {
     event.preventDefault();
     setError('');
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-      setError('اكتب إيميل صحيح.');
+      setError('Please enter a valid email address.');
       return;
     }
     setSubmitting(true);
@@ -32,15 +32,15 @@ export default function ForgotPassword() {
 
   return (
     <AuthLayout
-      eyebrow="استرجاع الحساب"
-      title="نسيت كلمة السر؟"
-      subtitle="اكتب إيميل الحساب وباش نبعثولك رابط يتغيّر بعد ساعة."
+      eyebrow="Account Recovery"
+      title="Forgot Password?"
+      subtitle="Enter your account email and we'll send you a link to change it. The link expires in one hour."
       image="https://images.unsplash.com/photo-1510915361894-db8b60106cb1?auto=format&fit=crop&w=1000&q=80"
       footer={
         <>
-          تفكّرتها؟{' '}
+          Remembered it?{' '}
           <Link to="/login" className="font-semibold text-ink underline-offset-4 hover:underline">
-            رجّع للدخول
+            Back to Login
           </Link>
         </>
       }
@@ -48,16 +48,16 @@ export default function ForgotPassword() {
       {sent ? (
         <div className="rounded-3xl border border-line bg-bone/40 p-6 text-center">
           <MailCheck size={32} className="mx-auto text-lime" />
-          <h2 className="mt-3 font-display text-xl font-semibold">شوف الإيميل</h2>
+          <h2 className="mt-3 font-display text-xl font-semibold">Check Your Email</h2>
           <p className="mt-2 text-sm leading-6 text-muted">
-            إذا فمّا حساب بـ <strong className="text-ink">{email.trim()}</strong>، رابط التغيير
-            في الطريق. يتنهى بعد ساعة.
+            If an account exists with <strong className="text-ink">{email.trim()}</strong>, the password reset link
+            has been sent. It will expire in one hour.
           </p>
           <p className="mt-3 text-[11px] leading-5 text-muted">
-            ما لقيتهش؟ شوف السبام ولا الترويج، وتأكد اللي استعملت نفس العنوان اللي سجّلت بيه.
+            Didn't receive it? Check your spam or promotions folder, and make sure you used the same address you registered with.
           </p>
           <Link to="/login" className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold underline-offset-4 hover:underline">
-            <ArrowRight size={14} /> رجّع للدخول
+            <ArrowRight size={14} /> Back to Login
           </Link>
         </div>
       ) : (
@@ -67,7 +67,7 @@ export default function ForgotPassword() {
               {error}
             </p>
           )}
-          <Field label="الإيميل" htmlFor="forgot-email" required>
+          <Field label="Email" htmlFor="forgot-email" required>
             <Input
               id="forgot-email"
               type="email"
@@ -77,11 +77,11 @@ export default function ForgotPassword() {
                 setEmail(event.target.value);
                 setError('');
               }}
-              placeholder="enta@example.com"
+              placeholder="you@example.com"
             />
           </Field>
           <Button type="submit" size="lg" className="w-full" loading={submitting}>
-            ابعث رابط التغيير
+            Send Reset Link
           </Button>
         </form>
       )}

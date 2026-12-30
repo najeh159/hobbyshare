@@ -18,7 +18,7 @@ export const createCategoryRequest = asyncHandler(async (req, res) => {
   const nameKey = categoryKey(name);
 
   if (CATEGORIES.some((category) => categoryKey(category) === nameKey)) {
-    throw new ApiError(409, 'النوع هذا موجود للتوّ.');
+    throw new ApiError(409, 'This category already exists.');
   }
 
   const existing = await CategoryRequest.findOne({
@@ -30,8 +30,8 @@ export const createCategoryRequest = asyncHandler(async (req, res) => {
     throw new ApiError(
       409,
       existing.status === 'approved'
-        ? 'النوع هذا موجود للتوّ.'
-        : 'النوع هذا في الانتظار للمراجعة للتوّ.'
+        ? 'This category already exists.'
+        : 'This category is already under review.'
     );
   }
 

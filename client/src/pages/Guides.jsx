@@ -16,10 +16,10 @@ function guidesIndexJsonLd() {
     '@graph': [
       {
         '@type': 'CollectionPage',
-        name: 'أدلة الكراء · HobbyShare',
-        description: 'أدلة عملية للكراء، المشاركة والعناية بحوايج الهواية.',
+        name: 'Guides · HobbyShare',
+        description: 'Practical guides for renting, sharing, and caring for hobby items.',
         url,
-        inLanguage: 'ar',
+        inLanguage: 'en',
         isPartOf: { '@type': 'WebSite', name: 'HobbyShare', url: origin },
       },
       {
@@ -34,8 +34,8 @@ function guidesIndexJsonLd() {
       {
         '@type': 'BreadcrumbList',
         itemListElement: [
-          { '@type': 'ListItem', position: 1, name: 'الرئيسية', item: origin },
-          { '@type': 'ListItem', position: 2, name: 'أدلة الكراء', item: url },
+          { '@type': 'ListItem', position: 1, name: 'Home', item: origin },
+          { '@type': 'ListItem', position: 2, name: 'Guides', item: url },
         ],
       },
     ],
@@ -48,10 +48,10 @@ export default function Guides() {
   const guide = slug ? findGuide(slug) : null;
 
   useSeo({
-    title: guide ? `${guide.title} · HobbyShare` : 'أدلة الكراء · HobbyShare',
+    title: guide ? `${guide.title} · HobbyShare` : 'Guides · HobbyShare',
     description: guide
       ? guide.description
-      : 'أدلة عملية للكراء، المشاركة والعناية بحوايج الهواية.',
+      : 'Practical guides for renting, sharing, and caring for hobby items.',
     type: guide ? 'article' : 'website',
     url: guide
       ? `${window.location.origin}/guides/${guide.slug}`
@@ -65,11 +65,11 @@ export default function Guides() {
       <div className="container-page py-16">
         <EmptyState
           icon={BookOpen}
-          title="الدليل هذا ما لقيناهش"
-          description="يمكن تبدّل اسمه. قلّب في الأدلّة الأخرى."
+          title="Guide Not Found"
+          description="It may have been renamed. Browse other guides."
           action={
             <Link to="/guides" className={buttonClass('dark', 'md')}>
-              كل الأدلّة
+              All Guides
             </Link>
           }
         />
@@ -85,7 +85,7 @@ export default function Guides() {
           to="/guides"
           className="inline-flex items-center gap-1.5 text-xs font-medium text-muted transition hover:text-ink"
         >
-          <ArrowRight size={14} /> كل الأدلّة
+          <ArrowRight size={14} /> All Guides
         </Link>
 
         <header className="mx-auto mt-6 max-w-3xl">
@@ -94,10 +94,10 @@ export default function Guides() {
               {guide.category}
             </span>
             <span className="inline-flex items-center gap-1">
-              <Clock size={12} /> {guide.readMinutes} دقايق قراية
+              <Clock size={12} /> {guide.readMinutes} min read
             </span>
             <span className="inline-flex items-center gap-1">
-              <CalendarDays size={12} /> تحدّث {formatDate(guide.updated, { short: true })}
+              <CalendarDays size={12} /> Updated {formatDate(guide.updated, { short: true })}
             </span>
           </div>
           <h1 className="mt-4 text-balance font-display text-3xl font-semibold leading-tight tracking-[-0.035em] sm:text-4xl">
@@ -135,23 +135,23 @@ export default function Guides() {
 
         <div className="mx-auto mt-10 max-w-3xl rounded-3xl border border-line bg-lime-soft/60 p-6 sm:flex sm:items-center sm:justify-between sm:gap-6">
           <div>
-            <p className="font-display text-lg font-semibold">واجد تجرّب بنفسك؟</p>
+            <p className="font-display text-lg font-semibold">Want to try it yourself?</p>
             <p className="mt-1 text-sm leading-6 text-ink/70">
-              قلّب على حوايج قريبة منك، ولا حطّ حاجة راقدة.
+              Browse items near you, or list something you own.
             </p>
           </div>
           <div className="mt-4 flex shrink-0 flex-wrap gap-2 sm:mt-0">
             <Link to="/explore" className={buttonClass('dark', 'md')}>
-              قلّب على حوايج
+              Browse Items
             </Link>
             <Link to={user ? '/create-listing' : '/signup'} className={buttonClass('outline', 'md')}>
-              حطّ حوايجك
+              List Your Items
             </Link>
           </div>
         </div>
 
         <section className="mx-auto mt-12 max-w-3xl">
-          <h2 className="font-display text-xl font-semibold">كمّل القراية</h2>
+          <h2 className="font-display text-xl font-semibold">Continue Reading</h2>
           <div className="mt-4 grid gap-3 sm:grid-cols-3">
             {related.map((item) => (
               <Link
@@ -164,7 +164,7 @@ export default function Guides() {
                   {item.title}
                 </p>
                 <span className="mt-3 inline-flex items-center gap-1 text-[11px] font-medium text-muted">
-                  {item.readMinutes} دقايق <ArrowLeft size={11} />
+                  {item.readMinutes} min <ArrowLeft size={11} />
                 </span>
               </Link>
             ))}
@@ -177,13 +177,13 @@ export default function Guides() {
   return (
     <div className="container-page py-8 lg:py-12">
       <div className="max-w-2xl">
-        <span className="eyebrow">أدلّة</span>
+        <span className="eyebrow">Guides</span>
         <h1 className="mt-2 font-display text-4xl font-semibold tracking-[-0.04em] sm:text-5xl">
-          كرّي بذكاء، شارك أحسن
+          Rent Smart, Share Better
         </h1>
         <p className="mt-3 text-[15px] leading-7 text-muted">
-          نصائح عملية لأول كراء، تسليم بلا مشاكل والعناية بالحوايج اللي نشاركوها. بلا حشو وبلا
-          روابط أفلييت.
+          Practical tips for hassle-free renting, seamless sharing, and caring for items. No fluff, no
+          affiliate links.
         </p>
       </div>
 
@@ -203,7 +203,7 @@ export default function Guides() {
             <p className="mt-2 flex-1 text-[13px] leading-6 text-muted">{item.description}</p>
             <div className="mt-4 flex items-center justify-between border-t border-line/70 pt-3 text-[11px] text-muted">
               <span className="inline-flex items-center gap-1">
-                <Clock size={12} /> {item.readMinutes} دقايق قراية
+                <Clock size={12} /> {item.readMinutes} min read
               </span>
               <ArrowLeft size={14} className="transition group-hover:-translate-x-0.5" />
             </div>

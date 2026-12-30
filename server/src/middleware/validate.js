@@ -7,7 +7,7 @@ export const validateBody = (schema) => (req, res, next) => {
       path: issue.path.join('.'),
       message: issue.message,
     }));
-    return next(new ApiError(400, errors[0]?.message || 'راجع الخانات اللي بعثت.', errors));
+    return next(new ApiError(400, errors[0]?.message || 'Check the fields you sent.', errors));
   }
   req.body = result.data;
   next();

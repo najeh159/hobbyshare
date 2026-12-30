@@ -37,10 +37,10 @@ export default function Profile() {
   const profile = data?.user;
 
   useSeo({
-    title: profile ? `${profile.name} · HobbyShare` : 'بروفايل عضو · HobbyShare',
+    title: profile ? `${profile.name} · HobbyShare` : 'Member Profile · HobbyShare',
     description: profile
-      ? `شوف الحوايج اللي ${profile.name} يكرّيها${profile.location?.city ? ` في ${profile.location.city}` : ''} وتقييماتهم على HobbyShare.`
-      : 'شوف بروفايل عضو في HobbyShare.',
+      ? `Discover ${profile.name}'s listings${profile.location?.city ? ` in ${profile.location.city}` : ''} and reviews on HobbyShare.`
+      : 'View a member profile on HobbyShare.',
     image: profile?.avatar || '',
     noindex: true,
   });
@@ -90,15 +90,15 @@ export default function Profile() {
       <div className="container-page py-16">
         <EmptyState
           icon={UserX}
-          title="البروفايل هذا ما موجودش"
-          description={error || 'العضو ينجم يكون حيّد حسابه.'}
+          title="Profile not found"
+          description={error || 'The member may have deleted their account.'}
           action={
             <div className="flex flex-wrap justify-center gap-2">
               <Link to="/explore" className={buttonClass('dark', 'md')}>
-                قلّب على حوايج
+                Browse Listings
               </Link>
               <Button variant="outline" onClick={() => setReloadKey((key) => key + 1)}>
-                عاود المحاولة
+                Retry
               </Button>
             </div>
           }
@@ -109,7 +109,7 @@ export default function Profile() {
 
   const { user, listings, reviews } = data;
   const isMe = currentUser?.id === user.id;
-  const firstName = user.name?.split(' ')[0] || 'العضو هذا';
+  const firstName = user.name?.split(' ')[0] || 'This member';
   const memberSince = user.createdAt ? formatDate(toDateOnly(user.createdAt), { short: true }) : null;
 
   return (
@@ -120,7 +120,7 @@ export default function Profile() {
             <div className="relative h-28 bg-lime">
               <div className="pointer-events-none absolute -end-8 -top-10 h-32 w-32 rounded-full bg-white/30 blur-2xl" />
               <span className="absolute end-4 top-4 rounded-full bg-ink/10 px-2.5 py-1 text-[10px] font-semibold text-ink/70">
-                بروفايل عضو
+                Member Profile
               </span>
             </div>
 
@@ -134,7 +134,7 @@ export default function Profile() {
                 />
                 {isMe ? (
                   <Link to="/dashboard?tab=settings" className={buttonClass('outline', 'sm')}>
-                    عدّل البروفايل
+                    Edit Profile
                   </Link>
                 ) : (
                   <div className="flex items-center gap-2">
@@ -143,13 +143,13 @@ export default function Profile() {
                         type="button"
                         onClick={() => setReportOpen(true)}
                         className="grid h-9 w-9 place-items-center rounded-full border border-line text-muted transition hover:border-danger/30 hover:text-danger"
-                        aria-label="بلّغ على البروفايل هذا"
+                        aria-label="Report this profile"
                       >
                         <Flag size={14} />
                       </button>
                     )}
                     <Link to="/explore" className={buttonClass('dark', 'sm')}>
-                      قلّب على حوايج
+                      Browse Listings
                     </Link>
                   </div>
                 )}
@@ -158,12 +158,12 @@ export default function Profile() {
               <h1 className="mt-4 font-display text-2xl font-semibold tracking-[-0.02em]">{user.name}</h1>
               {user.emailVerified && (
                 <span className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-lime-soft px-2.5 py-1 text-[11px] font-semibold text-ink">
-                  <ShieldCheck size={12} /> إيميل مؤكّد
+                  <ShieldCheck size={12} /> Email Verified
                 </span>
               )}
               <p className="mt-1 flex items-center gap-1.5 text-sm text-muted">
                 <MapPin size={14} />
-                {user.location?.city ? `${user.location.city}، ${user.location.country}` : 'البلاصة ما تنشرتش'}
+                {user.location?.city ? `${user.location.city}, ${user.location.country}` : 'Location not provided'}
               </p>
 
               <div className="mt-3">
@@ -182,29 +182,29 @@ export default function Profile() {
 
               <dl className="mt-5 grid grid-cols-3 gap-2 border-t border-line/70 pt-4 text-center">
                 <div>
-                  <dt className="text-[10px] font-medium uppercase tracking-[0.1em] text-muted">إعلانات</dt>
+                  <dt className="text-[10px] font-medium uppercase tracking-[0.1em] text-muted">Listings</dt>
                   <dd className="mt-0.5 font-display text-xl font-semibold">{user.listingCount || 0}</dd>
                 </div>
                 <div>
-                  <dt className="text-[10px] font-medium uppercase tracking-[0.1em] text-muted">تقييمات</dt>
+                  <dt className="text-[10px] font-medium uppercase tracking-[0.1em] text-muted">Reviews</dt>
                   <dd className="mt-0.5 font-display text-xl font-semibold">{user.reviewCount || 0}</dd>
                 </div>
                 <div>
-                  <dt className="text-[10px] font-medium uppercase tracking-[0.1em] text-muted">كراءات</dt>
+                  <dt className="text-[10px] font-medium uppercase tracking-[0.1em] text-muted">Rentals</dt>
                   <dd className="mt-0.5 font-display text-xl font-semibold">{user.completedRentals || 0}</dd>
                 </div>
               </dl>
 
               {memberSince && (
                 <p className="mt-4 flex items-center gap-1.5 border-t border-line/70 pt-4 text-[11px] text-muted">
-                  <CalendarDays size={13} /> في HobbyShare من {memberSince}
+                  <CalendarDays size={13} /> Member since {memberSince}
                 </p>
               )}
             </div>
           </div>
 
           <div className="mt-4 rounded-2xl border border-line bg-white/50 p-4 text-[11px] leading-5 text-muted">
-            الكراء المكمّل يخلّي تقييم واحد. التقييمات علنية ومربوطة بكراء حقيقي.
+            Complete rentals unlock one review. Reviews are public and linked to real rentals.
           </div>
         </aside>
 
@@ -218,7 +218,7 @@ export default function Profile() {
               }`}
             >
               <Package size={15} />
-              الإعلانات
+              Listings
               <span
                 className={`grid h-4 min-w-4 place-items-center rounded-full px-1 text-[10px] font-bold ${
                   tab === 'listings' ? 'bg-lime text-ink' : 'bg-ink/[0.07] text-ink/60'
@@ -235,7 +235,7 @@ export default function Profile() {
               }`}
             >
               <Star size={15} />
-              التقييمات
+              Reviews
               <span
                 className={`grid h-4 min-w-4 place-items-center rounded-full px-1 text-[10px] font-bold ${
                   tab === 'reviews' ? 'bg-lime text-ink' : 'bg-ink/[0.07] text-ink/60'
@@ -251,20 +251,20 @@ export default function Profile() {
               {!listings.length ? (
                 <EmptyState
                   icon={Package}
-                  title={isMe ? 'مازلت ما حطّيتش حتى إعلان' : `${firstName} مازال ما عندوش إعلانات`}
+                  title={isMe ? 'No listings yet' : `${firstName} has no listings yet`}
                   description={
                     isMe
-                      ? 'شارك الحوايج اللي عندك وابدا تربح منها.'
-                      : 'ارجع قريب — حوايج جديدة تتزاد كل سيمانة.'
+                      ? 'Share what you have and start earning.'
+                      : 'Check back later — new listings are added every week.'
                   }
                   action={
                     isMe ? (
                       <Link to="/create-listing" className={buttonClass('primary', 'md')}>
-                        حطّ إعلان
+                        Create Listing
                       </Link>
                     ) : (
                       <Link to="/explore" className={buttonClass('dark', 'md')}>
-                        شوف حوايج أخرى
+                        View Other Listings
                       </Link>
                     )
                   }
@@ -296,7 +296,7 @@ export default function Profile() {
                           <Price
                             amount={listing.dailyPrice}
                             currency={listing.currency}
-                            suffix=" / النهار"
+                            suffix=" / day"
                             className="font-display text-base font-semibold"
                           />
                           <span className="text-[11px] font-medium text-muted">{conditionLabel(listing.condition)}</span>
@@ -314,8 +314,8 @@ export default function Profile() {
               {!reviews.length ? (
                 <EmptyState
                   icon={MessageSquareQuote}
-                  title="ما فمّاش تقييمات"
-                  description={`تقييمات الكراء المكمّل مع ${firstName} تظهر هنا.`}
+                  title="No reviews yet"
+                  description={`Reviews for rentals with ${firstName} will appear here.`}
                 />
               ) : (
                 <div className="space-y-3">
@@ -324,16 +324,16 @@ export default function Profile() {
                       <div className="flex items-start justify-between gap-4">
                         <div className="flex items-center gap-3">
                           <Avatar
-                            name={review.author?.name || 'عضو HobbyShare'}
+                            name={review.author?.name || 'HobbyShare Member'}
                             src={review.author?.avatar}
                             size="sm"
                           />
                           <div>
                             <p className="text-sm font-semibold">
-                              {review.author?.name || 'عضو HobbyShare'}
+                              {review.author?.name || 'HobbyShare Member'}
                             </p>
                             <p className="text-[11px] text-muted">
-                              {review.authorRole === 'owner' ? 'تقييم مستأجر · ' : ''}
+                              {review.authorRole === 'owner' ? 'Renter Review · ' : ''}
                               {review.author?.location?.city
                                 ? `${review.author.location.city} · `
                                 : ''}

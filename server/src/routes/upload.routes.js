@@ -12,7 +12,7 @@ router.post(
   requireAuth,
   uploadImages.array('images', 6),
   asyncHandler(async (req, res) => {
-    if (!req.files?.length) throw new ApiError(400, 'اختار صورة على الأقل باش ترفعها.');
+    if (!req.files?.length) throw new ApiError(400, 'Please select at least one image to upload.');
 
     if (cloudinaryConfigured) {
       const urls = await Promise.all(

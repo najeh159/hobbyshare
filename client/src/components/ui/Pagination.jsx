@@ -8,13 +8,13 @@ export default function Pagination({ page = 1, pages = 1, onChange }) {
   for (let i = start; i <= Math.min(pages, start + 2); i += 1) numbers.push(i);
 
   return (
-    <nav className="mt-10 flex items-center justify-center gap-2" aria-label="تنقّل بين الصفحات">
+    <nav className="mt-10 flex items-center justify-center gap-2" aria-label="Page navigation">
       <button
         type="button"
         onClick={() => onChange(page - 1)}
         disabled={page <= 1}
         className="grid h-10 w-10 place-items-center rounded-full border border-line bg-surface transition hover:border-ink/30 disabled:opacity-40"
-        aria-label="الصفحة اللي قبل"
+        aria-label="Previous page"
       >
         <ChevronLeft size={16} />
       </button>
@@ -38,7 +38,7 @@ export default function Pagination({ page = 1, pages = 1, onChange }) {
         onClick={() => onChange(page + 1)}
         disabled={page >= pages}
         className="grid h-10 w-10 place-items-center rounded-full border border-line bg-surface transition hover:border-ink/30 disabled:opacity-40"
-        aria-label="الصفحة اللي بعد"
+        aria-label="Next page"
       >
         <ChevronRight size={16} />
       </button>

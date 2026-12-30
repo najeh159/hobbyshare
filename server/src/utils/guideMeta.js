@@ -8,73 +8,73 @@ export const GUIDE_META = [
     slug: 'handover-checklist',
     updated: '2026-12-14',
     readMinutes: 5,
-    title: 'قائمة التسليم: شنوّة تشوف قبل وبعد الكراء',
+    title: 'Handover Checklist: What to Check Before and After Renting',
     description:
-      'طريقة بسيطة وعملية للتسليم والإرجاع، باش الطرفين يعرفو شنوّة اتّفقو عليه وما يضيعش حتى شي.',
+      'A simple and practical checklist for handing over and returning items, so both parties know what was agreed upon and nothing gets lost.',
   },
   {
     slug: 'rent-out-camera-gear-safely',
     updated: '2026-12-12',
     readMinutes: 6,
-    title: 'كيفاش تكرّي كاميرا بلا ما تخسر راسك',
+    title: 'How to Rent Out Camera Gear Without Losing Your Mind',
     description:
-      'عادات عملية لأصحاب الحوايج اللي يشاركو كاميرات، عدسات وإضاءة: السعر، الضمانة، التسليم والإعلانات الصادقة.',
+      'Practical habits for gear owners renting out cameras, lenses, and lights: pricing, insurance, handover, and honest listings.',
   },
   {
     slug: 'first-camping-trip-gear',
     updated: '2026-12-10',
     readMinutes: 5,
-    title: 'أول خرجة خيمة: شنوّة تكرّي وشنوّة تتجاوز',
+    title: 'First Camping Trip: What to Rent and What to Skip',
     description:
-      'قائمة بداية بسيطة تمنعك تشري خزانة كاملة قبل ما تعرف إذا تحب تنعّس برّا أصلاً.',
+      'A simple starter list to avoid buying a whole closet of gear before knowing if you even like sleeping outdoors.',
   },
   {
     slug: 'renting-a-guitar-for-a-weekend',
     updated: '2026-12-08',
     readMinutes: 4,
-    title: 'تكرّي ڨيتار لنهاية سيمانة: دليل عملي',
+    title: 'Renting a Guitar for the Weekend: A Practical Guide',
     description:
-      'كيفاش تختار الآلة المناسبة، شنوّة تفحص وقت التسليم، وكيفاش ترجّعها في نفس الحالة.',
+      'How to choose the right instrument, what to check at handover, and how to return it in the same condition.',
   },
   {
     slug: 'how-hobbyshare-works',
     updated: '2026-12-14',
     readMinutes: 4,
-    title: 'كيفاش يخدم HobbyShare — وكيفاش يبقى مجاني',
+    title: 'How HobbyShare Works — And How It Stays Free',
     description:
-      'شرح بلغة واضحة للطلبات، الرسائل، الدفع، التقييمات والاختيارات وراء المنصّة.',
+      'A clear explanation of the requests, messaging, payments, reviews, and choices behind the platform.',
   },
   {
     slug: 'camera-rental-djerba',
     updated: '2026-12-15',
     readMinutes: 6,
-    title: 'كراء كاميرا في جربة: شنوّة تاخذ وشنوّة تتأكّد منّو',
+    title: 'Renting a Camera: What to Take and What to Check',
     description:
-      'دليل عملي باش تختار الكاميرا والعدسة المناسبة، تفحص الكيت وقت التسليم وتحافظ عليه في الرمل والشمس.',
+      'A practical guide to choosing the right camera and lens, checking the kit at handover, and protecting it from sand and sun.',
   },
   {
     slug: 'beach-day-gear-checklist',
     updated: '2026-12-15',
     readMinutes: 5,
-    title: 'نهار في البحر: شنوّة تكرّي بدل ما تشري',
+    title: 'Beach Day: What to Rent Instead of Buy',
     description:
-      'قائمة تجهيزات عملية لنهار في البحر: حماية من الشمس، ألعاب الماء، التصوير والتنظيف قبل الإرجاع.',
+      'A practical checklist for a day at the beach: sun protection, water toys, photography, and cleaning before return.',
   },
   {
     slug: 'party-event-gear-checklist',
     updated: '2026-12-15',
     readMinutes: 5,
-    title: 'حفلة ولا مناسبة: تجهيزات تكرّيها وتوفّر فلوس',
+    title: 'Party or Event: Gear to Rent and Save Money',
     description:
-      'كيفاش تجهّز عرس، عيد ميلاد ولا حفلة صغيرة بتجهيزات مكراة: الصوت، الضو، الطاولات، التصوير والإرجاع.',
+      'How to prepare for a wedding, birthday, or small event with rented gear: sound, lighting, tables, photography, and return.',
   },
   {
     slug: 'buy-or-rent-hobby-gear',
     updated: '2026-12-15',
     readMinutes: 5,
-    title: 'تشري ولا تكرّي؟ حساب صريح قبل ما تخلّص',
+    title: 'Buy or Rent? A Clear Calculation Before You Pay',
     description:
-      'طريقة بسيطة تحسب بيها عدد الاستعمالات، الصيانة والتخزين قبل ما تقرّر تشري حاجة هواية ولا تكتريها.',
+      'A simple way to calculate usage, maintenance, and storage before deciding to buy or rent hobby gear.',
   },
 ];
 

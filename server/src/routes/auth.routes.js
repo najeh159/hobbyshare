@@ -25,7 +25,7 @@ const authLimiter = rateLimit({
   limit: 60,
   standardHeaders: 'draft-7',
   legacyHeaders: false,
-  message: { message: 'برشة محاولات. عاود جرّب بعد شوية دقايق.' },
+  message: { message: 'Too many requests. Please try again later.' },
 });
 
 const sensitiveLimiter = rateLimit({
@@ -33,7 +33,7 @@ const sensitiveLimiter = rateLimit({
   limit: 12,
   standardHeaders: 'draft-7',
   legacyHeaders: false,
-  message: { message: 'برشة محاولات. عاود جرّب بعد شوية دقايق.' },
+  message: { message: 'Too many requests. Please try again later.' },
 });
 
 const router = Router();

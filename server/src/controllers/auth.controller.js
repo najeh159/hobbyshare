@@ -58,13 +58,13 @@ async function sendVerificationEmail(user) {
 
     const rendered = renderActionEmail({
       recipientName: user.name,
-      title: 'أكّد إيميلك',
+      title: 'Verify Your Email',
       intro:
-        'أكّد إيميلك باش تكمّل تجهيز HobbyShare. الإيميل المؤكّد يفتحلك شارة الثقة في بروفايلك وإعلاناتك.',
-      actionLabel: 'أكّد إيميلي',
+        'Verify your email to complete setting up HobbyShare. A verified email unlocks the trust badge on your profile and listings.',
+      actionLabel: 'Verify My Email',
       actionUrl: url,
-      expiryText: 'الرابط هذا ينتهي في 24 ساعة. تنجم تطلب واحد جديد من لوحتك.',
-      footnote: 'وصلك هذا حيت حد عمل حساب HobbyShare بالإيميل هذا.',
+      expiryText: 'This link expires in 24 hours. You can request a new one from your dashboard.',
+      footnote: 'You received this because someone created a HobbyShare account with this email.',
     });
     await sendEmail({
       to: user.email,
@@ -87,13 +87,13 @@ export const register = asyncHandler(async (req, res) => {
   const normalizedEmail = email.toLowerCase();
   const existing = await User.findOne({ email: normalizedEmail });
   if (existing) {
-    throw new ApiError(409, 'فمّا حساب بالإيميل هذا للتوّ.', [
-      { path: 'email', message: 'فمّا حساب بالإيميل هذا للتوّ.' },
+    throw new ApiError(409, 'An account with this email already exists.', [
+      { path: 'email', message: 'An account with this email already exists.' },
     ]);
   }
 
   const country = findCountry(location.countryCode);
-  if (!country) throw new ApiError(400, 'اختار بلد مدعوم.');
+  if (!country) throw new ApiError(400, 'Please select a supported country.');
 
   const passwordHash = await bcrypt.hash(password, 10);
   const user = await User.create({
@@ -113,8 +113,8 @@ export const register = asyncHandler(async (req, res) => {
   await createNotification({
     userId: user._id,
     type: 'system',
-    title: 'مرحبا بيك في HobbyShare',
-    body: 'سجّل الحوايج اللي تحبهم، كلّم أصحاب الحوايج وخلّي كل طلب في لوحة وحدة.',
+    title: 'Welcome to HobbyShare',
+    body: 'Save your favorite items, chat with sellers, and manage all your requests in one place.',
     link: '/explore',
   });
   const verificationSent = await sendVerificationEmail(user);
@@ -124,10 +124,10 @@ export const register = asyncHandler(async (req, res) => {
 export const login = asyncHandler(async (req, res) => {
   const { email, password } = req.body;
   const user = await User.findOne({ email: email.toLowerCase() }).select('+passwordHash');
-  if (!user) throw new ApiError(401, 'الإيميل ولا كلمة السر غالطين.');
+  if (!user) throw new ApiError(401, 'Invalid email or password.');
 
   const matches = await bcrypt.compare(password, user.passwordHash);
-  if (!matches) throw new ApiError(401, 'الإيميل ولا كلمة السر غالطين.');
+  if (!matches) throw new ApiError(401, 'Invalid email or password.');
 
   startSession(res, user);
   res.json({ user: serializeSelf(user) });
@@ -140,7 +140,7 @@ export const logout = asyncHandler(async (req, res) => {
     secure: env.isProd,
     path: '/',
   });
-  res.json({ message: 'خرجت من حسابك.' });
+  res.json({ message: 'You have been logged out.' });
 });
 
 export const me = asyncHandler(async (req, res) => {
@@ -157,7 +157,7 @@ export const verifyEmail = asyncHandler(async (req, res) => {
   if (!user) {
     throw new ApiError(
       400,
-      'رابط التأكيد هذا ما صحيحش ولا فات وقته. اطلب واحد جديد من لوحتك.'
+      'This verification link is invalid or has expired. Please request a new one from your dashboard.'
     );
   }
 
@@ -168,20 +168,20 @@ export const verifyEmail = asyncHandler(async (req, res) => {
   await user.save();
 
   res.json({
-    message: 'إيميلك تأكّد. مرحبا بيك.',
+    message: 'Your email has been verified. Welcome!',
     user: req.user && String(req.user._id) === String(user._id) ? serializeSelf(user) : null,
   });
 });
 
 export const resendVerification = asyncHandler(async (req, res) => {
   if (req.user.emailVerified) {
-    return res.json({ message: 'إيميلك مؤكّد للتوّ.', alreadyVerified: true });
+    return res.json({ message: 'Your email is already verified.', alreadyVerified: true });
   }
   const sent = await sendVerificationEmail(req.user);
   if (!sent) {
-    throw new ApiError(502, 'ما نجّمناش نبعثو إيميل التأكيد. عاود جرّب من بعد.');
+    throw new ApiError(502, 'We could not send the verification email. Please try again later.');
   }
-  res.json({ message: 'إيميل التأكيد تبعث. شوف صندوقك.' });
+  res.json({ message: 'Verification email sent. Please check your inbox.' });
 });
 
 export const forgotPassword = asyncHandler(async (req, res) => {
@@ -201,14 +201,14 @@ export const forgotPassword = asyncHandler(async (req, res) => {
 
       const rendered = renderActionEmail({
         recipientName: user.name,
-        title: 'رجّع كلمة سر HobbyShare',
+        title: 'Reset Your HobbyShare Password',
         intro:
-          'استعمل الزر هذا باش تختار كلمة سر جديدة. كلمة السر الحالية تبقى خدّامة حتى تبدّلها.',
-        actionLabel: 'اختار كلمة سر جديدة',
+          'Use the button below to choose a new password. Your current password will still work until you change it.',
+        actionLabel: 'Choose a New Password',
         actionUrl: url,
-        expiryText: 'الرابط هذا ينتهي في ساعة ويتستعمل مرة وحدة برك.',
+        expiryText: 'This link expires in 1 hour and can only be used once.',
         footnote:
-          'وصلك هذا حيت تطلب تجديد كلمة السر لحسابك في HobbyShare.',
+          'You received this because you requested a password reset for your HobbyShare account.',
       });
       await sendEmail({
         to: user.email,
@@ -224,7 +224,7 @@ export const forgotPassword = asyncHandler(async (req, res) => {
   }
 
   res.json({
-    message: 'إذا فمّا حساب بالإيميل هذا، رابط التجديد في الطريق.',
+    message: 'If an account exists with this email, a password reset link has been sent.',
   });
 });
 
@@ -238,7 +238,7 @@ export const resetPassword = asyncHandler(async (req, res) => {
   if (!user) {
     throw new ApiError(
       400,
-      'رابط تجديد كلمة السر هذا ما صحيحش ولا فات وقته. اطلب واحد جديد.'
+      'This password reset link is invalid or has expired. Please request a new one.'
     );
   }
 
@@ -253,5 +253,5 @@ export const resetPassword = asyncHandler(async (req, res) => {
   }
   await user.save();
 
-  res.json({ message: 'كلمة السر تبدّلت. تنجم تدخل بكلمة السر الجديدة.' });
+  res.json({ message: 'Your password has been reset. You can now log in with your new password.' });
 });

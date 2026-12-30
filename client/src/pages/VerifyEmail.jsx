@@ -16,7 +16,7 @@ export default function VerifyEmail() {
   useEffect(() => {
     if (!token) {
       setStatus('error');
-      setMessage('رابط التأكيد ناقص. اطلب إيميل جديد من لوحتك.');
+      setMessage('Confirmation link is missing. Request a new email from your dashboard.');
       return undefined;
     }
 
@@ -26,7 +26,7 @@ export default function VerifyEmail() {
       .then((data) => {
         if (!active) return;
         setStatus('success');
-        setMessage(data.message || 'الإيميل تأكّد.');
+        setMessage(data.message || 'Email verified.');
         if (user) refresh().catch(() => {});
       })
       .catch((error) => {
@@ -44,15 +44,15 @@ export default function VerifyEmail() {
 
   return (
     <AuthLayout
-      eyebrow="تأكيد الإيميل"
-      title="كليك وحدة، وتولّي موثوق."
-      subtitle="الأعضاء المؤكّدين ياخذو علامة في بروفايلهم وإعلاناتهم، وهذا يعاون المستأجرين يثقو."
+      eyebrow="Email Verification"
+      title="One click, and you're trusted."
+      subtitle="Verified members get a badge on their profile and listings, helping renters to trust them."
       image="https://images.unsplash.com/photo-1510915361894-db8b60106cb1?auto=format&fit=crop&w=1000&q=80"
       footer={
         <>
-          تحتاج رابط جديد؟{' '}
+          Need a new link?{' '}
           <Link to="/dashboard?tab=settings" className="font-semibold text-ink underline-offset-4 hover:underline">
-            افتح إعداداتك
+            Open your settings
           </Link>
         </>
       }
@@ -61,33 +61,33 @@ export default function VerifyEmail() {
         {status === 'checking' && (
           <>
             <Loader2 size={28} className="mx-auto animate-spin text-muted" />
-            <p className="mt-3 text-sm text-muted">نتأكد من رابط التأكيد…</p>
+            <p className="mt-3 text-sm text-muted">Verifying the confirmation link…</p>
           </>
         )}
         {status === 'success' && (
           <>
             <CheckCircle2 size={32} className="mx-auto text-lime" />
-            <h2 className="mt-3 font-display text-xl font-semibold">الإيميل تأكّد</h2>
+            <h2 className="mt-3 font-display text-xl font-semibold">Email Verified</h2>
             <p className="mt-2 text-sm leading-6 text-muted">{message}</p>
             <Link
               to={user ? '/dashboard' : '/login'}
               className={buttonClass('dark', 'md', 'mt-5')}
             >
-              {user ? 'امشي للوحة' : 'دخول'}
+              {user ? 'Go to Dashboard' : 'Login'}
             </Link>
           </>
         )}
         {status === 'error' && (
           <>
             <AlertCircle size={32} className="mx-auto text-danger" />
-            <h2 className="mt-3 font-display text-xl font-semibold">الرابط ما يخدمش</h2>
+            <h2 className="mt-3 font-display text-xl font-semibold">Link not working</h2>
             <p className="mt-2 text-sm leading-6 text-muted">{message}</p>
             <div className="mt-5 flex flex-col justify-center gap-2 sm:flex-row">
               <Link to={user ? '/dashboard?tab=settings' : '/login'} className={buttonClass('dark', 'md')}>
-                {user ? 'عاود الإرسال من الإعدادات' : 'دخول'}
+                {user ? 'Resend from settings' : 'Login'}
               </Link>
               <Link to="/" className={buttonClass('outline', 'md')}>
-                رجّع للرئيسية
+                Back to home
               </Link>
             </div>
           </>

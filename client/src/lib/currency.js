@@ -1,26 +1,23 @@
-import { CURRENCIES } from './constants.js';
-
-// Single-currency marketplace: rentals are priced and paid in Tunisian dinars.
+// Listing prices are denominated in EUR; TND formatting remains for old records.
 export function convertCurrency(amount) {
   return Number.isFinite(Number(amount)) ? Number(amount) : 0;
 }
 
-export function formatCurrency(amount, currency = 'TND') {
+export function formatCurrency(amount, currency = 'EUR') {
   const value = Number(amount) || 0;
-  const rounded = Math.round(value * 100) / 100;
   try {
-    const number = new Intl.NumberFormat('fr-TN', {
-      minimumFractionDigits: Number.isInteger(rounded) ? 0 : 2,
+    return new Intl.NumberFormat('en-IE', {
+      style: 'currency',
+      currency: currency === 'TND' ? 'TND' : 'EUR',
+      minimumFractionDigits: 0,
       maximumFractionDigits: 2,
-    }).format(rounded);
-    const symbol = CURRENCIES[currency]?.symbol || 'د.ت';
-    return `${number} ${symbol}`;
+    }).format(value);
   } catch {
-    return `${rounded} د.ت`;
+    return `${value} ${currency === 'TND' ? 'TND' : 'EUR'}`;
   }
 }
 
-export function formatListingPrice(amount, listingCurrency, displayCurrency = 'TND') {
+export function formatListingPrice(amount, listingCurrency, displayCurrency = 'EUR') {
   return {
     formatted: formatCurrency(amount, listingCurrency || displayCurrency),
     converted: false,

@@ -5,7 +5,7 @@ export default function CurrencySelect({ className = '' }) {
   const { currency, setCurrency } = useCurrency();
   return (
     <label className={`relative inline-flex items-center ${className}`}>
-      <span className="sr-only">عملة العرض</span>
+      <span className="sr-only">Display Currency</span>
       <select
         value={currency}
         onChange={(event) => setCurrency(event.target.value)}

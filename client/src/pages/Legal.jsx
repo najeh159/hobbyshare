@@ -5,423 +5,423 @@ import { buttonClass } from '../components/ui/Button.jsx';
 import { CONTACT_EMAIL } from '../lib/constants.js';
 import { useSeo } from '../lib/seo.js';
 
-const UPDATED = '15 décembre 2026';
+const UPDATED = 'December 15, 2026';
 
 const LEGAL_LINKS = [
-  { to: '/terms', label: 'Conditions d’utilisation' },
-  { to: '/privacy', label: 'Politique de confidentialité' },
-  { to: '/cookies', label: 'Politique de cookies' },
+  { to: '/terms', label: 'Terms of Service' },
+  { to: '/privacy', label: 'Privacy Policy' },
+  { to: '/cookies', label: 'Cookie Policy' },
 ];
 
 const CONTENT = {
   '/terms': {
-    eyebrow: 'Informations légales',
-    title: 'Conditions d’utilisation',
+    eyebrow: 'Legal Information',
+    title: 'Terms of Service',
     updated: UPDATED,
     intro:
-      'Les présentes conditions encadrent votre utilisation de HobbyShare, une place de marché entre particuliers pour louer et mettre en location du matériel de loisirs. HobbyShare est un projet individuel exploité depuis Djerba, gouvernorat de Médenine, Tunisie, et n’est pas encore enregistré comme société. En créant un compte, en publiant une annonce ou en demandant une location, vous acceptez les présentes conditions. Si vous ne les acceptez pas, n’utilisez pas le site.',
+      'These terms govern your use of HobbyShare, a marketplace for renting and listing recreational equipment between individuals. HobbyShare is an individual project operated from Djerba, Médenine Governorate, Tunisia, and is not yet registered as a company. By creating an account, posting a listing, or requesting a rental, you agree to these terms. If you do not agree, do not use the site.',
     sections: [
       {
-        heading: '1. Qui sommes-nous et comment nous contacter',
+        heading: '1. Who we are and how to contact us',
         paragraphs: [
-          'HobbyShare (« HobbyShare », « nous », « notre ») est un projet individuel exploité depuis Djerba, gouvernorat de Médenine, Tunisie. Les présentes conditions s’appliquent à toute personne qui visite le site, crée un compte, publie une annonce ou demande une location.',
-          `Vous pouvez nous écrire à ${CONTACT_EMAIL} pour toute question sur les conditions, réclamation, contestation d’une décision de modération ou notification juridique. L’adresse postale est disponible sur demande. Nous communiquons en arabe tunisien et en français ; la version française de ces conditions fait foi.`,
-          'Si vous êtes consommateur, vous conservez tous les droits impératifs que vous accorde le droit tunisien. Si vous louez du matériel dans le cadre d’une activité commerciale, vous êtes un utilisateur professionnel et la section 15 s’applique également.',
+          'HobbyShare (“HobbyShare”, “we”, “our”) is an individual project operated from Djerba, Médenine Governorate, Tunisia. These terms apply to anyone who visits the site, creates an account, posts a listing, or requests a rental.',
+          `You can contact us at ${CONTACT_EMAIL} for any questions about the terms, complaints, disputes regarding a moderation decision, or legal notices. The postal address is available upon request. We communicate in Tunisian Arabic and French; the French version of these terms prevails.`,
+          'If you are a consumer, you retain all the mandatory rights granted to you by Tunisian law. If you rent equipment as part of a commercial activity, you are a professional user and section 15 also applies.',
         ],
       },
       {
-        heading: '2. Ce qu’est HobbyShare — et ce qu’il n’est pas',
+        heading: '2. What HobbyShare is — and what it is not',
         paragraphs: [
-          '« Le propriétaire » publie du matériel. « Le locataire » le demande. « Le membre » peut être propriétaire ou locataire.',
-          'HobbyShare est une plateforme d’hébergement. Nous fournissons le site, les comptes, les annonces, la messagerie, les demandes de location, les avis et les notifications. Nous ne sommes ni propriétaire, ni locataire, ni vendeur, ni assureur, ni prestataire de paiement, ni transporteur, ni mandataire d’un membre. Nous ne prenons jamais le matériel en main, ne l’inspectons pas, ne fixons pas son prix et ne garantissons pas qu’il est disponible, sûr ou licite.',
-          'Le contrat de location se forme directement entre le propriétaire et le locataire lorsque le propriétaire accepte la demande. HobbyShare n’est pas partie à ce contrat et n’intervient ni ne l’exécute.',
-          'HobbyShare ne traite pas les paiements. Les prix affichés dans les annonces sont fixés par les propriétaires et donnés à titre indicatif. Le propriétaire et le locataire conviennent directement des modalités et du moment du paiement, de la caution et de la remise. Ne transmettez jamais de coordonnées bancaires, de données bancaires ni de codes à usage unique à quelqu’un via HobbyShare.',
+          '“The owner” lists equipment. “The renter” requests it. “The member” can be either an owner or a renter.',
+          'HobbyShare is a hosting platform. We provide the site, accounts, listings, messaging, rental requests, reviews, and notifications. We are neither the owner, nor the renter, nor the seller, nor the insurer, nor the payment service provider, nor the carrier, nor the agent of a member. We never take possession of the equipment, do not inspect it, do not set its price, and do not guarantee that it is available, safe, or lawful.',
+          'The rental contract is formed directly between the owner and the renter when the owner accepts the request. HobbyShare is not a party to this contract and does not intervene in or execute it.',
+          'HobbyShare does not process payments. The prices displayed in the listings are set by the owners and are indicative. The owner and the renter directly agree on the terms and timing of payment, the deposit, and the handover. Never transmit bank details, banking data, or one-time codes to anyone via HobbyShare.',
         ],
       },
       {
-        heading: '3. Éligibilité et compte',
+        heading: '3. Eligibility and account',
         paragraphs: [
-          'Vous devez avoir au moins 18 ans et être juridiquement capable de conclure des contrats pour utiliser HobbyShare.',
-          'Vous êtes responsable des informations de votre compte et de leur mise à jour. Le compte est personnel : ne créez pas de compte pour autrui, ne vous faites pas passer pour quelqu’un d’autre et n’ouvrez pas de comptes supplémentaires pour contourner la modération.',
-          'Gardez votre mot de passe confidentiel. Vous êtes responsable de l’activité effectuée sur votre compte jusqu’à ce que vous nous signaliez une compromission. Contactez-nous immédiatement si vous soupçonnez un accès non autorisé.',
-          'Nous pouvons vous demander de vérifier votre adresse e-mail ou de fournir d’autres informations. Nous ne vérifions généralement pas l’identité, la propriété, l’assurance ni le casier judiciaire des membres ; faites vos propres vérifications avant la remise.',
-          'Vous pouvez fermer votre compte à tout moment en nous contactant. Nous pouvons suspendre ou fermer un compte conformément à la section 16.',
+          'You must be at least 18 years old and legally capable of entering into contracts to use HobbyShare.',
+          'You are responsible for your account information and its update. The account is personal: do not create an account for someone else, do not impersonate someone else, and do not open additional accounts to bypass moderation.',
+          'Keep your password confidential. You are responsible for the activity carried out on your account until you report a breach to us. Contact us immediately if you suspect unauthorized access.',
+          'We may ask you to verify your email address or provide other information. We do not generally verify the identity, ownership, insurance, or criminal record of members; conduct your own checks before handover.',
+          'You can close your account at any time by contacting us. We may suspend or close an account in accordance with section 16.',
         ],
       },
       {
-        heading: '4. Annonces publiées par les propriétaires',
+        heading: '4. Listings posted by owners',
         paragraphs: [
-          'Les propriétaires sont seuls responsables de leurs annonces. En publiant une annonce, vous certifiez que :',
+          'Owners are solely responsible for their listings. By posting a listing, you certify that:',
         ],
         bullets: [
-          'vous êtes propriétaire du matériel ou avez l’autorisation de son propriétaire de le louer ;',
-          'la description, les photos, l’état, le lieu, le prix, la devise et la disponibilité sont exacts et à jour ;',
-          'le matériel est sûr, propre, complet et dans l’état décrit ;',
-          'vous respectez toutes les lois, licences, assurances, enregistrements, taxes et règles de sécurité applicables à la location ;',
-          'vous honorez les réservations acceptées et mettez à jour votre calendrier de disponibilité.',
+          'you are the owner of the equipment or have the owner’s permission to rent it;',
+          'the description, photos, condition, location, price, currency, and availability are accurate and up to date;',
+          'the equipment is safe, clean, complete, and in the described condition;',
+          'you comply with all applicable laws, licenses, insurance, registrations, taxes, and safety rules for the rental;',
+          'you honor accepted reservations and update your availability calendar.',
         ],
         paragraphsAfter: [
-          'Vous ne pouvez pas publier de matériel interdit, volé, contrefait, défectueux ou dangereux. Cela inclut les armes, munitions, explosifs, drogues, substances dangereuses ou radioactives, animaux vivants et tout bien nécessitant une licence ou une assurance que vous ne détenez pas.',
-          'Nous pouvons retirer ou masquer toute annonce qui enfreint les conditions, fait l’objet d’un signalement ou présente un risque pour la sécurité ou la légalité. Nous vous indiquerons pourquoi et comment contester conformément à la section 11. Le retrait d’une annonce ne donne droit à aucune indemnisation.',
+          'You may not list prohibited, stolen, counterfeit, defective, or dangerous equipment. This includes weapons, ammunition, explosives, drugs, hazardous or radioactive substances, live animals, and any property requiring a license or insurance that you do not hold.',
+          'We may remove or hide any listing that violates the terms, is reported, or poses a risk to safety or legality. We will inform you why and how to contest in accordance with section 11. The removal of a listing does not entitle you to any compensation.',
         ],
       },
       {
-        heading: '5. Demandes, réservations et contrat de location',
+        heading: '5. Requests, reservations, and rental contract',
         paragraphs: [
-          'Le locataire envoie une demande pour des dates précises. Le propriétaire peut accepter ou refuser. En cas d’acceptation, un contrat de location se forme directement entre le propriétaire et le locataire, selon ce qui a été convenu et les présentes conditions le cas échéant.',
-          'Les jours de location sont comptés en jours calendaires : le jour de remise et le jour de retour sont tous deux comptés. Une réservation acceptée bloque ces dates. Une demande en conflit avec une réservation acceptée ne peut pas être acceptée, et les demandes en attente en conflit sont automatiquement refusées.',
-          'Avant la remise, inspectez le matériel et l’identité de l’autre partie, convenez de l’état et des modalités de retour, et prenez des photos si utile. Gardez les échanges de réservation dans la messagerie de la plateforme pour conserver une trace pour les deux parties.',
-          'Si un membre annule, détériore un bien, le rend en retard ou ne le rend pas, le droit de l’autre partie s’exerce contre ce membre, et non contre HobbyShare. Nous pouvons fournir des informations pour aider à résoudre un litige, mais nous n’y sommes pas tenus et nous ne tranchons pas qui a raison.',
+          'The renter sends a request for specific dates. The owner can accept or decline. Upon acceptance, a rental contract is formed directly between the owner and the renter, according to what has been agreed and these terms if applicable.',
+          'Rental days are counted as calendar days: the handover day and the return day are both counted. An accepted reservation blocks these dates. A request conflicting with an accepted reservation cannot be accepted, and pending requests in conflict are automatically declined.',
+          'Before handover, inspect the equipment and the other party’s identity, agree on the condition and return terms, and take photos if useful. Keep the reservation exchanges in the platform’s messaging for both parties to have a record.',
+          'If a member cancels, damages property, returns it late, or does not return it, the other party’s rights are exercised against that member, and not against HobbyShare. We may provide information to help resolve a dispute, but we are not obliged to and do not decide who is right.',
         ],
       },
       {
-        heading: '6. Remise, utilisation, retour, détérioration et perte',
+        heading: '6. Handover, use, return, damage, and loss',
         paragraphs: [
-          'Le locataire doit utiliser le matériel avec soin, uniquement pour l’usage prévu, suivre les instructions du propriétaire, le conserver en sécurité et le rendre à l’heure et dans le même état, en tenant compte de l’usure normale.',
-          'Le propriétaire doit remettre le matériel dans l’état convenu et fournir les consignes de sécurité et accessoires nécessaires. Si les parties souhaitent une caution ou une assurance, elles en conviennent directement. HobbyShare ne bloque pas de caution, ne fournit pas d’assurance et n’indemnise ni les détériorations, ni les vols, ni les pertes.',
-          'En cas de détérioration, perte ou vol, informez immédiatement l’autre partie, prévenez la police si nécessaire et réglez l’indemnisation directement. Vous restez responsable de vos biens et de tout dommage résultant de votre utilisation du matériel.',
+          'The renter must use the equipment carefully, only for the intended use, follow the owner’s instructions, keep it safe, and return it on time and in the same condition, considering normal wear and tear.',
+          'The owner must hand over the equipment in the agreed condition and provide the necessary safety instructions and accessories. If the parties wish for a deposit or insurance, they agree directly. HobbyShare does not block deposits, provide insurance, and does not compensate for damages, theft, or loss.',
+          'In case of damage, loss, or theft, immediately inform the other party, notify the police if necessary, and settle compensation directly. You remain responsible for your property and any damage resulting from your use of the equipment.',
         ],
       },
       {
-        heading: '7. Prix, paiement, argent et taxes',
+        heading: '7. Price, payment, money, and taxes',
         paragraphs: [
-          'Les propriétaires fixent les prix en dinars tunisiens (TND) affichés dans l’annonce. Le prix contraignant est celui convenu entre les parties. La banque ou le prestataire de paiement peut appliquer ses propres taux de change et frais, notamment si vous êtes à l’étranger.',
-          'HobbyShare ne prélève actuellement aucune commission, aucun frais de réservation ni aucun abonnement. Nous pourrons ajouter des frais à l’avenir moyennant un préavis d’au moins 30 jours. Les nouveaux frais ne s’appliquent pas aux réservations acceptées avant leur entrée en vigueur. Comme nous ne traitons pas les paiements, nous ne pouvons pas rembourser, annuler ni bloquer des fonds.',
-          'Chaque membre est responsable de ses impôts, déclarations et de toute licence ou déclaration requise pour louer du matériel. Les propriétaires agissant dans un cadre commercial doivent afficher leurs prix et fournir les informations exigées par le droit de la consommation.',
+          'Owners set the prices displayed in their listings. New listings use euros (EUR); any legacy listing still marked in another currency must be repriced by its owner before it can appear in the public marketplace. The binding price is the one agreed upon between the parties.',
+          'HobbyShare currently does not charge any commission, booking fee, or subscription. We may add fees in the future with at least 30 days’ notice. The new fees do not apply to reservations accepted before their entry into force. As we do not process payments, we cannot refund, cancel, or block funds.',
+          'Each member is responsible for their taxes, declarations, and any license or declaration required to rent equipment. Owners acting in a commercial capacity must display their prices and provide the information required by consumer law.',
         ],
       },
       {
-        heading: '8. Annulation et non-présentation',
+        heading: '8. Cancellation and no-show',
         paragraphs: [
-          'Chaque partie peut annuler une réservation acceptée depuis son tableau de bord. L’autre partie en est informée automatiquement. Annulez le plus tôt possible pour laisser l’autre partie s’organiser.',
-          'Si le propriétaire annule, les droits du locataire contre lui sont régis par le contrat et la loi. HobbyShare n’est pas redevable d’une indemnité pour une location annulée, un déplacement, une occasion manquée ou une location de remplacement. Les annulations répétées, les non-présentations et les retours tardifs peuvent entraîner des restrictions conformément à la section 16.',
-          'Si vous êtes consommateur, le droit tunisien peut vous accorder des droits impératifs en matière de contrats de consommation à distance, selon la loi n° 92-117 relative à la protection du consommateur telle que modifiée. Ces droits concernent le contrat de location entre les membres. Les propriétaires agissant dans un cadre commercial doivent fournir les informations légales requises et respecter toute exception applicable. HobbyShare n’est pas le commerçant et ne reçoit pas les paiements.',
+          'Either party can cancel an accepted reservation from their dashboard. The other party is automatically notified. Cancel as early as possible to allow the other party to make arrangements.',
+          'If the owner cancels, the renter’s rights against them are governed by the contract and the law. HobbyShare is not liable for compensation for a canceled rental, travel, missed opportunity, or replacement rental. Repeated cancellations, no-shows, and late returns may result in restrictions in accordance with section 16.',
+          'If you are a consumer, Tunisian law may grant you mandatory rights regarding distance consumer contracts, according to the amended law n° 92-117 on consumer protection. These rights concern the rental contract between members. Professional owners must provide the required legal information and comply with any applicable exceptions. HobbyShare is not the merchant and does not receive payments.',
         ],
       },
       {
-        heading: '9. Avis et contenus',
+        heading: '9. Reviews and content',
         paragraphs: [
-          'Seul le locataire ayant terminé une location peut laisser un avis, une seule fois par location. Les avis doivent être sincères, fondés sur votre expérience, et ne contenir aucune donnée personnelle, menace, propos haineux, spam ou contenu illicite. N’offrez ni n’acceptez d’argent ou de contrepartie en échange d’un avis.',
-          'Vous conservez la propriété du contenu que vous téléversez. Vous nous accordez une licence non exclusive, mondiale et gratuite pour stocker, copier, afficher, redimensionner et mettre à disposition ce contenu selon les besoins de fonctionnement de HobbyShare, y compris pour afficher les annonces et avis aux membres. La licence prend fin lorsque vous supprimez le contenu, sauf pour les sauvegardes et le contenu partagé par d’autres membres.',
-          'Nous pouvons retirer tout contenu enfreignant les conditions ou la loi et vous indiquer pourquoi. Vous pouvez contester conformément à la section 11. Si vous nous envoyez des commentaires, nous pouvons les utiliser sans obligation ni rémunération.',
+          'Only the renter who has completed a rental can leave a review, once per rental. Reviews must be sincere, based on your experience, and contain no personal data, threats, hate speech, spam, or illegal content. Do not offer or accept money or compensation in exchange for a review.',
+          'You retain ownership of the content you upload. You grant us a non-exclusive, worldwide, royalty-free license to store, copy, display, resize, and make available this content as needed for the operation of HobbyShare, including to display listings and reviews to members. The license ends when you delete the content, except for backups and content shared by other members.',
+          'We may remove any content that violates the terms or the law and inform you why. You can contest in accordance with section 11. If you send us feedback, we may use it without obligation or compensation.',
         ],
       },
       {
-        heading: '10. Biens interdits et comportement',
-        paragraphs: ['N’utilisez pas HobbyShare pour :'],
+        heading: '10. Prohibited goods and behavior',
+        paragraphs: ['Do not use HobbyShare to:'],
         bullets: [
-          'publier ou louer des biens illicites, volés, contrefaits, défectueux ou dangereux ;',
-          'publier des armes, munitions, explosifs, drogues, substances dangereuses ou radioactives, animaux vivants, ou tout bien nécessitant une licence ou une assurance que vous ne détenez pas ;',
-          'publier des annonces fausses, trompeuses ou frauduleuses, ou usurper l’identité d’une personne ou d’une institution ;',
-          'harceler, menacer, traquer, diffamer, discriminer ou publier des informations privées sur autrui ;',
-          'envoyer du spam, des messages en chaîne, de la publicité non sollicitée ou des logiciels malveillants ;',
-          'scraper, crawler, surcharger le serveur, sonder ou contourner la sécurité, ou utiliser des bots sans notre autorisation écrite ;',
-          'manipuler les avis, réservations, signalements ou classements ;',
-          'utiliser la plateforme pour des transactions visant à échapper à la sécurité ou à la modération, ou à toute fin illicite ;',
-          'porter atteinte aux droits de propriété intellectuelle, à la vie privée ou à d’autres droits.',
+          'publish or rent illegal, stolen, counterfeit, defective, or dangerous goods;',
+          'publish weapons, ammunition, explosives, drugs, hazardous or radioactive substances, live animals, or any property requiring a license or insurance that you do not hold;',
+          'publish false, misleading, or fraudulent listings, or impersonate the identity of a person or institution;',
+          'harass, threaten, stalk, defame, discriminate, or publish private information about others;',
+          'send spam, chain messages, unsolicited advertising, or malware;',
+          'scrape, crawl, overload the server, probe, or bypass security, or use bots without our written permission;',
+          'manipulate reviews, bookings, reports, or rankings;',
+          'use the platform for transactions aimed at escaping security or moderation, or for any illegal purpose;',
+          'infringe intellectual property rights, privacy, or other rights.',
         ],
         paragraphsAfter: [
-          'Nous pouvons enquêter, retirer des contenus, restreindre des comptes et signaler aux autorités des infractions potentielles. Nous pouvons conserver et divulguer des données lorsque la loi l’exige.',
+          'We may investigate, remove content, restrict accounts, and report potential violations to the authorities. We may retain and disclose data when required by law.',
         ],
       },
       {
-        heading: '11. Modération, signalements et contestations',
+        heading: '11. Moderation, reporting, and disputes',
         paragraphs: [
-          'Chaque annonce, profil et avis peut être signalé. Les signalements sont examinés par une personne dans un délai raisonnable, selon la gravité, l’urgence et nos obligations légales. Vous pouvez signaler tout contenu que vous estimez illicite ou contraire aux conditions.',
-          'Lorsque nous masquons ou retirons un contenu, ou restreignons un compte, nous envoyons un exposé des motifs : ce que nous avons fait, pourquoi, quelle condition ou loi s’applique et comment contester. Pour contester, répondez à cet e-mail ou écrivez à l’adresse ci-dessus avec l’e-mail de votre compte, le lien du contenu et votre explication. Une personne réexamine la contestation ; nous visons une réponse sous 14 jours. Nous pouvons rétablir, confirmer ou modifier la décision.',
-          `Notre point de contact pour les membres et les autorités est ${CONTACT_EMAIL}. Nous communiquons en arabe et en français et coopérons avec les organismes, tribunaux et autorités. Nous pouvons utiliser des filtres automatiques contre le spam et les logiciels malveillants, mais les décisions affectant significativement un membre sont examinées par une personne.`,
-          'N’abusez pas du bouton de signalement. Les signalements mensongers ou malveillants peuvent entraîner des restrictions.',
+          'Every listing, profile, and review can be reported. Reports are reviewed by a person within a reasonable time, depending on the severity, urgency, and our legal obligations. You can report any content that you believe is illegal or contrary to the terms.',
+          'When we hide or remove content, or restrict an account, we send a statement of reasons: what we did, why, what condition or law applies, and how to contest. To contest, reply to this email or write to the above address with your account email, the content link, and your explanation. A person reviews the contestation; we aim to respond within 14 days. We may restore, confirm, or modify the decision.',
+          `Our contact point for members and authorities is ${CONTACT_EMAIL}. We communicate in Arabic and French and cooperate with agencies, courts, and authorities. We may use automatic filters against spam and malware, but decisions significantly affecting a member are reviewed by a person.`,
+          'Do not abuse the reporting button. False or malicious reports may result in restrictions.',
         ],
       },
       {
-        heading: '12. Propriété intellectuelle',
+        heading: '12. Intellectual property',
         paragraphs: [
-          'Le nom HobbyShare, le logo, le site, les logiciels, le design et les contenus que nous créons sont notre propriété ou celle de nos concédants et sont protégés par le droit de la propriété intellectuelle. Vous ne pouvez utiliser le service que conformément aux présentes conditions. Vous ne pouvez pas copier, modifier, distribuer, vendre, procéder à l’ingénierie inverse ou créer des œuvres dérivées, sauf pour l’usage personnel non commercial des annonces ou lorsque la loi le permet expressément.',
-          `Si vous estimez qu’un contenu porte atteinte à vos droits, envoyez un e-mail à ${CONTACT_EMAIL} avec les détails et les preuves. Nous pouvons retirer le contenu et informer le membre qui l’a téléversé.`,
+          'The name HobbyShare, the logo, the site, the software, the design, and the content we create are our property or that of our licensors and are protected by intellectual property law. You may use the service only in accordance with these terms. You may not copy, modify, distribute, sell, reverse engineer, or create derivative works, except for personal non-commercial use of the listings or where the law expressly permits.',
+          `If you believe that content infringes your rights, send an email to ${CONTACT_EMAIL} with the details and evidence. We may remove the content and inform the member who uploaded it.`,
         ],
       },
       {
-        heading: '13. Disponibilité, modifications et publicité',
+        heading: '13. Availability, changes, and advertising',
         paragraphs: [
-          'HobbyShare est gratuit et fourni « en l’état ». Nous ne garantissons pas un service ininterrompu ou sans erreur, ni qu’une annonce sera disponible, ni qu’un membre répondra. La maintenance, les pannes de fournisseurs et les limites techniques peuvent interrompre le service.',
-          'Certaines pages peuvent afficher de la publicité de tiers, notamment Google AdSense, uniquement pour les visiteurs situés en Tunisie. Les visiteurs situés hors de Tunisie ne reçoivent ni publicité ni bibliothèque AdSense. La publicité est choisie et diffusée par le fournisseur, pas par nous, et nous ne cautionnons pas les produits ou services annoncés. Elle n’influence ni le classement des annonces, ni les avis, ni les décisions de modération.',
-          'Nous pouvons modifier, suspendre ou supprimer des fonctionnalités et fixer des limites techniques raisonnables. Lorsque cela est utile, nous vous informons des changements importants affectant les réservations en cours.',
+          'HobbyShare is free and provided "as is". We do not guarantee an uninterrupted or error-free service, nor that a listing will be available, nor that a member will respond. Maintenance, supplier outages, and technical limits may interrupt the service.',
+          'Some pages may display third-party advertising, including Google AdSense, only for visitors located in Tunisia. Visitors located outside Tunisia do not receive any advertising or AdSense library. The advertising is chosen and delivered by the provider, not by us, and we do not endorse the advertised products or services. It does not influence the ranking of listings, reviews, or moderation decisions.',
+          'We may modify, suspend, or remove features and set reasonable technical limits. When useful, we inform you of significant changes affecting ongoing reservations.',
         ],
       },
       {
-        heading: '14. Responsabilité',
+        heading: '14. Liability',
         paragraphs: [
-          'Aucune disposition des présentes conditions n’exclut ni ne limite notre responsabilité en cas de décès ou de dommage corporel causé par notre négligence, en cas de fraude, de faute intentionnelle, de négligence grave, ni toute responsabilité que la loi ne permet pas de limiter. Aucune disposition n’affecte vos droits impératifs de consommateur.',
-          'Dans la mesure permise par la loi, HobbyShare n’est pas responsable : du comportement des membres ; de la qualité, de la sécurité, de la légalité, de l’état ou de la disponibilité du matériel ; des détériorations, vols, pertes, blessures ou accidents pendant la location ; des annulations, non-présentations ou retours tardifs ; des litiges de paiement ou de caution ; des contenus publiés par les membres ; ni des services et liens de tiers.',
-          'Pour toute autre perte directe causée par notre manquement aux présentes conditions, notre responsabilité totale est limitée à 100 dinars tunisiens par membre sur toute période de 12 mois, ou au montant des frais que vous nous avez payés sur cette période s’il est supérieur. Nous ne sommes pas responsables des pertes indirectes ou consécutives, des profits manqués, des opportunités perdues, des atteintes à la réputation ou des pertes de données.',
-          'Vous êtes responsable envers les autres membres de vos manquements, détériorations et pertes. Si vous êtes consommateur, la présente section ne s’applique que dans la mesure permise par le droit impératif.',
+          'No provision of these terms excludes or limits our liability in case of death or personal injury caused by our negligence, in case of fraud, intentional misconduct, gross negligence, or any liability that the law does not allow to be limited. No provision affects your mandatory consumer rights.',
+          'To the extent permitted by law, HobbyShare is not liable: for the behavior of members; for the quality, safety, legality, condition, or availability of the equipment; for damages, theft, loss, injury, or accidents during the rental; for cancellations, no-shows, or late returns; for payment or deposit disputes; for content published by members; or for third-party services and links.',
+          'For any other direct loss caused by our breach of these terms, our total liability is limited to 100 Tunisian dinars per member for any 12-month period, or the amount of fees you have paid us during that period if higher. We are not liable for indirect or consequential losses, lost profits, lost opportunities, reputational damage, or data loss.',
+          'You are responsible to other members for your breaches, damages, and losses. If you are a consumer, this section only applies to the extent permitted by mandatory law.',
         ],
       },
       {
-        heading: '15. Utilisateurs professionnels',
+        heading: '15. Professional users',
         paragraphs: [
-          'Si vous louez ou utilisez HobbyShare dans le cadre d’une activité commerciale, vous certifiez être habilité à engager cette activité. Vous devez respecter toutes les règles applicables en matière d’activité, de consommation, de publicité, de fiscalité et de sécurité, fournir les informations précontractuelles exigées par la loi et maintenir une assurance adéquate.',
-          'Les utilisateurs professionnels indemnisent HobbyShare contre les réclamations de tiers, pertes et frais juridiques raisonnables résultant de leurs annonces, contenus, locations ou manquements aux présentes conditions, sauf dans la mesure où ils résultent de notre négligence ou faute intentionnelle. Les membres consommateurs ne sont responsables que dans la mesure permise par la loi.',
+          'If you rent or use HobbyShare as part of a commercial activity, you certify that you are authorized to engage in this activity. You must comply with all applicable rules regarding activity, consumption, advertising, taxation, and safety, provide the pre-contractual information required by law, and maintain adequate insurance.',
+          'Professional users indemnify HobbyShare against third-party claims, losses, and reasonable legal fees resulting from their listings, content, rentals, or breaches of these terms, except to the extent that they result from our negligence or intentional misconduct. Consumer members are only liable to the extent permitted by law.',
         ],
       },
       {
-        heading: '16. Suspension et fermeture de compte',
+        heading: '16. Account suspension and closure',
         paragraphs: [
-          'Vous pouvez cesser d’utiliser HobbyShare à tout moment et nous demander de fermer votre compte. Nous pouvons suspendre ou fermer un compte, retirer des contenus ou annuler des demandes en attente si vous enfreignez gravement ou de manière répétée les présentes conditions, si la loi ou un tribunal nous l’impose, ou en cas de risque grave pour la sécurité, la fraude ou la compromission. Nous notifions et motivons, sauf si une intervention immédiate est nécessaire pour éviter un préjudice ou respecter la loi.',
-          'Lors de la fermeture, les réservations acceptées peuvent être poursuivies ou annulées et l’autre partie en est informée. Le contenu peut être supprimé. Nous conservons les données conformément à la politique de confidentialité. Les clauses qui doivent par nature survivre, notamment la responsabilité, la propriété intellectuelle, les litiges et les dispositions générales, restent en vigueur.',
+          'You can stop using HobbyShare at any time and request us to close your account. We may suspend or close an account, remove content, or cancel pending requests if you seriously or repeatedly breach these terms, if the law or a court requires us to do so, or in case of serious risk to safety, fraud, or compromise. We notify and provide reasons, unless immediate action is necessary to prevent harm or comply with the law.',
+          'Upon closure, accepted reservations may be continued or canceled, and the other party is informed. Content may be deleted. We retain data in accordance with the privacy policy. The clauses that by their nature should survive, including liability, intellectual property, disputes, and general provisions, remain in effect.',
         ],
       },
       {
-        heading: '17. Modifications des conditions',
+        heading: '17. Changes to the terms',
         paragraphs: [
-          'Nous pouvons modifier les présentes conditions pour refléter des évolutions légales, des fonctionnalités ou de notre service. Pour les changements importants, nous vous informons par e-mail ou dans l’application au moins 15 jours avant leur entrée en vigueur, sauf si la loi ou un impératif de sécurité exige un délai plus court. Si vous n’acceptez pas, cessez d’utiliser HobbyShare et fermez votre compte avant la date d’entrée en vigueur. La poursuite de l’utilisation après cette date vaut acceptation des conditions modifiées.',
-          'Les modifications n’affectent pas les droits et obligations liés aux réservations acceptées avant la modification, sauf si la loi en dispose autrement. La date en haut de page indique la dernière mise à jour. Les versions antérieures sont disponibles sur demande.',
+          'We may modify these terms to reflect legal developments, features, or our service. For significant changes, we inform you by email or in the app at least 15 days before they take effect, unless the law or a security imperative requires a shorter notice. If you do not agree, stop using HobbyShare and close your account before the effective date. Continued use after this date constitutes acceptance of the modified terms.',
+          'The changes do not affect the rights and obligations related to reservations accepted before the change, unless the law provides otherwise. The date at the top of the page indicates the last update. Previous versions are available upon request.',
         ],
       },
       {
-        heading: '18. Réclamations, droit applicable et tribunaux',
+        heading: '18. Complaints, applicable law, and courts',
         paragraphs: [
-          `En cas de réclamation, contactez-nous d’abord à ${CONTACT_EMAIL} avec les détails. Nous visons un accusé de réception sous 5 jours ouvrés et une résolution sous 30 jours. Beaucoup de problèmes se règlent rapidement ainsi.`,
-          'Les présentes conditions sont régies par le droit tunisien. Si vous êtes consommateur, vous conservez la protection que vous accordent les règles impératives de votre pays de résidence et pouvez saisir les juridictions permises par la loi. À défaut, les litiges relèvent des tribunaux de Médenine, Tunisie.',
-          'Nous ne sommes actuellement affiliés à aucun organisme alternatif de règlement des litiges. Le consommateur peut demander conseil aux organismes compétents ou à la direction régionale du commerce. Ces services peuvent aider mais ne tranchent pas votre affaire. Rien n’empêche de signaler une infraction au droit de la consommation à une autorité compétente.',
+          `In case of complaint, contact us first at ${CONTACT_EMAIL} with the details. We aim to acknowledge receipt within 5 working days and resolve within 30 days. Many issues are resolved quickly this way.`,
+          'These terms are governed by Tunisian law. If you are a consumer, you retain the protection granted to you by the mandatory rules of your country of residence and may bring proceedings in the courts allowed by law. Otherwise, disputes are subject to the courts of Médenine, Tunisia.',
+          'We are not currently affiliated with any alternative dispute resolution body. The consumer may seek advice from the competent bodies or the regional directorate of commerce. These services may assist but do not decide your case. Nothing prevents reporting a violation of consumer law to a competent authority.',
         ],
       },
       {
-        heading: '19. Dispositions générales',
-        paragraphs: ['Les dispositions générales suivantes s’appliquent aux conditions :'],
+        heading: '19. General provisions',
+        paragraphs: ['The following general provisions apply to the terms:'],
         bullets: [
-          'Si une clause est nulle ou inapplicable, le reste demeure en vigueur et la clause nulle est remplacée par une clause valable proche de sa finalité.',
-          'Le fait de ne pas appliquer une clause une fois ne vaut pas renonciation à notre droit de l’appliquer ultérieurement.',
-          'Vous ne pouvez ni céder ni transférer vos droits et obligations sans notre accord écrit. Nous pouvons les céder à une société affiliée ou à un successeur moyennant préavis.',
-          'Nous ne sommes pas responsables d’un retard ou d’un manquement causé par des événements échappant raisonnablement à notre contrôle, tels que catastrophes naturelles, pannes de réseau, grèves ou décisions gouvernementales.',
-          'Les notifications à votre intention peuvent être envoyées par e-mail ou dans l’application. Les notifications à notre intention doivent être envoyées à l’adresse ci-dessus.',
-          'Les présentes conditions, la politique de confidentialité, la politique de cookies et les détails de la réservation constituent l’intégralité de l’accord entre vous et nous.',
-          'Les titres sont donnés à titre indicatif. « Y compris » signifie « y compris sans limitation ».',
-          'La version française des présentes conditions fait foi. Toute traduction est fournie à titre informatif.',
+          'If a clause is null or unenforceable, the rest remains in effect and the null clause is replaced by a valid clause close to its purpose.',
+          'The failure to enforce a clause once does not constitute a waiver of our right to enforce it later.',
+          'You may not assign or transfer your rights and obligations without our written consent. We may assign them to an affiliate or a successor with notice.',
+          'We are not liable for a delay or failure caused by events beyond our reasonable control, such as natural disasters, network outages, strikes, or government decisions.',
+          'Notifications to you may be sent by email or in the app. Notifications to us must be sent to the above address.',
+          'These terms, the privacy policy, the cookie policy, and the reservation details constitute the entire agreement between you and us.',
+          'Headings are for reference only. “Including” means “including without limitation”.',
+          'The French version of these terms prevails. Any translation is provided for informational purposes.',
         ],
       },
       {
         heading: '20. Contact',
         paragraphs: [
-          `HobbyShare — e-mail ${CONTACT_EMAIL}. Pour les demandes relatives à la vie privée, voir la politique de confidentialité. Pour les contestations de modération, indiquez le numéro de référence de l’exposé des motifs afin que nous retrouvions rapidement votre dossier.`,
+          `HobbyShare — email ${CONTACT_EMAIL}. For privacy-related requests, see the privacy policy. For moderation disputes, provide the reference number of the statement of reasons so we can quickly locate your file.`,
         ],
       },
     ],
   },
   '/privacy': {
-    eyebrow: 'Informations légales',
-    title: 'Politique de confidentialité',
+    eyebrow: 'Legal Information',
+    title: 'Privacy Policy',
     updated: UPDATED,
     intro:
-      'La présente politique explique quelles données personnelles HobbyShare collecte, pourquoi nous les utilisons, avec qui nous les partageons, combien de temps nous les conservons et quels sont vos droits au titre de la loi organique n° 2004-63 relative à la protection des données à caractère personnel. Nous gardons le service simple, nous ne vendons pas vos données et la publicité de tiers, lorsqu’elle est activée, n’est diffusée qu’aux visiteurs situés en Tunisie.',
+      'This policy explains what personal data HobbyShare collects, why we use it, with whom we share it, how long we keep it, and what your rights are under the Organic Law n° 2004-63 on the protection of personal data. We keep the service simple, do not sell your data, and third-party advertising, when activated, is only displayed to visitors located in Tunisia.',
     sections: [
       {
-        heading: '1. Qui est responsable de vos données',
+        heading: '1. Who is responsible for your data',
         paragraphs: [
-          `HobbyShare, projet individuel exploité depuis Djerba, gouvernorat de Médenine, Tunisie, est responsable des données personnelles traitées via HobbyShare et les services associés. Vous pouvez nous joindre à ${CONTACT_EMAIL}. L’adresse postale est disponible sur demande.`,
-          'Nous n’avons pas désigné de délégué à la protection des données, car nous n’effectuons ni surveillance systématique à grande échelle ni traitement à grande échelle de catégories particulières de données. Les questions et demandes relatives à la vie privée sont adressées à l’adresse ci-dessus.',
-          'Cette politique s’applique aux visiteurs, membres, propriétaires et locataires. Elle ne couvre pas les sites ou services de tiers que nous ne contrôlons pas.',
+          `HobbyShare, an individual project operated from Djerba, Médenine Governorate, Tunisia, is responsible for the personal data processed via HobbyShare and the associated services. You can contact us at ${CONTACT_EMAIL}. The postal address is available upon request.`,
+          'We have not designated a data protection officer, as we do not carry out large-scale systematic monitoring or large-scale processing of special categories of data. Questions and requests regarding privacy are addressed to the above address.',
+          'This policy applies to visitors, members, owners, and renters. It does not cover third-party sites or services that we do not control.',
         ],
       },
       {
-        heading: '2. Quelles données nous collectons',
-        paragraphs: ['Nous collectons les catégories de données suivantes :'],
+        heading: '2. What data we collect',
+        paragraphs: ['We collect the following categories of data:'],
         bullets: [
-          'Compte et profil : nom, e-mail, mot de passe chiffré, numéro de téléphone facultatif, ville et pays, photo de profil, biographie, devise d’affichage préférée, paramètre de notifications par e-mail, rôle et permissions d’administration, dates du compte.',
-          'Annonces : titre, description, catégorie, état, prix par jour et devise, photos, lieu, période de disponibilité et dates bloquées.',
-          'Réservations et activité : dates de location (en jours calendaires), nombre de jours, prix total et devise, statut de la réservation, autre partie, messages associés, avis et favoris.',
-          'Messages et notifications : contenu envoyé, expéditeur et destinataire, dates, statut de lecture et liens.',
-          'Signalements et modération : annonce, profil ou avis signalé, motif et description fournis, éléments de preuve, notes de résolution et décision.',
-          'Livraison des e-mails : adresse et nom du destinataire, objet, statut de livraison, fournisseur d’e-mail, identifiant du message fournisseur, détails de l’erreur et dates.',
-          'Données techniques et de sécurité : adresse IP, informations sur le navigateur et l’agent utilisateur, pages demandées, dates, événements d’erreur et de sécurité dans les journaux du serveur.',
-          'Données publicitaires (uniquement pour les visiteurs situés en Tunisie lorsque la publicité est activée) : Google peut traiter votre adresse IP, les informations sur l’appareil et le navigateur, la localisation approximative, l’URL de la page et vos interactions avec la publicité. Voir la section 4 et la politique de cookies.',
-          'Communications avec nous : e-mails, demandes d’assistance, réclamations et contestations, y compris toute pièce jointe envoyée.',
+          'Account and profile: name, email, encrypted password, optional phone number, city and country, profile picture, biography, preferred display currency, email notification settings, role and admin permissions, account dates.',
+          'Listings: title, description, category, condition, price per day and currency, photos, location, availability period, and blocked dates.',
+          'Reservations and activity: rental dates (in calendar days), number of days, total price and currency, reservation status, other party, associated messages, reviews, and favorites.',
+          'Messages and notifications: content sent, sender and recipient, dates, read status, and links.',
+          'Reports and moderation: reported listing, profile, or review, reason and description provided, evidence, resolution notes, and decision.',
+          'Email delivery: recipient address and name, subject, delivery status, email provider, provider message ID, error details, and dates.',
+          'Technical and security data: IP address, browser and user agent information, requested pages, dates, error and security events in the server logs.',
+          'Advertising data (only for visitors located in Tunisia when advertising is activated): Google may process your IP address, device and browser information, approximate location, page URL, and your interactions with the advertisement. See section 4 and the cookie policy.',
+          'Communications with us: emails, support requests, complaints, and disputes, including any attachments sent.',
         ],
         paragraphsAfter: [
-          'Nous ne collectons pas de numéros de carte de paiement, de coordonnées bancaires ni de détails de compte de paiement, car HobbyShare ne traite pas les paiements. Ne transmettez jamais ces détails via la plateforme.',
-          'Ne publiez pas de pièces d’identité, de données de santé, d’adresse exacte de domicile ni d’autres informations sensibles dans les champs publics ou les messages. Si vous placez ces informations dans un contenu libre, vous le faites de votre propre initiative ; nous pouvons les retirer et ne les traitons que dans le cadre de ce contenu.',
-          'Pour décider si la publicité peut être chargée, le serveur résout le pays à partir de votre adresse IP en consultant localement la base GeoLite2 de MaxMind (https://www.maxmind.com). Le pays obtenu n’est pas enregistré et l’adresse IP n’est pas envoyée à MaxMind pour cette vérification.',
+          'We do not collect payment card numbers, bank details, or payment account details, as HobbyShare does not process payments. Never transmit these details via the platform.',
+          'Do not publish ID cards, health data, exact home addresses, or other sensitive information in public fields or messages. If you place this information in free content, you do so at your own risk; we may remove it and only process it as part of that content.',
+          'To decide if advertising can be loaded, the server resolves the country from your IP address by locally consulting MaxMind’s GeoLite2 database (https://www.maxmind.com). The obtained country is not recorded, and the IP address is not sent to MaxMind for this verification.',
         ],
       },
       {
-        heading: '3. Pourquoi nous utilisons vos données et base légale',
+        heading: '3. Why we use your data and legal basis',
         paragraphs: [
-          'Nous utilisons les données personnelles uniquement lorsque nous disposons d’une base légale au sens du droit tunisien :',
+          'We use personal data only when we have a legal basis under Tunisian law:',
         ],
         bullets: [
-          'Pour créer et gérer votre compte, publier les annonces, traiter les demandes de location, activer la messagerie, les avis et les notifications — exécution du contrat avec vous.',
-          'Pour envoyer des notifications transactionnelles par e-mail, que vous pouvez désactiver dans les paramètres de votre profil — exécution du contrat et notre intérêt légitime à tenir les membres informés.',
-          'Pour exploiter, maintenir, améliorer et sécuriser le service, prévenir la fraude et les abus, appliquer les conditions et modérer les contenus — nos intérêts légitimes.',
-          'Pour respecter nos obligations légales, répondre aux autorités et tribunaux et conserver les registres nécessaires — obligation légale.',
-          'Pour constater, exercer ou défendre des droits en justice — nos intérêts légitimes.',
-          'Pour comprendre l’utilisation agrégée et améliorer le service — nos intérêts légitimes, à partir d’informations agrégées et non de profils publicitaires internes.',
-          'Pour afficher de la publicité de tiers sur les pages d’annonces, uniquement aux visiteurs situés en Tunisie et lorsque la publicité est activée — dans le respect de la réglementation applicable et de vos droits.',
-          'Pour fournir des fonctionnalités facultatives ou envoyer des communications marketing lorsque la loi exige un consentement — votre consentement, que vous pouvez retirer à tout moment.',
+          'To create and manage your account, post listings, process rental requests, activate messaging, reviews, and notifications — performance of the contract with you.',
+          'To send transactional notifications by email, which you can disable in your profile settings — performance of the contract and our legitimate interest in keeping members informed.',
+          'To operate, maintain, improve, and secure the service, prevent fraud and abuse, enforce the terms, and moderate content — our legitimate interests.',
+          'To comply with our legal obligations, respond to authorities and courts, and maintain necessary records — legal obligation.',
+          'To establish, exercise, or defend rights in court — our legitimate interests.',
+          'To understand aggregated usage and improve the service — our legitimate interests, based on aggregated information and not on internal advertising profiles.',
+          'To display third-party advertising on listing pages, only to visitors located in Tunisia and when advertising is activated — in compliance with applicable regulations and your rights.',
+          'To provide optional features or send marketing communications when the law requires consent — your consent, which you can withdraw at any time.',
         ],
         paragraphsAfter: [
-          'Nous ne vendons pas les données personnelles, nous ne construisons pas de profils publicitaires et nous ne prenons pas de décisions automatisées produisant des effets juridiques ou vous affectant de manière significative. La publicité de tiers est diffusée par Google uniquement aux visiteurs situés en Tunisie ; nous ne transmettons pas votre nom, votre e-mail ni votre numéro de téléphone à Google à des fins publicitaires. Lorsque nous nous fondons sur des intérêts légitimes, nous mettons en balance ces intérêts et vos droits, et vous pouvez vous y opposer conformément à la section 8.',
-          'Nous n’utilisons pas vos données à des fins non liées sans base légale. Si nous souhaitons utiliser des données pour une nouvelle finalité, nous vous informons au préalable et demandons votre consentement lorsque la loi l’exige.',
+          'We do not sell personal data, do not build advertising profiles, and do not make automated decisions producing legal effects or significantly affecting you. Third-party advertising is delivered by Google only to visitors located in Tunisia; we do not transmit your name, email, or phone number to Google for advertising purposes. When we rely on legitimate interests, we balance these interests against your rights, and you can object to this in accordance with section 8.',
+          'We do not use your data for unrelated purposes without a legal basis. If we wish to use data for a new purpose, we will inform you beforehand and request your consent when required by law.',
         ],
       },
       {
-        heading: '4. Avec qui nous partageons les données',
-        paragraphs: ['Nous ne partageons les données personnelles que lorsque cela est nécessaire :'],
+        heading: '4. With whom we share the data',
+        paragraphs: ['We share personal data only when necessary:'],
         bullets: [
-          'Autres membres : votre profil public affiche votre nom, photo, ville, pays, biographie, annonces, avis et date d’inscription. L’autre partie à une réservation voit votre nom, photo, ville, pays et les détails de la location. Nous ne publions ni votre e-mail ni votre numéro de téléphone ; la communication se fait via la messagerie de la plateforme.',
-          'Administrateurs autorisés de HobbyShare : le propriétaire et les administrateurs dont le rôle l’exige peuvent accéder aux données de compte, d’annonce, de réservation, de message, de signalement et de livraison d’e-mails lorsque cela est nécessaire pour l’assistance, la modération, la sécurité ou la conformité légale. L’accès dépend du rôle et est journalisé dans nos systèmes le cas échéant.',
-          'Hébergement : Render héberge le site et l’interface de programmation (API), traite les requêtes et conserve les journaux du serveur. Render est situé aux États-Unis et agit dans le cadre d’un accord de traitement des données avec des garanties appropriées.',
-          'Base de données : MongoDB Atlas stocke les données de compte, d’annonce, de réservation et de message dans le cadre d’un accord de traitement des données, avec un accès limité aux administrateurs autorisés.',
-          'Photos : Cloudinary héberge les photos des annonces et les photos de profil et les diffuse via son réseau de distribution. Cloudinary reçoit l’image téléversée, et lorsqu’elle est affichée, l’adresse IP et les informations d’agent utilisateur. Il agit dans le cadre d’un accord de traitement des données.',
-          'Livraison des e-mails : l’API Gmail de Google envoie les e-mails de notification, de vérification d’e-mail et de réinitialisation de mot de passe et traite l’adresse du destinataire, son nom et le contenu du message conformément aux conditions de traitement des données de Google Cloud. Google peut traiter des données hors de Tunisie.',
-          'Publicité : lorsque la publicité est activée, Google AdSense (Google Ireland Limited et Google LLC) diffuse de la publicité sur les pages d’annonces uniquement aux visiteurs situés en Tunisie et peut traiter votre adresse IP, les informations sur l’appareil et le navigateur, la localisation approximative, l’URL de la page et vos interactions avec la publicité conformément aux conditions de Google. Les visiteurs situés hors de Tunisie ne chargent pas la bibliothèque AdSense et ne reçoivent aucune publicité. Nous ne transmettons pas votre nom, votre e-mail ni votre numéro de téléphone à Google à des fins publicitaires.',
-          'Conseils professionnels, auditeurs et assureurs le cas échéant, sous obligation de confidentialité.',
-          'Autorités, tribunaux et organismes lorsque la loi l’exige ou lorsqu’il est nécessaire de protéger nos droits, notre sécurité ou ceux d’autrui.',
-          'Successeur en cas de fusion, d’acquisition ou de transfert du service, conformément à la présente politique et moyennant information préalable.',
+          'Other members: your public profile displays your name, photo, city, country, biography, listings, reviews, and registration date. The other party to a reservation sees your name, photo, city, country, and rental details. We do not publish your email or phone number; communication is via the platform’s messaging.',
+          'Authorized HobbyShare administrators: the owner and administrators whose role requires it can access account, listing, reservation, message, report, and email delivery data when necessary for assistance, moderation, security, or legal compliance. Access is role-dependent and logged in our systems where applicable.',
+          'Hosting: Render hosts the site and the application programming interface (API), processes requests, and retains server logs. Render is located in the United States and acts under a data processing agreement with appropriate safeguards.',
+          'Database: MongoDB Atlas stores account, listing, reservation, and message data as part of a data processing agreement, with access limited to authorized administrators.',
+          'Photos: Cloudinary hosts listing photos and profile photos and delivers them via its distribution network. Cloudinary receives the uploaded image, and when displayed, the IP address and user agent information. It acts under a data processing agreement.',
+          'Email delivery: Google’s Gmail API sends notification, email verification, and password reset emails and processes the recipient’s address, name, and message content according to Google Cloud’s data processing terms. Google may process data outside Tunisia.',
+          'Advertising: when advertising is activated, Google AdSense (Google Ireland Limited and Google LLC) displays ads on listing pages only to visitors located in Tunisia and may process your IP address, device and browser information, approximate location, page URL, and your interactions with the advertisement according to Google’s terms. Visitors located outside Tunisia do not load the AdSense library and do not receive any ads. We do not transmit your name, email, or phone number to Google for advertising purposes.',
+          'Professional advisors, auditors, and insurers where applicable, under confidentiality obligations.',
+          'Authorities, courts, and agencies when required by law or when necessary to protect our rights, safety, or those of others.',
+          'Successors in the event of a merger, acquisition, or transfer of the service, in accordance with this policy and with prior notification.',
         ],
         paragraphsAfter: [
-          'Nous ne vendons ni ne louons les données personnelles et ne les partageons pas avec des courtiers en données. Le seul fournisseur publicitaire est Google AdSense, chargé uniquement pour les visiteurs situés en Tunisie. Les autres fournisseurs agissent sur nos instructions et doivent protéger les données qu’ils traitent.',
-          'Certaines pages chargent des images depuis Unsplash et des photos d’illustration depuis randomuser.me. Ces fournisseurs reçoivent votre adresse IP et des informations d’agent utilisateur et appliquent leurs propres politiques de confidentialité. Nous ne les contrôlons pas.',
-          'Les photos des annonces et de profil sont stockées par Cloudinary. Les tuiles de carte proviennent des serveurs d’OpenStreetMap, avec Esri en solution de repli lorsqu’elles ne sont pas disponibles ; votre navigateur demande les tuiles directement à ces fournisseurs, qui reçoivent votre adresse IP et des informations d’agent utilisateur selon leurs politiques. Lorsque la ville d’une annonce n’est pas dans notre table locale, la ville et le pays sont envoyés au service Nominatim d’OpenStreetMap afin d’obtenir des coordonnées approximatives ; aucune donnée de compte n’est envoyée.',
+          'We do not sell or rent personal data and do not share it with data brokers. The only advertising provider is Google AdSense, charged only for visitors located in Tunisia. Other providers act on our instructions and must protect the data they process.',
+          'Some pages load images from Unsplash and illustration photos from randomuser.me. These providers receive your IP address and user agent information and apply their own privacy policies. We do not control them.',
+          'Listing and profile photos are stored by Cloudinary. Map tiles come from OpenStreetMap servers, with Esri as a fallback solution when not available; your browser requests the tiles directly from these providers, who receive your IP address and user agent information according to their policies. When a city of a listing is not in our local table, the city and country are sent to OpenStreetMap’s Nominatim service to obtain approximate coordinates; no account data is sent.',
         ],
       },
       {
-        heading: '5. Transferts hors de Tunisie',
+        heading: '5. Transfers outside Tunisia',
         paragraphs: [
-          'Nous sommes en Tunisie. Certains de nos fournisseurs, notamment Render, Google, MongoDB et Cloudinary, peuvent traiter des données aux États-Unis ou dans d’autres pays hors de Tunisie.',
-          'Le droit tunisien relatif à la protection des données personnelles encadre les transferts hors de Tunisie et exige une autorisation de l’Instance nationale de protection des données personnelles dans les cas qu’il prévoit. Nous nous engageons à demander l’autorisation requise avant tout transfert permanent et à fournir des garanties appropriées conformément à la loi. Vous pouvez nous demander des informations sur les garanties disponibles à l’adresse ci-dessus.',
+          'We are in Tunisia. Some of our providers, including Render, Google, MongoDB, and Cloudinary, may process data in the United States or other countries outside Tunisia.',
+          'Tunisian law on the protection of personal data regulates transfers outside Tunisia and requires authorization from the National Data Protection Authority in the cases it provides. We are committed to requesting the required authorization before any permanent transfer and to providing appropriate safeguards in accordance with the law. You can request information about the available safeguards at the above address.',
         ],
       },
       {
-        heading: '6. Durées de conservation',
-        paragraphs: ['Nous conservons les données personnelles uniquement le temps nécessaire :'],
+        heading: '6. Data retention periods',
+        paragraphs: ['We retain personal data only as long as necessary:'],
         bullets: [
-          'Données de compte, de profil, d’annonce, de réservation, de message, d’avis, de favoris et de notifications : pendant que votre compte est actif. Après une demande de suppression vérifiée, nous les supprimons ou les anonymisons sous 30 jours, sauf si leur conservation est nécessaire pour une réclamation ou une obligation légale.',
-          'Signalements et registres de modération : jusqu’à deux ans après la clôture du dossier, pour prévenir les récidives et défendre d’éventuelles réclamations.',
-          'Journaux de livraison des e-mails : 90 jours.',
-          'Jetons de vérification d’e-mail et de réinitialisation de mot de passe : nous ne stockons que leur hachage SHA-256 ; les jetons de vérification expirent après 24 heures et ceux de réinitialisation après une heure, et les deux sont supprimés après utilisation.',
-          'Journaux du serveur et de sécurité : généralement jusqu’à 30 jours. L’hébergeur peut conserver ses propres journaux selon sa politique.',
-          'Sauvegardes : jusqu’à 30 jours après la suppression.',
-          'Registres dont la conservation est légalement obligatoire, tels que les registres fiscaux et comptables : pendant la durée prévue par la loi, pouvant atteindre 7 ans le cas échéant.',
-          'Les informations agrégées ou anonymisées qui ne permettent plus de vous identifier : conservées sans limite pour les statistiques et l’amélioration du service.',
+          'Account, profile, listing, reservation, message, review, favorite, and notification data: as long as your account is active. After a verified deletion request, we delete or anonymize them within 30 days, unless their retention is necessary for a claim or legal obligation.',
+          'Reports and moderation records: up to two years after the case is closed, to prevent recidivism and defend against potential claims.',
+          'Email delivery logs: 90 days.',
+          'Email verification and password reset tokens: we only store their SHA-256 hash; verification tokens expire after 24 hours and reset tokens after one hour, and both are deleted after use.',
+          'Server and security logs: generally up to 30 days. The host may retain its own logs according to its policy.',
+          'Backups: up to 30 days after deletion.',
+          'Records that are legally required to be retained, such as tax and accounting records: for the period required by law, up to 7 years if applicable.',
+          'Aggregated or anonymized information that no longer identifies you: retained indefinitely for statistics and service improvement.',
         ],
         paragraphsAfter: [
-          'À l’expiration de la durée de conservation, nous supprimons ou anonymisons les données. La suppression dans les sauvegardes peut prendre un certain temps, et nous pouvons conserver des données en cas d’obligation légale ou de litige actif.',
-          'Les données publicitaires traitées par Google sont conservées selon les politiques de Google. Vous pouvez gérer vos préférences publicitaires à tout moment via les paramètres des annonces Google ou les paramètres de votre navigateur.',
+          'Upon expiration of the retention period, we delete or anonymize the data. Deletion in backups may take some time, and we may retain data in case of legal obligation or active dispute.',
+          'Advertising data processed by Google is retained according to Google’s policies. You can manage your advertising preferences at any time via Google Ads settings or your browser settings.',
         ],
       },
       {
-        heading: '7. Comment nous protégeons vos données',
+        heading: '7. How we protect your data',
         paragraphs: [
-          'Nous utilisons HTTPS/TLS pour les données en transit, bcrypt pour le chiffrement des mots de passe, un cookie de session httpOnly SameSite, des jetons de session signés, un contrôle d’accès selon le rôle, le moindre privilège pour les administrateurs, une limitation du débit des requêtes et les mesures de sécurité de nos hébergeurs et de notre base de données.',
-          'Aucun système n’est sûr à 100 %. Utilisez un mot de passe fort et unique, gardez-le confidentiel, déconnectez-vous des appareils partagés et prévenez-nous immédiatement si vous soupçonnez un accès non autorisé à votre compte.',
-          'En cas de violation de données personnelles susceptible d’engendrer un risque pour vos droits et libertés, nous notifions l’Instance nationale de protection des données personnelles dans les 72 heures lorsque la loi l’exige et informons les membres concernés sans retard injustifié, en expliquant ce qui s’est passé et ce que vous pouvez faire.',
+          'We use HTTPS/TLS for data in transit, bcrypt for password hashing, an httpOnly SameSite session cookie, signed session tokens, role-based access control, least privilege for administrators, request rate limiting, and the security measures of our hosts and database.',
+          'No system is 100% secure. Use a strong, unique password, keep it confidential, log out from shared devices, and notify us immediately if you suspect unauthorized access to your account.',
+          'In case of a personal data breach that may result in a risk to your rights and freedoms, we notify the National Data Protection Authority within 72 hours when required by law and inform the affected members without undue delay, explaining what happened and what you can do.',
         ],
       },
       {
-        heading: '8. Vos droits',
-        paragraphs: ['Conformément au droit tunisien, vous disposez du droit :'],
+        heading: '8. Your rights',
+        paragraphs: ['Under Tunisian law, you have the right to:'],
         bullets: [
-          'd’accéder à vos données personnelles et d’obtenir des informations sur leur traitement ;',
-          'de rectifier des données inexactes ou incomplètes ;',
-          'd’effacer vos données, sous réserve des obligations et réclamations légales ;',
-          'de limiter le traitement pendant l’examen d’une demande ;',
-          'à la portabilité : obtenir une copie structurée et lisible par machine des données que vous avez fournies, ou demander leur transfert lorsque cela est techniquement possible ;',
-          'de vous opposer au traitement fondé sur nos intérêts légitimes, y compris la prospection directe (nous n’envoyons pas d’e-mails marketing) ;',
-          'de retirer votre consentement à tout moment, sans affecter la licéité du traitement antérieur ; le cas échéant, vous pouvez gérer vos préférences publicitaires depuis les paramètres des annonces Google ;',
-          'de ne pas faire l’objet d’une décision fondée exclusivement sur un traitement automatisé produisant des effets juridiques ou vous affectant de manière significative (nous ne prenons pas de telles décisions) ;',
-          'd’introduire une réclamation auprès de l’Instance nationale de protection des données personnelles (INPDP).',
+          'access your personal data and obtain information about its processing;',
+          'rectify inaccurate or incomplete data;',
+          'erase your data, subject to legal obligations and claims;',
+          'limit processing while reviewing a request;',
+          'data portability: obtain a structured and machine-readable copy of the data you provided, or request its transfer when technically possible;',
+          'object to processing based on our legitimate interests, including direct marketing (we do not send marketing emails);',
+          'withdraw your consent at any time, without affecting the lawfulness of the processing based on consent before its withdrawal; where applicable, you can manage your advertising preferences from Google Ads settings;',
+          'not be subject to a decision based solely on automated processing producing legal effects or significantly affecting you (we do not make such decisions);',
+          'lodge a complaint with the National Data Protection Authority (INPDP).',
         ],
         paragraphsAfter: [
-          `Pour exercer un droit, envoyez un e-mail à ${CONTACT_EMAIL} depuis l’adresse de votre compte en précisant le droit concerné et l’objet de votre demande. Nous pouvons demander une vérification de votre identité. Nous répondons sous un mois, et pouvons proroger ce délai de deux mois pour les demandes complexes moyennant information. L’exercice de vos droits est gratuit, sauf demande manifestement infondée ou excessive.`,
-          'Vous pouvez adresser une réclamation à l’Instance nationale de protection des données personnelles (INPDP) et trouver ses coordonnées sur son site officiel. Nous préférons avoir l’occasion de résoudre le problème avec vous au préalable.',
+          `To exercise a right, send an email to ${CONTACT_EMAIL} from your account's address specifying the right concerned and the subject of your request. We may request verification of your identity. We respond within one month, and may extend this period by two months for complex requests with notification. Exercising your rights is free, except for manifestly unfounded or excessive requests.`,
+          'You can lodge a complaint with the National Data Protection Authority (INPDP) and find its contact details on its official site. We prefer to have the opportunity to resolve the issue with you first.',
         ],
       },
       {
-        heading: '9. Mineurs',
+        heading: '9. Minors',
         paragraphs: [
-          'HobbyShare est destiné aux personnes de 18 ans et plus. Nous ne collectons pas sciemment de données personnelles concernant des mineurs. Si vous pensez qu’un mineur a créé un compte, écrivez-nous et nous supprimerons immédiatement le compte et ses données. Si vous avez moins de 18 ans, n’utilisez pas HobbyShare.',
+          'HobbyShare is intended for persons aged 18 and over. We do not knowingly collect personal data concerning minors. If you believe that a minor has created an account, contact us and we will immediately delete the account and its data. If you are under 18, do not use HobbyShare.',
         ],
       },
       {
-        heading: '10. Cookies et stockage local',
+        heading: '10. Cookies and local storage',
         paragraphs: [
-          'Nous utilisons un cookie strictement nécessaire pour rester connecté à votre compte et un stockage local dans le navigateur pour la devise d’affichage. Lorsque la publicité est activée, elle n’est chargée que pour les visiteurs situés en Tunisie ; Google AdSense peut alors déposer des cookies publicitaires sur les pages d’annonces. La politique de cookies explique ce qui est stocké et comment modifier votre choix.',
+          'We use one strictly necessary cookie to keep you logged into your account and local storage in the browser for the display currency. When advertising is activated, it is only loaded for visitors located in Tunisia; Google AdSense may then place advertising cookies on the listing pages. The cookie policy explains what is stored and how to change your choice.',
         ],
       },
       {
-        heading: '11. Modifications de la politique',
+        heading: '11. Changes to the policy',
         paragraphs: [
-          'Nous pouvons modifier la présente politique pour refléter des évolutions légales, des fournisseurs ou des fonctionnalités. Pour les changements importants, nous vous informons par e-mail ou dans l’application avant l’entrée en vigueur de la nouvelle politique. La date en haut de page indique la dernière mise à jour, et les versions antérieures sont disponibles sur demande.',
-          'Lorsque la loi exige un consentement pour un nouvel usage de vos données, nous le demandons séparément et vous pouvez le refuser ou le retirer.',
+          'We may modify this policy to reflect legal developments, providers, or features. For significant changes, we inform you by email or in the app before the new policy takes effect. The date at the top of the page indicates the last update, and previous versions are available upon request.',
+          'When the law requires consent for a new use of your data, we ask for it separately and you can refuse or withdraw it.',
         ],
       },
       {
         heading: '12. Contact',
         paragraphs: [
-          `Questions et demandes relatives à la vie privée : ${CONTACT_EMAIL}. Nous visons une réponse sous un mois. Pour les questions de sécurité, utilisez la même adresse avec « Sécurité » en objet.`,
+          `Questions and requests regarding privacy: ${CONTACT_EMAIL}. We aim to respond within a month. For security questions, use the same address with "Security" in the subject.`,
         ],
       },
     ],
   },
   '/cookies': {
-    eyebrow: 'Informations légales',
-    title: 'Politique de cookies',
+    eyebrow: 'Legal Information',
+    title: 'Cookie Policy',
     updated: UPDATED,
     intro:
-      'HobbyShare limite les cookies au minimum. Nous utilisons un seul cookie strictement nécessaire pour rester connecté à votre compte et un stockage local pour la devise d’affichage. Lorsque la publicité est activée, elle n’est diffusée qu’aux visiteurs situés en Tunisie et Google AdSense peut alors déposer des cookies publicitaires sur les pages d’annonces.',
+      'HobbyShare limits cookies to the minimum. We use one strictly necessary cookie to keep you logged into your account and local storage for the display currency. When advertising is activated, it is only displayed to visitors located in Tunisia and Google AdSense may then place advertising cookies on the listing pages.',
     sections: [
       {
-        heading: '1. Qu’est-ce qu’un cookie et le stockage local ?',
+        heading: '1. What is a cookie and local storage?',
         paragraphs: [
-          'Un cookie est un petit fichier qu’un site enregistre dans votre navigateur. Le stockage local est similaire, mais conserve les données dans le navigateur sans les envoyer à chaque requête. Nous utilisons les deux pour faire fonctionner HobbyShare et, pour les visiteurs situés en Tunisie, pour afficher de la publicité lorsque celle-ci est activée.',
+          'A cookie is a small file that a site saves in your browser. Local storage is similar, but keeps data in the browser without sending it with each request. We use both to operate HobbyShare and, for visitors located in Tunisia, to display advertising when activated.',
         ],
       },
       {
-        heading: '2. Le cookie nécessaire que nous utilisons',
-        paragraphs: ['HobbyShare dépose un cookie propriétaire unique :'],
+        heading: '2. The necessary cookie we use',
+        paragraphs: ['HobbyShare places one unique first-party cookie:'],
         bullets: [
-          'hs_token — jeton de session signé qui vous maintient connecté à votre compte. httpOnly (inaccessible à JavaScript), SameSite=Lax, Secure sur HTTPS, expirant après 7 jours ou à la déconnexion. Strictement nécessaire à la fourniture du service.',
+          'hs_token — signed session token that keeps you logged into your account. httpOnly (inaccessible to JavaScript), SameSite=Lax, Secure on HTTPS, expiring after 7 days or upon logout. Strictly necessary for providing the service.',
         ],
         paragraphsAfter: [
-          'Ce cookie étant strictement nécessaire, il est déposé sans demande de consentement. S’il est bloqué, vous ne pouvez ni vous connecter ni utiliser votre compte.',
+          'This cookie being strictly necessary, it is placed without requesting consent. If blocked, you cannot log in or use your account.',
         ],
       },
       {
-        heading: '3. Stockage local',
-        paragraphs: ['Nous enregistrons la préférence suivante sur votre appareil :'],
+        heading: '3. Local storage',
+        paragraphs: ['We store the following preference on your device:'],
         bullets: [
-          'hs_currency — la devise d’affichage que vous avez choisie. L’application la lit pour afficher les prix dans cette devise. Elle reste sur votre appareil jusqu’à ce que vous l’effaciez et n’est pas partagée avec des tiers.',
+          'hs_currency — the display currency you have chosen. The app reads it to display prices in this currency. It remains on your device until you delete it and is not shared with third parties.',
         ],
         paragraphsAfter: [
-          'Cette préférence est enregistrée parce que vous avez choisi la devise d’affichage. Nous n’utilisons pas d’autres clés de stockage local.',
+          'This preference is saved because you chose the display currency. We do not use other local storage keys.',
         ],
       },
       {
-        heading: '4. Cookies publicitaires (visiteurs en Tunisie uniquement)',
+        heading: '4. Advertising cookies (visitors in Tunisia only)',
         paragraphs: [
-          'Lorsque la publicité est activée, la bibliothèque Google AdSense n’est chargée que pour les visiteurs situés en Tunisie, et les encarts publicitaires sont affichés sur les pages de détail des annonces. Les visiteurs situés dans l’Espace économique européen, au Royaume-Uni, en Suisse ou ailleurs hors de Tunisie ne chargent pas la bibliothèque AdSense et ne reçoivent aucune publicité ; aucun message de consentement publicitaire européen ne leur est présenté.',
-          'Pour les visiteurs situés en Tunisie, Google peut traiter votre adresse IP, les informations sur l’appareil et le navigateur, la localisation approximative, l’URL de la page et vos interactions avec la publicité pour la diffuser et la mesurer. Nous ne contrôlons pas les cookies de Google.',
-          'Google et ses partenaires peuvent utiliser des cookies publicitaires pour afficher de la publicité fondée sur vos visites de ce site et d’autres sites. Vous pouvez gérer les cookies dans votre navigateur ou vos préférences publicitaires dans les paramètres des annonces Google sur adssettings.google.com.',
-          'Nous n’utilisons pas Google Analytics, de widgets sociaux, de traceurs d’affiliation ni de fingerprinting du navigateur.',
+          'When advertising is activated, the Google AdSense library is loaded only for visitors located in Tunisia, and ads are displayed on the listing detail pages. Visitors located in the European Economic Area, the United Kingdom, Switzerland, or elsewhere outside Tunisia do not load the AdSense library and do not receive any ads; no European advertising consent message is presented to them.',
+          'For visitors located in Tunisia, Google may process your IP address, device and browser information, approximate location, page URL, and your interactions with the advertisement to deliver and measure it. We do not control Google’s cookies.',
+          'Google and its partners may use advertising cookies to display ads based on your visits to this site and other sites. You can manage cookies in your browser or your advertising preferences in Google Ads settings at adssettings.google.com.',
+          'We do not use Google Analytics, social widgets, affiliate trackers, or browser fingerprinting.',
         ],
       },
       {
-        heading: '5. Autres contenus de tiers',
+        heading: '5. Other third-party content',
         paragraphs: [
-          'Certaines pages chargent des images depuis Unsplash, des photos d’illustration depuis randomuser.me et des tuiles de carte depuis OpenStreetMap ou, en repli, Esri. Ces requêtes sont envoyées aux serveurs des fournisseurs, qui reçoivent votre adresse IP et des informations d’agent utilisateur et peuvent déposer leurs propres cookies selon leurs politiques. Nous ne contrôlons pas ces cookies. Si vous le souhaitez, bloquez les images et tuiles de carte de tiers dans votre navigateur ; le reste du site continue de fonctionner.',
+          'Some pages load images from Unsplash, illustration photos from randomuser.me, and map tiles from OpenStreetMap or, as a fallback, Esri. These requests are sent to the providers’ servers, which receive your IP address and user agent information and may place their own cookies according to their policies. We do not control these cookies. If you wish, block third-party images and map tiles in your browser; the rest of the site continues to function.',
         ],
       },
       {
-        heading: '6. Comment gérer les cookies et le stockage local',
+        heading: '6. How to manage cookies and local storage',
         paragraphs: [
-          'Vous pouvez consulter, supprimer et bloquer les cookies et effacer le stockage local dans les paramètres de votre navigateur. Supprimer hs_token vous déconnecte. Supprimer hs_currency rétablit la devise d’affichage par défaut, le dinar tunisien. Bloquer le cookie nécessaire empêche la connexion.',
-          'Vous pouvez gérer les cookies publicitaires dans les paramètres de votre navigateur ou via les paramètres des annonces Google. Pour les visiteurs situés en Tunisie, « Paramètres de confidentialité » dans le pied de page peut ouvrir les outils de confidentialité de Google lorsqu’ils sont disponibles. Pour supprimer les cookies de Google qui auraient pu être déposés, effacez-les dans votre navigateur ou utilisez les paramètres des annonces Google.',
+          'You can view, delete, and block cookies and clear local storage in your browser settings. Deleting hs_token logs you out. Deleting hs_currency resets the display currency to euros (EUR). Blocking the necessary cookie prevents logging in.',
+          'You can manage advertising cookies in your browser settings or via Google Ads settings. For visitors located in Tunisia, "Privacy settings" in the footer may open Google’s privacy tools when available. To delete Google cookies that may have been placed, delete them in your browser or use Google Ads settings.',
         ],
       },
       {
-        heading: '7. Modifications et contact',
+        heading: '7. Changes and contact',
         paragraphs: [
-          `Nous mettrons à jour la présente politique si notre utilisation des cookies change, vous informerons des changements importants et demanderons un nouveau consentement lorsque la loi l’exige. Questions sur les cookies ou la confidentialité : ${CONTACT_EMAIL}.`,
+          `We will update this policy if our use of cookies changes, will inform you of significant changes, and will request new consent when the law requires. Questions about cookies or privacy: ${CONTACT_EMAIL}.`,
         ],
       },
     ],
@@ -434,11 +434,11 @@ export default function Legal() {
 
   useEffect(() => {
     const root = document.documentElement;
-    root.lang = 'fr';
+    root.lang = 'en';
     root.dir = 'ltr';
     return () => {
-      root.lang = 'ar';
-      root.dir = 'rtl';
+      root.lang = 'en';
+      root.dir = 'ltr';
     };
   }, [pathname]);
 
@@ -446,20 +446,20 @@ export default function Legal() {
     title: `${content.title} · HobbyShare`,
     description:
       pathname === '/terms'
-        ? 'Conditions d’utilisation et règles de location sur HobbyShare.'
+        ? 'Terms of service and rental rules on HobbyShare.'
         : pathname === '/privacy'
-          ? 'Comment HobbyShare collecte, utilise et protège vos données personnelles.'
-          : 'Cookies et technologies similaires utilisés par HobbyShare.',
+          ? 'How HobbyShare collects, uses, and protects your personal data.'
+          : 'Cookies and similar technologies used by HobbyShare.',
   });
 
   return (
-    <div dir="ltr" lang="fr" className="container-page py-10 lg:py-14">
+    <div dir="ltr" lang="en" className="container-page py-10 lg:py-14">
       <div className="mx-auto max-w-3xl">
         <Link
           to="/"
           className="inline-flex items-center gap-2 text-xs font-medium text-muted transition hover:text-ink"
         >
-          <ArrowRight size={14} className="rotate-180" /> Retour à HobbyShare
+          <ArrowRight size={14} className="rotate-180" /> Back to HobbyShare
         </Link>
 
         <div className="mt-6 flex items-center gap-3">
@@ -474,7 +474,7 @@ export default function Legal() {
           </div>
         </div>
 
-        <p className="mt-2 text-xs text-muted">Dernière mise à jour : {content.updated}</p>
+        <p className="mt-2 text-xs text-muted">Last updated: {content.updated}</p>
 
         <div className="mt-6 flex flex-wrap gap-2">
           {LEGAL_LINKS.map((item) => (
@@ -519,7 +519,7 @@ export default function Legal() {
 
         <div className="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-line pt-6">
           <p className="text-xs leading-6 text-muted">
-            Une question sur nos politiques ? Écrivez-nous à{' '}
+            A question about our policies? Write to us at{' '}
             <a
               href={`mailto:${CONTACT_EMAIL}`}
               className="font-medium text-ink underline underline-offset-2"
@@ -529,7 +529,7 @@ export default function Legal() {
             .
           </p>
           <Link to="/explore" className={buttonClass('dark', 'sm')}>
-            Explorer le matériel
+            Explore equipment
           </Link>
         </div>
       </div>

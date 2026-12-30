@@ -26,30 +26,32 @@ import Legal from './pages/Legal.jsx';
 import NotFound from './pages/NotFound.jsx';
 
 const TITLES = {
-  '/': 'HobbyShare تونس — كرّي هوايتك من عند ناس قريبين',
-  '/explore': 'قلّب على حوايج · HobbyShare',
-  '/guides': 'أدلّة · HobbyShare',
-  '/about': 'عن HobbyShare — منصّة كراء حوايج الهوايات في تونس',
-  '/safety': 'الأمان والثقة · HobbyShare',
-  '/help': 'المساعدة والأسئلة الشائعة · HobbyShare',
-  '/login': 'دخول · HobbyShare',
-  '/signup': 'انضم مجانًا · HobbyShare',
-  '/forgot-password': 'رجّع كلمة السر · HobbyShare',
-  '/reset-password': 'اختار كلمة سر جديدة · HobbyShare',
-  '/verify-email': 'أكّد إيميلك · HobbyShare',
-  '/dashboard': 'لوحتي · HobbyShare',
-  '/notifications': 'الإشعارات · HobbyShare',
-  '/admin': 'لوحة الإشراف · HobbyShare',
-  '/create-listing': 'حطّ حوايجك · HobbyShare',
-  '/terms': 'Conditions d’utilisation · HobbyShare',
-  '/privacy': 'Politique de confidentialité · HobbyShare',
-  '/cookies': 'Politique de cookies · HobbyShare',
+  '/': 'HobbyShare - Rent Your Hobby Gear from Nearby People',
+  '/explore': 'Browse Gear - HobbyShare',
+  '/guides': 'Guides - HobbyShare',
+  '/about': 'About HobbyShare - The Platform for Renting Hobby Gear',
+  '/safety': 'Safety and Trust - HobbyShare',
+  '/help': 'Help and FAQs - HobbyShare',
+  '/login': 'Login - HobbyShare',
+  '/signup': 'Join for Free - HobbyShare',
+  '/forgot-password': 'Recover Password - HobbyShare',
+  '/reset-password': 'Choose a New Password - HobbyShare',
+  '/verify-email': 'Verify Your Email - HobbyShare',
+  '/dashboard': 'My Dashboard - HobbyShare',
+  '/notifications': 'Notifications - HobbyShare',
+  '/admin': 'Admin Panel - HobbyShare',
+  '/create-listing': 'Post Your Gear - HobbyShare',
+  '/terms': 'Terms of Use - HobbyShare',
+  '/privacy': 'Privacy Policy - HobbyShare',
+  '/cookies': 'Cookie Policy - HobbyShare',
 };
 
 function TitleManager() {
   const { pathname } = useLocation();
   useEffect(() => {
     document.title = TITLES[pathname] || 'HobbyShare';
+    document.documentElement.lang = 'en';
+    document.documentElement.dir = 'ltr';
   }, [pathname]);
   return null;
 }

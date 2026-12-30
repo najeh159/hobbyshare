@@ -62,7 +62,7 @@ app.use('/api', (req, res, next) => {
   } catch {
     // Malformed origin falls through to the rejection below.
   }
-  return next(new ApiError(403, 'الطلب هذا تحبس لأسباب أمنية.'));
+  return next(new ApiError(403, 'This request is blocked for security reasons.'));
 });
 
 const writeLimiter = rateLimit({
@@ -71,92 +71,92 @@ const writeLimiter = rateLimit({
   standardHeaders: 'draft-7',
   legacyHeaders: false,
   skip: (req) => ['GET', 'HEAD', 'OPTIONS'].includes(req.method),
-  message: { message: 'برشة تبديلات في وقت واحد. استنّى شوية وعاود.' },
+  message: { message: 'Too many changes at once. Please wait a moment and try again.' },
 });
 
 app.use('/uploads', express.static(env.uploadDir, { maxAge: '7d' }));
 app.use(seoRoutes);
 app.use('/api', writeLimiter, routes);
-app.use('/api', (req, res, next) => next(new ApiError(404, 'طريق API هذا ما موجودش.')));
+app.use('/api', (req, res, next) => next(new ApiError(404, 'This API route does not exist.')));
 
 const PAGE_META = {
   '/': {
-    title: 'HobbyShare تونس — كرّي هوايتك من عند ناس قريبين',
+    title: 'HobbyShare — Rent Your Hobby Nearby',
     description:
-      'كرّي كاميرا، بسكليت، ڨيتار، خيمة وأكثر من عند ناس في جربة ومدنين. الدفع كاش وقت التسليم، والسعر بالدينار التونسي.',
+      'Rent cameras, bicycles, guitars, camping gear, and more from people nearby across supported European countries. Prices are listed in euros.',
   },
   '/explore': {
-    title: 'استكشف حوايج الكراء · HobbyShare',
+    title: 'Explore Rental Items · HobbyShare',
     description:
-      'قلّب على حوايج الهوايات للكراء حسب النوع، المدينة، السعر والتواريخ. أسعار بالدينار التونسي وتسليم مباشر بين الناس في تونس.',
+      'Browse hobby rental items by type, city, price, and dates across supported European countries. Prices are listed in euros.',
   },
   '/guides': {
-    title: 'أدلة الكراء · HobbyShare',
-    description: 'أدلة عملية للكراء، المشاركة والعناية بحوايج الهواية.',
+    title: 'Rental Guides · HobbyShare',
+    description: 'Practical guides for renting, sharing, and caring for hobby items.',
   },
   '/about': {
-    title: 'عن HobbyShare — منصّة كراء حوايج الهوايات في تونس',
+    title: 'About HobbyShare — Hobby Rental Platform',
     description:
-      'HobbyShare مشروع فردي من جربة لتأجير حوايج الهوايات بين الناس في تونس، بالدينار التونسي وبلا معالجة دفع.',
+      'HobbyShare is a marketplace for renting hobby items between people in supported European countries. Listings are priced in euros, and the platform does not process payments.',
   },
   '/safety': {
-    title: 'الأمان والثقة · HobbyShare',
+    title: 'Safety and Trust · HobbyShare',
     description:
-      'نصائح عملية للتسليم، الدفع كاش، الضمانة، الإرجاع والبلاغات باش الكراء يمشي مليح للطرفين.',
+      'Practical tips for delivery, cash payment, guarantees, returns, and reports to ensure smooth rentals for both parties.',
   },
   '/help': {
-    title: 'المساعدة والأسئلة الشائعة · HobbyShare',
+    title: 'Help and FAQs · HobbyShare',
     description:
-      'أجوبة على أسئلة الحساب، الإعلانات، الطلبات، الدفع كاش، الضمانة، الإلغاء والتواصل مع HobbyShare.',
+      'Answers to questions about accounts, listings, orders, cash payment, guarantees, cancellations, and contacting HobbyShare.',
   },
   '/terms': {
-    title: 'Conditions d’utilisation · HobbyShare',
-    description: 'Règles de location et de publication des annonces sur HobbyShare.',
-    lang: 'fr',
+    title: 'Terms of Use · HobbyShare',
+    description: 'Rules for renting and posting listings on HobbyShare.',
+    lang: 'en',
     dir: 'ltr',
   },
   '/privacy': {
-    title: 'Politique de confidentialité · HobbyShare',
+    title: 'Privacy Policy · HobbyShare',
     description:
-      'Comment HobbyShare collecte, utilise et protège vos données personnelles.',
-    lang: 'fr',
+      'How HobbyShare collects, uses, and protects your personal data.',
+    lang: 'en',
     dir: 'ltr',
   },
   '/cookies': {
-    title: 'Politique de cookies · HobbyShare',
-    description: 'Cookies et technologies similaires utilisés par HobbyShare.',
-    lang: 'fr',
+    title: 'Cookie Policy · HobbyShare',
+    description: 'Cookies and similar technologies used by HobbyShare.',
+    lang: 'en',
     dir: 'ltr',
   },
   '/login': {
-    title: 'سجّل دخول · HobbyShare',
-    description: 'سجّل دخول باش تدبّر إعلاناتك، طلبات الكراء والتواريخ.',
+    title: 'Login · HobbyShare',
+    description: 'Log in to manage your listings, rental requests, and dates.',
     noindex: true,
   },
   '/signup': {
-    title: 'انضم لـ HobbyShare بالمجان',
-    description: 'اعمل حساب HobbyShare مجاني باش تكرّي حوايج ولا تربح من تجهيزاتك.',
+    title: 'Join HobbyShare for Free',
+    description: 'Create a free HobbyShare account to rent items or earn from your equipment.',
     noindex: true,
   },
   '/forgot-password': {
-    title: 'رجّع كلمة السر · HobbyShare',
-    description: 'اطلب رابط تجديد كلمة السر لحسابك في HobbyShare.',
+    title: 'Reset Password · HobbyShare',
+    description: 'Request a password reset link for your HobbyShare account.',
     noindex: true,
   },
   '/reset-password': {
-    title: 'اختار كلمة سر جديدة · HobbyShare',
-    description: 'حدّد كلمة سر جديدة لحسابك في HobbyShare.',
+    title: 'Choose a New Password · HobbyShare',
+    description: 'Set a new password for your HobbyShare account.',
     noindex: true,
   },
   '/verify-email': {
-    title: 'أكّد إيميلك · HobbyShare',
-    description: 'أكّد عنوان إيميلك باش تكمّل تجهيز HobbyShare.',
+    title: 'Verify Your Email · HobbyShare',
+    description: 'Confirm your email address to complete your HobbyShare setup.',
     noindex: true,
   },
-  '/dashboard': { title: 'اللوحة · HobbyShare', noindex: true },
-  '/notifications': { title: 'الإشعارات · HobbyShare', noindex: true },
-  '/admin': { title: 'لوحة الإدارة · HobbyShare', noindex: true },
-  '/create-listing': { title: 'سجّل حوايجك · HobbyShare', noindex: true },
+  '/dashboard': { title: 'Dashboard · HobbyShare', noindex: true },
+  '/notifications': { title: 'Notifications · HobbyShare', noindex: true },
+  '/admin': { title: 'Admin Panel · HobbyShare', noindex: true },
+  '/create-listing': { title: 'List Your Items · HobbyShare', noindex: true },
 };
 
 const KNOWN_APP_PATHS = new Set([
@@ -208,11 +208,11 @@ function exploreMeta(query) {
   let description;
   if (category) {
     const label = categoryLabel(category);
-    title = `كراء ${label}${city ? ` في ${city}` : ' في تونس'} · HobbyShare`;
-    description = `إعلانات كراء ${label}${city ? ` في ${city}` : ' في تونس'}. قارن الأسعار بالدينار التونسي والتواريخ وأصحاب الحوايج على HobbyShare.`;
+    title = `Rent ${label}${city ? ` in ${city}` : ' across Europe'} · HobbyShare`;
+    description = `Listings for renting ${label}${city ? ` in ${city}` : ' across Europe'}. Compare euro prices, dates, and item owners on HobbyShare.`;
   } else if (city) {
-    title = `كراء حوايج في ${city} · HobbyShare`;
-    description = `إعلانات كراء حوايج الهوايات في ${city} بالدينار التونسي — تسليم مباشر بين الناس على HobbyShare.`;
+    title = `Rent Items in ${city} · HobbyShare`;
+    description = `Listings for renting hobby items in ${city}, priced in euros and arranged directly between members on HobbyShare.`;
   } else {
     title = PAGE_META['/explore'].title;
     description = PAGE_META['/explore'].description;
@@ -227,7 +227,7 @@ function exploreMeta(query) {
       title,
       description,
       url,
-      breadcrumb: [{ name: 'استكشاف', url: `${env.appUrl}/explore` }],
+      breadcrumb: [{ name: 'Explore', url: `${env.appUrl}/explore` }],
     }),
   };
 }
@@ -261,8 +261,8 @@ if (fs.existsSync(env.clientDist)) {
       if (!req.params.id || !/^[a-f0-9]{24}$/i.test(req.params.id)) {
         res.status(404).type('html').send(
           injectSeo(html, {
-            title: 'الإعلان هذا ما لقيناهش · HobbyShare',
-            description: 'الإعلان اللي تلوّج عليه ما موجودش ولا تحيّد من HobbyShare.',
+            title: 'Listing Not Found · HobbyShare',
+            description: 'The listing you are looking for does not exist or has been removed from HobbyShare.',
             url: `${env.appUrl}/item/${req.params.id}`,
             noindex: true,
             ads,
@@ -277,8 +277,8 @@ if (fs.existsSync(env.clientDist)) {
       if (!listing) {
         res.status(404).type('html').send(
           injectSeo(html, {
-            title: 'الإعلان هذا ما لقيناهش · HobbyShare',
-            description: 'الإعلان اللي تلوّج عليه ما موجودش ولا تحيّد من HobbyShare.',
+            title: 'Listing Not Found · HobbyShare',
+            description: 'The listing you are looking for does not exist or has been removed from HobbyShare.',
             url: `${env.appUrl}/item/${req.params.id}`,
             noindex: true,
             ads,
@@ -294,7 +294,7 @@ if (fs.existsSync(env.clientDist)) {
       res.type('html').send(
         injectSeo(html, {
           title: `${listing.title} · HobbyShare`,
-          description: `${description} كرّي من ${listing.location?.city || 'صاحب حاجة محلي'} بـ ${listing.dailyPrice} د.ت في النهار.`,
+          description: `${description} Rent from ${listing.location?.city || 'a local'} at ${listing.dailyPrice} ${listing.currency || 'EUR'} per day.`,
           url: `${env.appUrl}/item/${listing._id}`,
           image: listing.images?.[0] || '',
           type: 'product',
@@ -320,8 +320,8 @@ if (fs.existsSync(env.clientDist)) {
       if (pathname.startsWith('/guides/') && !guide) {
         res.status(404).type('html').send(
           injectSeo(html, {
-            title: 'الدليل هذا ما لقيناهش · HobbyShare',
-            description: 'الدليل اللي تلوّج عليه ما موجودش. شوف كل أدلّة الكراء على HobbyShare.',
+            title: 'Guide Not Found · HobbyShare',
+            description: 'The guide you are looking for does not exist. See all rental guides on HobbyShare.',
             url: `${env.appUrl}${pathname}`,
             noindex: true,
             ads,
@@ -333,8 +333,8 @@ if (fs.existsSync(env.clientDist)) {
       if (!isKnownAppPath(pathname)) {
         res.status(404).type('html').send(
           injectSeo(html, {
-            title: 'الصفحة ما لقيناهاش · HobbyShare',
-            description: 'الصفحة اللي تلوّج عليها ما موجودش. ارجع للرئيسية ولا قلّب على حوايج للكراء.',
+            title: 'Page Not Found · HobbyShare',
+            description: 'The page you are looking for does not exist. Return to the homepage or browse rental items.',
             url: `${env.appUrl}${pathname}`,
             noindex: true,
             ads,
@@ -370,7 +370,7 @@ if (fs.existsSync(env.clientDist)) {
               name: item.title,
               url: `${env.appUrl}/guides/${item.slug}`,
             })),
-            breadcrumb: [{ name: 'أدلة الكراء', url }],
+            breadcrumb: [{ name: 'Rental Guides', url }],
           }),
         };
       } else if (pathname === '/') {

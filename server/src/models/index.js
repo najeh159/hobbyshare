@@ -53,7 +53,7 @@ const userSchema = new mongoose.Schema({
   location: { type: locationSchema, default: () => ({}) },
   bio: { type: String, default: '', maxlength: 500 },
   phone: { type: String, default: '' },
-  preferredCurrency: { type: String, enum: CURRENCY_CODES, default: 'TND' },
+  preferredCurrency: { type: String, enum: [...CURRENCY_CODES, 'TND'], default: 'EUR' },
   emailNotifications: { type: Boolean, default: true },
   emailVerified: { type: Boolean, default: false, index: true },
   emailVerifiedAt: { type: Date, default: null },
@@ -74,12 +74,12 @@ const listingSchema = new mongoose.Schema({
   description: { type: String, required: true, trim: true, minlength: 20, maxlength: 2000 },
   category: { type: String, required: true, trim: true, maxlength: 40, index: true },
   dailyPrice: { type: Number, required: true, min: 1, max: 100000 },
-  currency: { type: String, required: true, enum: CURRENCY_CODES },
+  currency: { type: String, required: true, enum: [...CURRENCY_CODES, 'TND'] },
   images: {
     type: [String],
     validate: {
       validator: (arr) => Array.isArray(arr) && arr.length >= 1 && arr.length <= 6,
-      message: 'زيد بين صورة و6 تصاور.',
+      message: 'Please provide between 1 and 6 images.',
     },
   },
   location: {
@@ -130,7 +130,7 @@ const bookingSchema = new mongoose.Schema({
   endDate: { type: Date, required: true },
   days: { type: Number, required: true, min: 1 },
   totalPrice: { type: Number, required: true, min: 0 },
-  currency: { type: String, required: true, enum: CURRENCY_CODES },
+  currency: { type: String, required: true, enum: [...CURRENCY_CODES, 'TND'] },
   status: {
     type: String,
     enum: ['pending', 'accepted', 'rejected', 'cancelled', 'completed'],

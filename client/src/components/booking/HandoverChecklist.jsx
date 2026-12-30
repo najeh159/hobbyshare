@@ -10,7 +10,7 @@ export default function HandoverChecklist({ booking, role = 'renter', onChanged 
   const items = HANDOVER_CHECKLISTS[role] || [];
   const done = booking?.handover?.[role] || {};
   const completed = items.filter((item) => done[item.key]).length;
-  const label = role === 'owner' ? 'قائمة التسليم متاعك' : 'قائمة الاستلام متاعك';
+  const label = role === 'owner' ? "Your Handover Checklist" : "Your Check-in Checklist";
 
   async function toggle(item) {
     if (busy) return;
@@ -81,7 +81,7 @@ export default function HandoverChecklist({ booking, role = 'renter', onChanged 
       </ul>
 
       <p className="mt-1 border-t border-line/60 pt-2 text-[10px] leading-4 text-muted">
-        كل طرف يعمّر قائمته. هذا سجل مشترك على اللي اتفقنا عليه، ماشي عقد وماشي إثبات حالة.
+        Each party fills out their checklist. This is a shared record of what we agreed upon, not a contract or proof of condition.
       </p>
     </details>
   );

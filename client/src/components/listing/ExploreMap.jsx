@@ -2,11 +2,7 @@ import { useEffect, useRef } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { MAP_CENTER, MAP_ZOOM } from '../../lib/constants.js';
-
-function formatDinar(amount) {
-  const value = Number(amount) || 0;
-  return `${new Intl.NumberFormat('fr-TN', { maximumFractionDigits: 2 }).format(value)} د.ت`;
-}
+import { formatCurrency } from '../../lib/currency.js';
 
 function escapeHtml(value) {
   return String(value ?? '')
@@ -185,17 +181,17 @@ export default function ExploreMap({
       const single = items.length === 1;
       const marker = L.marker([lat, lng], {
         icon: single ? pinIcon : groupIcon(items.length),
-        title: single ? items[0].title : `${items.length} إعلانات في ${group.city}`,
+        title: single ? items[0].title : `${items.length} ads in ${group.city}`,
       });
 
       if (single) {
         const listing = items[0];
-        const price = formatDinar(listing.dailyPrice);
+        const price = formatCurrency(listing.dailyPrice, 'EUR');
         marker.bindPopup(
-          `<div dir="rtl" style="min-width:190px;font-family:Cairo,Tajawal,system-ui,sans-serif;text-align:right;">
+          `<div style="min-width:190px;text-align:left;">
             <a href="/item/${escapeHtml(listing.id)}" style="font-weight:600;color:#161616;text-decoration:none;font-size:13px;line-height:20px;display:block;">${escapeHtml(listing.title)}</a>
             <p style="margin:6px 0 0;font-size:11px;color:#6f6b63;">${escapeHtml(listing.location.city)}, ${escapeHtml(listing.location.country)}</p>
-            <p style="margin:4px 0 0;font-size:12px;font-weight:600;color:#161616;">${escapeHtml(price)} <span style="font-weight:400;color:#6f6b63;">/ النهار</span></p>
+            <p style="margin:4px 0 0;font-size:12px;font-weight:600;color:#161616;">${escapeHtml(price)} <span style="font-weight:400;color:#6f6b63;">/ day</span></p>
           </div>`
         );
       } else {
@@ -206,10 +202,10 @@ export default function ExploreMap({
           )
           .join('');
         marker.bindPopup(
-          `<div dir="rtl" style="min-width:230px;font-family:Cairo,Tajawal,system-ui,sans-serif;text-align:right;">
-            <p style="margin:0 0 6px;font-size:11px;color:#6f6b63;">${escapeHtml(`${items.length} إعلانات · ${group.city}, ${group.country}`)}</p>
+          `<div style="min-width:230px;text-align:left;">
+            <p style="margin:0 0 6px;font-size:11px;color:#6f6b63;">${escapeHtml(`${items.length} ads · ${group.city}, ${group.country}`)}</p>
             <ul style="margin:0;padding:0 14px 0 0;max-height:220px;overflow:auto;">${rows}</ul>
-            <p style="margin:6px 0 0;font-size:10px;color:#6f6b63;">الأسعار في النهار.</p>
+            <p style="margin:6px 0 0;font-size:10px;color:#6f6b63;">Prices are per day.</p>
           </div>`
         );
       }
@@ -239,23 +235,23 @@ export default function ExploreMap({
   return (
     <div className="overflow-hidden rounded-3xl border border-line bg-surface shadow-soft">
       <div className="relative">
-        <div ref={containerRef} className="z-0 h-[520px] w-full" aria-label="خريطة الإعلانات" />
+        <div ref={containerRef} className="z-0 h-[520px] w-full" aria-label="Map of listings" />
         {loading && (
           <div className="absolute inset-0 z-10 grid place-items-center bg-surface/70 text-sm text-muted backdrop-blur-sm">
-            الخريطة تتحمّل…
+            Loading map…
           </div>
         )}
         {!loading && listings.length === 0 && (
           <div className="pointer-events-none absolute inset-0 z-10 grid place-items-center bg-surface/80 px-6 text-center text-sm text-muted backdrop-blur-sm">
-            ما فمّاش إعلانات في المنطقة هذي. حرّك الخريطة ولا صغّرها وقلّب أوسع.
+            No listings found in this area. Move the map or zoom out to explore wider.
           </div>
         )}
       </div>
       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line px-4 py-3 text-[11px] text-muted">
-        <span>الخريطة © مساهمو OpenStreetMap · العلامات تودّي للإعلانات.</span>
+        <span>Map data © OpenStreetMap contributors · Markers indicate listings.</span>
         {missing > 0 && (
           <span>
-            {missing} {missing === 1 ? 'إعلان ما عندوش' : 'إعلانات ما عندهمش'} موقع في الخريطة.
+            {missing} {missing === 1 ? 'listing without' : 'listings without'} a location on the map.
           </span>
         )}
       </div>

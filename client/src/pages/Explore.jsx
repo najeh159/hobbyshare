@@ -77,15 +77,15 @@ export default function Explore() {
     canonicalParts.length ? `?${canonicalParts.join('&')}` : ''
   }`;
   const seoTitle = filters.category
-    ? `كراء ${categoryLabel(filters.category)}${filters.city ? ` في ${filters.city}` : ' في تونس'} · HobbyShare`
+    ? `Rental of ${categoryLabel(filters.category)}${filters.city ? ` in ${filters.city}` : ' across Europe'} · HobbyShare`
     : filters.city
-      ? `كراء حوايج في ${filters.city} · HobbyShare`
-      : 'استكشف حوايج الكراء · HobbyShare';
+      ? `Rental of items in ${filters.city} · HobbyShare`
+      : 'Explore rental items · HobbyShare';
   const seoDescription = filters.category
-    ? `إعلانات كراء ${categoryLabel(filters.category)}${filters.city ? ` في ${filters.city}` : ' في تونس'}. قارن الأسعار بالدينار التونسي والتواريخ وأصحاب الحوايج على HobbyShare.`
+    ? `Listings for renting ${categoryLabel(filters.category)}${filters.city ? ` in ${filters.city}` : ' across Europe'}. Compare euro prices, dates, and item owners on HobbyShare.`
     : filters.city
-      ? `إعلانات كراء حوايج الهوايات في ${filters.city} بالدينار التونسي — تسليم مباشر بين الناس على HobbyShare.`
-      : 'قلّب على حوايج الهوايات للكراء حسب النوع، المدينة، السعر والتواريخ. أسعار بالدينار التونسي وتسليم مباشر بين الناس في تونس.';
+      ? `Listings for renting hobby items in ${filters.city}, priced in euros — arranged directly between members on HobbyShare.`
+      : 'Browse hobby items for rent by type, city, price, and dates across supported European countries. Prices are listed in euros.';
 
   useSeo({
     title: seoTitle,
@@ -99,7 +99,7 @@ export default function Explore() {
           name: seoTitle,
           description: seoDescription,
           url: canonicalUrl,
-          inLanguage: 'ar',
+          inLanguage: 'en',
           isPartOf: { '@type': 'WebSite', name: 'HobbyShare', url: origin },
         },
         ...(data.listings.length
@@ -118,8 +118,8 @@ export default function Explore() {
         {
           '@type': 'BreadcrumbList',
           itemListElement: [
-            { '@type': 'ListItem', position: 1, name: 'الرئيسية', item: origin },
-            { '@type': 'ListItem', position: 2, name: 'استكشاف', item: `${origin}/explore` },
+            { '@type': 'ListItem', position: 1, name: 'Home', item: origin },
+            { '@type': 'ListItem', position: 2, name: 'Explore', item: `${origin}/explore` },
           ],
         },
       ],
@@ -246,9 +246,9 @@ export default function Explore() {
     filters.from && filters.to
       ? formatDateRange(filters.from, filters.to)
       : filters.from
-        ? `من ${formatDateRange(filters.from, filters.from)}`
+        ? `From ${formatDateRange(filters.from, filters.from)}`
         : filters.to
-          ? `لحدود ${formatDateRange(filters.to, filters.to)}`
+          ? `Until ${formatDateRange(filters.to, filters.to)}`
           : '';
   const detailSearch =
     filters.from && filters.to ? `?from=${filters.from}&to=${filters.to}` : '';
@@ -257,13 +257,13 @@ export default function Explore() {
     <div className="container-page py-8 lg:py-12">
       <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-end">
         <div>
-          <span className="eyebrow">قلّب في تونس</span>
+          <span className="eyebrow">Browse across Europe</span>
           <h1 className="mt-2 text-balance font-display text-4xl font-semibold sm:text-5xl">
-            لقى هوايتك الجاية.
+            Find your next hobby.
           </h1>
           <p className="mt-3 max-w-xl text-sm leading-6 text-muted">
-            حوايج حقيقية من ناس حقيقيين — قلّب حسب التواريخ والنوع والمدينة وسعر النهار. كل كراء
-            يتقبل من صاحب الحاجة.
+            Real items from real people — Browse by dates, type, city, and price per day. All rentals
+            are approved by the item owner.
           </p>
         </div>
         <div className="w-full lg:max-w-sm">
@@ -272,16 +272,16 @@ export default function Explore() {
             <input
               value={queryInput}
               onChange={(event) => handleQueryChange(event.target.value)}
-              placeholder="قلّب باسم الحاجة…"
+              placeholder="Search by item name…"
               className="input-base h-12 ps-11 pe-10"
-              aria-label="قلّب باسم الحاجة"
+              aria-label="Search by item name"
             />
             {queryInput && (
               <button
                 type="button"
                 onClick={() => handleQueryChange('')}
                 className="absolute end-3 top-1/2 grid h-6 w-6 -translate-y-1/2 place-items-center rounded-full text-muted hover:bg-ink/[0.06] hover:text-ink"
-                aria-label="امسح البحث"
+                aria-label="Clear search"
               >
                 <X size={13} />
               </button>
@@ -302,11 +302,11 @@ export default function Explore() {
               }`}
             >
               <CalendarSearch size={13} />
-              هذا السيمانة
+              This weekend
             </button>
             {filters.from && filters.to && !weekendActive && (
               <span className="inline-flex items-center gap-1.5 rounded-full bg-lime-soft px-3 py-1.5 text-xs font-medium text-ink">
-                متاح {dateLabel}
+                Available {dateLabel}
               </span>
             )}
           </div>
@@ -320,7 +320,7 @@ export default function Explore() {
           className="btn btn-outline btn-sm shrink-0"
         >
           <SlidersHorizontal size={14} />
-          فلترة
+          Filter
           {activeCount > 0 && (
             <span className="grid h-4 min-w-4 place-items-center rounded-full bg-ink px-1 text-[10px] font-bold text-bone">
               {activeCount}
@@ -339,11 +339,11 @@ export default function Explore() {
           <div className="sticky top-24 rounded-3xl border border-line bg-surface p-5 shadow-soft">
             <div className="mb-5 flex items-center justify-between">
               <h2 className="flex items-center gap-2 font-display text-lg font-semibold">
-                <Filter size={16} /> فلترة
+                <Filter size={16} /> Filter
               </h2>
               {activeCount > 0 && (
                 <span className="rounded-full bg-lime-soft px-2 py-0.5 text-[10px] font-semibold">
-                  {activeCount} مختارة
+                  {activeCount} selected
                 </span>
               )}
             </div>
@@ -360,24 +360,24 @@ export default function Explore() {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="text-sm text-muted">
               {loading ? (
-                'نقلّب…'
+                'Loading…'
               ) : (
                 <>
                   <span className="font-semibold text-ink">{data.total}</span>{' '}
-                  {data.total === 1 ? 'إعلان' : 'إعلانات'}
+                  {data.total === 1 ? 'Ad' : 'Ads'}
                   {filters.city
-                    ? ` في ${filters.city}`
+                    ? ` in ${filters.city}`
                     : filters.country
-                      ? ` في ${filters.country}`
+                      ? ` in ${filters.country}`
                       : filters.bbox
-                        ? ' في المنطقة هذي'
-                        : ' في تونس'}
-                  {filters.from && filters.to ? ` · متاح ${dateLabel}` : ''}
+                        ? ' in this area'
+                        : ' across Europe'}
+                  {filters.from && filters.to ? ` · Available ${dateLabel}` : ''}
                 </>
               )}
             </p>
             <div className="flex flex-wrap items-center gap-2">
-              <div className="inline-flex rounded-full border border-line bg-surface p-0.5" role="group" aria-label="طريقة العرض">
+              <div className="inline-flex rounded-full border border-line bg-surface p-0.5" role="group" aria-label="View options">
                 <button
                   type="button"
                   onClick={() => setView('grid')}
@@ -386,7 +386,7 @@ export default function Explore() {
                     view === 'grid' ? 'bg-ink text-bone' : 'text-muted hover:text-ink'
                   }`}
                 >
-                  <LayoutGrid size={13} /> شبكة
+                  <LayoutGrid size={13} /> Grid
                 </button>
                 <button
                   type="button"
@@ -396,11 +396,11 @@ export default function Explore() {
                     view === 'map' ? 'bg-ink text-bone' : 'text-muted hover:text-ink'
                   }`}
                 >
-                  <MapIcon size={13} /> خريطة
+                  <MapIcon size={13} /> Map
                 </button>
               </div>
               <label htmlFor="desktop-sort" className="hidden text-xs text-muted sm:block">
-                ترتيب
+                Sort by
               </label>
               <select
                 id="desktop-sort"
@@ -408,9 +408,9 @@ export default function Explore() {
                 onChange={(event) => updateFilters({ sort: event.target.value })}
                 className="h-9 cursor-pointer rounded-full border border-line bg-surface px-3 pe-8 text-xs font-medium outline-none transition focus:ring-4 focus:ring-lime/25"
               >
-                <option value="newest">الأحدث أولًا</option>
-                <option value="price_asc">أرخص سعر</option>
-                <option value="price_desc">أغلى سعر</option>
+                <option value="newest">Newest first</option>
+                <option value="price_asc">Lowest price</option>
+                <option value="price_desc">Highest price</option>
               </select>
             </div>
           </div>
@@ -431,7 +431,7 @@ export default function Explore() {
               )}
               {filters.bbox && (
                 <FilterPill
-                  label="المنطقة الظاهرة في الخريطة"
+                  label="Visible area on map"
                   onRemove={() => {
                     setDraftBox('');
                     updateFilters({ bbox: '' });
@@ -442,11 +442,11 @@ export default function Explore() {
                 <FilterPill label={`«${filters.q}»`} onRemove={() => handleQueryChange('')} />
               )}
               {(filters.from || filters.to) && (
-                <FilterPill label={`متاح ${dateLabel}`} onRemove={() => updateFilters({ from: '', to: '' })} />
+                <FilterPill label={`Available ${dateLabel}`} onRemove={() => updateFilters({ from: '', to: '' })} />
               )}
               {(filters.minPrice || filters.maxPrice) && (
                 <FilterPill
-                  label={`${filters.minPrice || 0}–${filters.maxPrice || '∞'} د.ت`}
+                  label={`€${filters.minPrice || 0}–${filters.maxPrice || '∞'}`}
                   onRemove={() => updateFilters({ minPrice: '', maxPrice: '' })}
                 />
               )}
@@ -455,7 +455,7 @@ export default function Explore() {
                 onClick={clearFilters}
                 className="text-xs font-medium text-muted underline-offset-4 hover:text-ink hover:underline"
               >
-                امسح الكل
+                Clear all
               </button>
             </div>
           )}
@@ -466,7 +466,7 @@ export default function Explore() {
                 <div className="flex flex-col items-start gap-4 rounded-3xl border border-danger/20 bg-danger-soft/50 p-6">
                   <p className="text-sm text-danger">{mapError}</p>
                   <Button variant="outline" size="sm" onClick={() => setReloadKey((key) => key + 1)}>
-                    عاود المحاولة
+                    Try again
                   </Button>
                 </div>
               ) : (
@@ -474,7 +474,7 @@ export default function Explore() {
                   <Suspense
                     fallback={
                       <div className="grid h-[520px] place-items-center rounded-3xl border border-line bg-surface text-sm text-muted">
-                        الخريطة تتحمّل…
+                        Map is loading…
                       </div>
                     }
                   >
@@ -492,7 +492,7 @@ export default function Explore() {
                       onClick={() => updateFilters({ bbox: draftBox })}
                       className="absolute left-1/2 top-4 z-[900] inline-flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-ink px-4 py-2 text-xs font-semibold text-bone shadow-soft transition hover:bg-ink/90"
                     >
-                      <Search size={13} /> قلّب في المنطقة هذي
+                      <Search size={13} /> Search in this area
                     </button>
                   )}
                 </div>
@@ -501,7 +501,7 @@ export default function Explore() {
               <div className="flex flex-col items-start gap-4 rounded-3xl border border-danger/20 bg-danger-soft/50 p-6">
                 <p className="text-sm text-danger">{error}</p>
                 <Button variant="outline" size="sm" onClick={() => setReloadKey((key) => key + 1)}>
-                  عاود المحاولة
+                  Try again
                 </Button>
               </div>
             ) : (
@@ -511,20 +511,20 @@ export default function Explore() {
                 skeletonCount={6}
                 emptyIcon={PackageSearch}
                 linkSearch={detailSearch}
-                emptyTitle="ما فمّاش حاجة بالفلتر هذا"
+                emptyTitle="No results with this filter"
                 emptyDescription={
                   filters.from && filters.to
-                    ? `ما فمّاش حاجة متاحة ${dateLabel}. جرّب تواريخ أخرى، وسّع المنطقة ولا امسح فلتر.`
-                    : 'جرّب بحث أوسع، مدينة أخرى ولا سعر أعلى. الحوايج المليحة موجودة.'
+                    ? `No items available ${dateLabel}. Try different dates, expand the area, or clear the filter.`
+                    : 'Try a broader search, another city, or a higher price. Great items are available.'
                 }
                 emptyAction={
                   hasFilters ? (
                     <Button variant="dark" onClick={clearFilters}>
-                      امسح الفلاتر
+                      Clear filters
                     </Button>
                   ) : (
                     <Link to="/signup" className="btn btn-dark btn-md">
-                      اعمل حساب وانشر إعلان
+                      Create an account and post an ad
                     </Link>
                   )
                 }
@@ -551,11 +551,11 @@ export default function Explore() {
       <Modal
         open={mobileFilters}
         onClose={() => setMobileFilters(false)}
-        title="فلترة"
-        description="ضيّق البحث على الحاجة اللي تحب تكرّيها."
+        title="Filter"
+        description="Narrow down your search to the item you want to rent."
         footer={
           <Button className="w-full" onClick={() => setMobileFilters(false)}>
-            ورّي {data.total} {data.total === 1 ? 'إعلان' : 'إعلانات'}
+            Show {data.total} {data.total === 1 ? 'Ad' : 'Ads'}
           </Button>
         }
         className="lg:hidden"
@@ -575,7 +575,7 @@ function FilterPill({ label, onRemove }) {
   return (
     <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-2.5 py-1 text-[11px] font-medium">
       {label}
-      <button type="button" onClick={onRemove} aria-label={`امسح فلتر ${label}`} className="text-muted hover:text-ink">
+      <button type="button" onClick={onRemove} aria-label={`Remove filter ${label}`} className="text-muted hover:text-ink">
         <X size={11} />
       </button>
     </span>

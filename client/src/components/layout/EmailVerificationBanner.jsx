@@ -16,7 +16,7 @@ export default function EmailVerificationBanner() {
     setMessage('');
     try {
       await api.post('/auth/resend-verification');
-      setMessage('إيميل التأكيد تبعث. شوف الإيميل والسبام.');
+      setMessage('Verification email resent. Check your inbox and spam.');
       refresh().catch(() => {});
     } catch (error) {
       setMessage(error.message);
@@ -29,11 +29,11 @@ export default function EmailVerificationBanner() {
     <div className="border-b border-[#E8D9A8] bg-[#FFF8E5]">
       <div className="container-page flex flex-wrap items-center gap-3 py-2.5 text-xs leading-5 text-[#6B5300]">
         <span className="inline-flex items-center gap-1.5 font-semibold">
-          <MailWarning size={14} /> أكّد إيميلك
+          <MailWarning size={14} /> Confirm Your Email
         </span>
         <span className="min-w-0 flex-1 text-[#6B5300]/85">
           {message ||
-            `بعثنالك رابط لـ ${user.email}. الأعضاء المؤكّدين ياخذو شارة ثقة في بروفايلهم وإعلاناتهم.`}
+            `We have sent a link to ${user.email}. Verified members receive a Trust Badge on their profile and listings.`}
         </span>
         <button
           type="button"
@@ -41,13 +41,13 @@ export default function EmailVerificationBanner() {
           disabled={sending}
           className="rounded-full border border-[#D8C078] px-3 py-1 font-semibold transition hover:bg-[#F6E9BE] disabled:opacity-60"
         >
-          {sending ? 'نبعثو…' : 'عاود ابعث الرابط'}
+          {sending ? 'Sending…' : 'Resend Link'}
         </button>
         <button
           type="button"
           onClick={() => setDismissed(true)}
           className="grid h-6 w-6 place-items-center rounded-full transition hover:bg-[#F6E9BE]"
-          aria-label="سدّ تذكير التأكيد"
+          aria-label="Close email confirmation reminder"
         >
           <X size={13} />
         </button>

@@ -27,10 +27,10 @@ async function buildTargetSnapshot(report) {
       .select('title images ownerId hidden status views')
       .populate('ownerId', 'name')
       .lean();
-    if (!listing) return { missing: true, label: 'الإعلان تحيّد' };
+    if (!listing) return { missing: true, label: 'Listing not found' };
     return {
       label: listing.title,
-      subtitle: `صاحب الإعلان: ${listing.ownerId?.name || 'ما نعرفوش'} · ${listing.views || 0} مشاهدة`,
+      subtitle: `Owner: ${listing.ownerId?.name || 'Unknown'} · ${listing.views || 0} views`,
       image: listing.images?.[0] || '',
       href: `/item/${listing._id}`,
       hidden: Boolean(listing.hidden),
@@ -42,10 +42,10 @@ async function buildTargetSnapshot(report) {
     const user = await User.findById(report.targetId)
       .select('name avatar email location createdAt')
       .lean();
-    if (!user) return { missing: true, label: 'العضو تحيّد' };
+    if (!user) return { missing: true, label: 'User not found' };
     return {
       label: user.name,
-      subtitle: `${user.email} · ${user.location?.city || 'بلا مدينة'}`,
+      subtitle: `${user.email} · ${user.location?.city || 'No city'}`,
       image: user.avatar || '',
       href: `/profile/${user._id}`,
     };
@@ -55,9 +55,9 @@ async function buildTargetSnapshot(report) {
     .populate('authorId', 'name')
     .populate('targetUserId', 'name')
     .lean();
-  if (!review) return { missing: true, label: 'التقييم تحيّد' };
+  if (!review) return { missing: true, label: 'Review not found' };
   return {
-    label: `تقييم من ${review.authorId?.name || 'مجهول'} على ${review.targetUserId?.name || 'مجهول'}`,
+    label: `Review from ${review.authorId?.name || 'Unknown'} on ${review.targetUserId?.name || 'Unknown'}`,
     subtitle: `★ ${review.rating} — ${review.comment.slice(0, 120)}`,
     href: `/profile/${review.targetUserId?._id}`,
   };
@@ -141,60 +141,60 @@ export const listReports = asyncHandler(async (req, res) => {
 
 export const updateReport = asyncHandler(async (req, res) => {
   const { id } = req.params;
-  if (!mongoose.isValidObjectId(id)) throw new ApiError(404, 'البلاغ هذا ما لقيناهش.');
+  if (!mongoose.isValidObjectId(id)) throw new ApiError(404, 'Report not found.');
 
   const report = await Report.findById(id);
-  if (!report) throw new ApiError(404, 'البلاغ هذا ما لقيناهش.');
+  if (!report) throw new ApiError(404, 'Report not found.');
 
   const { status, note, action } = req.body;
 
   if (action === 'hide_listing') {
     if (report.targetType !== 'listing') {
-      throw new ApiError(400, 'غير بلاغات الإعلانات تنجم تخبّي إعلان.');
+      throw new ApiError(400, 'You can only hide listings.');
     }
     const listing = await Listing.findById(report.targetId);
-    if (!listing) throw new ApiError(404, 'الإعلان هذا ما عادش موجود.');
+    if (!listing) throw new ApiError(404, 'Listing not found.');
     listing.hidden = true;
-    listing.hiddenReason = `تخبّى بعد بلاغ: ${report.reason}`;
+    listing.hiddenReason = `Hidden after report: ${report.reason}`;
     await listing.save();
     await createNotification({
       userId: listing.ownerId,
       type: 'listing',
-      title: 'إعلانك تخبّى',
-      body: `«${listing.title}» تخبّى بعد مراجعة. السبب: ${report.reason}.`,
+      title: 'Your listing has been hidden',
+      body: `«${listing.title}» has been hidden after review. Reason: ${report.reason}.`,
       link: '/dashboard?tab=listings',
     });
   }
 
   if (action === 'restore_listing') {
     if (report.targetType !== 'listing') {
-      throw new ApiError(400, 'غير بلاغات الإعلانات تنجم ترجّع إعلان.');
+      throw new ApiError(400, 'You can only restore listings.');
     }
     const listing = await Listing.findById(report.targetId);
-    if (!listing) throw new ApiError(404, 'الإعلان هذا ما عادش موجود.');
+    if (!listing) throw new ApiError(404, 'Listing not found.');
     listing.hidden = false;
     listing.hiddenReason = '';
     await listing.save();
     await createNotification({
       userId: listing.ownerId,
       type: 'listing',
-      title: 'إعلانك ولّا باين من جديد',
-      body: `«${listing.title}» رجع ظاهر بعد مراجعة.`,
+      title: 'Your listing is visible again',
+      body: `«${listing.title}» is now visible again after review.`,
       link: `/item/${listing._id}`,
     });
   }
 
   if (action === 'remove_review') {
     if (report.targetType !== 'review') {
-      throw new ApiError(400, 'غير بلاغات التقييمات تنجم تحيّد تقييم.');
+      throw new ApiError(400, 'You can only remove reviews.');
     }
     const review = await Review.findById(report.targetId);
     if (review) {
       await createNotification({
         userId: review.authorId,
         type: 'review',
-        title: 'تقييم تحيّد',
-        body: 'تقييم من تقييماتك تحيّد بعد مراجعة.',
+        title: 'Review removed',
+        body: 'One of your reviews has been removed after review.',
         link: '/dashboard',
       });
       await review.deleteOne();
@@ -291,13 +291,13 @@ export const listCategoryRequests = asyncHandler(async (req, res) => {
 export const reviewCategoryRequest = asyncHandler(async (req, res) => {
   const { id } = req.params;
   if (!mongoose.isValidObjectId(id)) {
-    throw new ApiError(404, 'طلب النوع هذا ما لقيناهش.');
+    throw new ApiError(404, 'Request not found.');
   }
 
   const request = await CategoryRequest.findById(id);
-  if (!request) throw new ApiError(404, 'طلب النوع هذا ما لقيناهش.');
+  if (!request) throw new ApiError(404, 'Request not found.');
   if (request.status !== 'pending') {
-    throw new ApiError(409, 'طلب النوع هذا تراجع للتوّ.');
+    throw new ApiError(409, 'Request has just been reviewed.');
   }
 
   const { status, note } = req.body;
@@ -311,7 +311,7 @@ export const reviewCategoryRequest = asyncHandler(async (req, res) => {
       status: 'approved',
     });
     if (clashesWithBase || clashesWithApproved) {
-      throw new ApiError(409, 'النوع هذا متوفر للتوّ. ارفض الطلب بدلها.');
+      throw new ApiError(409, 'This category already exists. Please reject the request instead.');
     }
   }
 
@@ -324,11 +324,11 @@ export const reviewCategoryRequest = asyncHandler(async (req, res) => {
   await createNotification({
     userId: request.requestedBy,
     type: 'system',
-    title: status === 'approved' ? 'نوع جديد تقبل' : 'طلب نوع ترفض',
+    title: status === 'approved' ? 'New category accepted' : 'Category request rejected',
     body:
       status === 'approved'
-        ? `«${request.name}» ولّا متوفر كي تسجّل حاجة.`
-        : `طلبك على «${request.name}» ترفض${note ? `: ${note}` : '.'}`,
+        ? `«${request.name}» is now available when listing items.`
+        : `Your request for «${request.name}» has been rejected${note ? `: ${note}` : '.'}`,
     link: '/create-listing',
   });
 
@@ -365,9 +365,9 @@ export const sendTestEmail = asyncHandler(async (req, res) => {
     to: req.user.email,
     userId: req.user._id,
     type: 'system',
-    subject: 'إيميل تجربة من HobbyShare',
-    text: 'إذا قريت هذا، إرسال إيميلات HobbyShare مضبوط.',
-    html: '<p dir="rtl">إذا قريت هذا، <strong>إرسال إيميلات HobbyShare</strong> مضبوط.</p>',
+    subject: 'Test Email from HobbyShare',
+    text: 'If you are reading this, HobbyShare emails are working fine.',
+    html: '<p dir="ltr">If you can read this, <strong>HobbyShare email sending</strong> is working correctly.</p>',
   });
 
   res.json({
@@ -396,14 +396,14 @@ export const addAdmin = asyncHandler(async (req, res) => {
   if (!target) {
     throw new ApiError(
       404,
-      'ما فمّاش عضو بالإيميل هذا. اطلبو يسجّل حساب عادي قبل.'
+      'No user found with this email. Please ask them to register a regular account first.'
     );
   }
   if (target.role === 'owner') {
-    throw new ApiError(400, 'الحساب هذا صاحب السوق للتوّ.');
+    throw new ApiError(400, 'This account is already a market owner.');
   }
   if (String(target._id) === String(req.user._id)) {
-    throw new ApiError(400, 'عندك كامل الصلاحيات للتوّ.');
+    throw new ApiError(400, 'You already have all permissions.');
   }
 
   target.role = 'admin';
@@ -415,8 +415,8 @@ export const addAdmin = asyncHandler(async (req, res) => {
   await createNotification({
     userId: target._id,
     type: 'system',
-    title: 'ولّيت عندك صلاحيات إدارة',
-    body: 'صاحب السوق زادك في فريق المراجعة. افتح لوحة الإدارة باش تشوف الأقسام متاعك.',
+    title: 'You have been granted admin permissions',
+    body: 'The market owner has added you to the review team. Open the admin panel to see your sections.',
     link: '/admin',
   }).catch(() => {});
 
@@ -425,14 +425,14 @@ export const addAdmin = asyncHandler(async (req, res) => {
 
 export const updateAdminPermissions = asyncHandler(async (req, res) => {
   const { id } = req.params;
-  if (!mongoose.isValidObjectId(id)) throw new ApiError(404, 'المشرف ما لقيناهش.');
+  if (!mongoose.isValidObjectId(id)) throw new ApiError(404, 'Admin not found.');
 
   const target = await User.findById(id);
-  if (!target) throw new ApiError(404, 'المشرف ما لقيناهش.');
+  if (!target) throw new ApiError(404, 'Admin not found.');
   if (target.role === 'owner') {
-    throw new ApiError(400, 'حساب صاحب السوق عندو دايما كامل الصلاحيات.');
+    throw new ApiError(400, 'The market owner account always has full permissions.');
   }
-  if (target.role !== 'admin') throw new ApiError(400, 'الحساب هذا ماشي مشرف.');
+  if (target.role !== 'admin') throw new ApiError(400, 'This account is not an admin.');
 
   const current = target.adminPermissions?.toObject
     ? target.adminPermissions.toObject()
@@ -450,14 +450,14 @@ export const updateAdminPermissions = asyncHandler(async (req, res) => {
 
 export const removeAdmin = asyncHandler(async (req, res) => {
   const { id } = req.params;
-  if (!mongoose.isValidObjectId(id)) throw new ApiError(404, 'المشرف ما لقيناهش.');
+  if (!mongoose.isValidObjectId(id)) throw new ApiError(404, 'Admin not found.');
 
   const target = await User.findById(id);
-  if (!target) throw new ApiError(404, 'المشرف ما لقيناهش.');
+  if (!target) throw new ApiError(404, 'Admin not found.');
   if (target.role === 'owner') {
-    throw new ApiError(400, 'حساب صاحب السوق ما ينجمش يتحيّد.');
+    throw new ApiError(400, 'The market owner account cannot be removed.');
   }
-  if (target.role !== 'admin') throw new ApiError(400, 'الحساب هذا ماشي مشرف.');
+  if (target.role !== 'admin') throw new ApiError(400, 'This account is not an admin.');
 
   target.role = 'user';
   target.adminPermissions = defaultAdminPermissions();
@@ -468,8 +468,8 @@ export const removeAdmin = asyncHandler(async (req, res) => {
   await createNotification({
     userId: target._id,
     type: 'system',
-    title: 'صلاحيات الإدارة تنحّت من عندك',
-    body: 'تنجم تكمّل استعمال HobbyShare كعضو عادي.',
+    title: 'Admin permissions removed',
+    body: 'You can continue using HobbyShare as a regular member.',
     link: '/explore',
   }).catch(() => {});
 

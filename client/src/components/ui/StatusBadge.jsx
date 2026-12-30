@@ -7,11 +7,11 @@ const STYLES = {
 };
 
 const LABELS = {
-  pending: 'في الانتظار',
-  accepted: 'مقبول',
-  rejected: 'مرفوض',
-  cancelled: 'ملغي',
-  completed: 'مكمّل',
+  pending: 'Pending',
+  accepted: 'Accepted',
+  rejected: 'Rejected',
+  cancelled: 'Cancelled',
+  completed: 'Completed',
 };
 
 export default function StatusBadge({ status, className = '' }) {

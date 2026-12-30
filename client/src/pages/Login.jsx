@@ -33,17 +33,17 @@ export default function Login() {
     event.preventDefault();
     setError('');
     if (!email.trim() || !email.includes('@')) {
-      setError('اكتب إيميل صحيح.');
+      setError('Please enter a valid email.');
       return;
     }
     if (!password) {
-      setError('اكتب كلمة السر.');
+      setError('Please enter your password.');
       return;
     }
     setSubmitting(true);
     try {
       await login(email.trim(), password);
-      toast.success('مرحبا بيك.');
+      toast.success('Welcome back.');
       navigate(redirectTo, { replace: true });
     } catch (loginError) {
       setError(loginError.message);
@@ -57,7 +57,7 @@ export default function Login() {
     setDemoLoading(true);
     try {
       await login(DEMO_EMAIL, DEMO_PASSWORD);
-      toast.success('دخلت بحساب التجربة.');
+      toast.success('Logged in with demo account.');
       navigate('/dashboard', { replace: true });
     } catch (demoError) {
       setError(demoError.message);
@@ -68,15 +68,15 @@ export default function Login() {
 
   return (
     <AuthLayout
-      eyebrow="مرحبا بيك"
-      title="نراك على خير."
-      subtitle="دخول باش تدبّر إعلاناتك، طلبات الكراء والتواريخ."
+      eyebrow="Welcome"
+      title="See you soon."
+      subtitle="Log in to manage your ads, rental requests, and dates."
       image="https://images.unsplash.com/photo-1510915361894-db8b60106cb1?auto=format&fit=crop&w=1000&q=80"
       footer={
         <>
-          جديد في HobbyShare؟{' '}
+          New to HobbyShare?{' '}
           <Link to="/signup" className="font-semibold text-ink underline-offset-4 hover:underline">
-            اعمل حساب
+            Create an account
           </Link>
         </>
       }
@@ -88,7 +88,7 @@ export default function Login() {
           </p>
         )}
 
-        <Field label="الإيميل" htmlFor="login-email" required>
+        <Field label="Email" htmlFor="login-email" required>
           <Input
             id="login-email"
             type="email"
@@ -98,11 +98,11 @@ export default function Login() {
               setEmail(event.target.value);
               setError('');
             }}
-            placeholder="enta@example.com"
+            placeholder="you@example.com"
           />
         </Field>
 
-        <Field label="كلمة السر" htmlFor="login-password" required>
+        <Field label="Password" htmlFor="login-password" required>
           <div className="relative">
             <Input
               id="login-password"
@@ -113,14 +113,14 @@ export default function Login() {
                 setPassword(event.target.value);
                 setError('');
               }}
-              placeholder="كلمة السر متاعك"
+              placeholder="Your password"
               className="pe-12"
             />
             <button
               type="button"
               onClick={() => setShowPassword((visible) => !visible)}
               className="absolute end-3 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-full text-muted transition hover:bg-bone hover:text-ink"
-              aria-label={showPassword ? 'خبّي كلمة السر' : 'ورّي كلمة السر'}
+              aria-label={showPassword ? 'Hide password' : 'Show password'}
             >
               {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
             </button>
@@ -131,12 +131,12 @@ export default function Login() {
             to="/forgot-password"
             className="text-xs font-medium text-muted underline-offset-4 transition hover:text-ink hover:underline"
           >
-            نسيت كلمة السر؟
+            Forgot password?
           </Link>
         </div>
 
         <Button type="submit" size="lg" className="w-full" loading={submitting}>
-          دخول
+          Log in
         </Button>
       </form>
 
@@ -147,7 +147,7 @@ export default function Login() {
               <Sparkles size={16} />
             </span>
             <div className="min-w-0 flex-1">
-              <p className="text-xs font-semibold">جرّب حساب التجربة</p>
+              <p className="text-xs font-semibold">Try the demo account</p>
               <p className="mt-1 break-all text-[11px] leading-5 text-muted">
                 {DEMO_EMAIL} · {DEMO_PASSWORD}
               </p>
@@ -158,7 +158,7 @@ export default function Login() {
                 loading={demoLoading}
                 onClick={handleDemoLogin}
               >
-                دخول بحساب مايا
+                Log in as demo
               </Button>
             </div>
           </div>

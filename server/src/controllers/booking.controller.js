@@ -51,16 +51,16 @@ async function messageStats(bookingIds, userId) {
 }
 function assertListingBookable(listing, booking) {
   if (!listing) {
-    throw new ApiError(404, 'الإعلان هذا ما لقيناهش.')
+    throw new ApiError(404, 'Listing not found.')
   }
   if (listing.status !== 'active' || listing.hidden) {
-    throw new ApiError(409, 'الحاجة هذه ما تقبلش طلبات كراء توّا.')
+    throw new ApiError(409, 'This listing is not available for booking right now.')
   }
   if (
     booking.startDate < new Date(listing.availability.from) ||
     booking.endDate > new Date(listing.availability.to)
   ) {
-    throw new ApiError(409, 'التواريخ هذه برّا مدة التوفر متاع صاحب الحاجة.')
+    throw new ApiError(409, 'Selected dates are outside the availability range of the listing.')
   }
   const blocked = (listing.blockedRanges || []).some((range) =>
     rangesOverlap(
@@ -71,14 +71,14 @@ function assertListingBookable(listing, booking) {
     )
   )
   if (blocked) {
-    throw new ApiError(409, 'صاحب الحاجة سدّ التواريخ هذه. جرّب فترة أخرى.')
+    throw new ApiError(409, 'The listing owner has blocked these dates. Please try another period.')
   }
 
 
 }
 async function respondWithBooking(res, id, userId, status = 200) {
   const booking = await Booking.findById(id).populate(BOOKING_POPULATE);
-  if (!booking) throw new ApiError(404, 'طلب الكراء هذا ما لقيناهش.');
+  if (!booking) throw new ApiError(404, 'Booking request not found.');
   const [hasReview, stats] = await Promise.all([
     Review.exists({ bookingId: booking._id, authorId: userId }),
     messageStats([booking._id], userId),
@@ -95,38 +95,38 @@ async function respondWithBooking(res, id, userId, status = 200) {
 
 export const createBooking = asyncHandler(async (req, res) => {
   const { listingId, startDate, endDate } = req.body;
-  if (!mongoose.isValidObjectId(listingId)) throw new ApiError(404, 'الإعلان هذا ما لقيناهش.');
+  if (!mongoose.isValidObjectId(listingId)) throw new ApiError(404, 'Listing not found.');
 
   const listing = await Listing.findById(listingId);
-  if (!listing) throw new ApiError(404, 'الإعلان هذا ما لقيناهش.');
+  if (!listing) throw new ApiError(404, 'Listing not found.');
   if (listing.ownerId.equals(req.user._id)) {
-    throw new ApiError(400, 'ما تنجمش تكرّي إعلانك انت.');
+    throw new ApiError(400, 'You cannot book your own listing.');
   }
   if (listing.status !== 'active' || listing.hidden) {
-    throw new ApiError(409, 'الحاجة هذه ما تقبلش طلبات كراء توّا.');
+    throw new ApiError(409, 'This listing is not available for booking right now.');
   }
 
   const start = parseDateOnly(startDate);
   const end = parseDateOnly(endDate);
-  if (!start || !end) throw new ApiError(400, 'اختار تواريخ كراء صحيحة.');
+  if (!start || !end) throw new ApiError(400, 'Please select valid booking dates.');
   if (end < start) {
-    throw new ApiError(400, 'تاريخ الرجوع لازم يكون نفس نهار الاستلام ولا بعد.');
+    throw new ApiError(400, 'Return date must be the same day or after the pickup date.');
   }
   if (start < startOfTodayUTC()) {
-    throw new ApiError(400, 'تاريخ بداية الكراء ما ينجمش يكون فات.');
+    throw new ApiError(400, 'Booking start date cannot be in the past.');
   }
 
   const availableFrom = new Date(listing.availability.from);
   const availableTo = new Date(listing.availability.to);
   if (start < availableFrom || end > availableTo) {
-    throw new ApiError(409, 'التواريخ هذه برّا مدة التوفر متاع صاحب الحاجة.');
+    throw new ApiError(409, 'Selected dates are outside the availability range of the listing.');
   }
 
   const blocked = (listing.blockedRanges || []).some((range) =>
     rangesOverlap(start, end, new Date(range.startDate), new Date(range.endDate))
   );
   if (blocked) {
-    throw new ApiError(409, 'صاحب الحاجة سدّ التواريخ هذه. جرّب فترة أخرى.');
+    throw new ApiError(409, 'The listing owner has blocked these dates. Please try another period.');
   }
 
   const conflict = await Booking.findOne({
@@ -136,7 +136,7 @@ export const createBooking = asyncHandler(async (req, res) => {
     endDate: { $gte: start },
   }).lean();
   if (conflict) {
-    throw new ApiError(409, 'الحاجة هذه مكرّاة للتواريخ هذه. جرّب فترة أخرى.');
+    throw new ApiError(409, 'This listing is already booked for the selected dates. Please try another period.');
   }
 
   const duplicate = await Booking.exists({
@@ -147,7 +147,7 @@ export const createBooking = asyncHandler(async (req, res) => {
     endDate: { $gte: start },
   });
   if (duplicate) {
-    throw new ApiError(409, 'عندك طلب في الانتظار للتواريخ هذه للتوّ.');
+    throw new ApiError(409, 'You have a pending booking request for the selected dates.');
   }
 
   const days = daysInclusive(start, end);
@@ -166,8 +166,8 @@ export const createBooking = asyncHandler(async (req, res) => {
   await createNotification({
     userId: listing.ownerId,
     type: 'booking',
-    title: 'طلب كراء جديد',
-    body: `${req.user.name} يحب يكرّي «${listing.title}» من ${startDate} إلى ${endDate}.`,
+    title: 'New Booking Request',
+    body: `${req.user.name} wants to book "${listing.title}" from ${startDate} to ${endDate}.`,
     link: '/dashboard?tab=incoming',
   });
 
@@ -213,24 +213,24 @@ export const listMyBookings = asyncHandler(async (req, res) => {
 
 export const acceptBooking = asyncHandler(async (req, res) => {
   const { id } = req.params;
-  if (!mongoose.isValidObjectId(id)) throw new ApiError(404, 'طلب الكراء هذا ما لقيناهش.');
+  if (!mongoose.isValidObjectId(id)) throw new ApiError(404, 'Booking request not found.');
 
   const initial = await Booking.findById(id).lean();
-  if (!initial) throw new ApiError(404, 'طلب الكراء هذا ما لقيناهش.');
+  if (!initial) throw new ApiError(404, 'Booking request not found.');
   if (!initial.ownerId.equals(req.user._id)) {
-    throw new ApiError(403, 'غير صاحب الحاجة ينجم يردّ على الطلب هذا.');
+    throw new ApiError(403, 'Only the listing owner can respond to this request.');
   }
 
   let rejected = [];
 
   await withLock(`listing:${initial.listingId}`, async () => {
     const booking = await Booking.findById(id);
-    if (!booking) throw new ApiError(404, 'طلب الكراء هذا ما لقيناهش.');
+    if (!booking) throw new ApiError(404, 'Booking request not found.');
     if (!booking.ownerId.equals(req.user._id)) {
-      throw new ApiError(403, 'غير صاحب الحاجة ينجم يردّ على الطلب هذا.');
+      throw new ApiError(403, 'Only the listing owner can respond to this request.');
     }
     if (booking.status !== 'pending') {
-      throw new ApiError(409, 'الطلب هذا تعالج للتوّ.');
+      throw new ApiError(409, 'This request has already been processed.');
     }
 
     const listing = await Listing.findById(booking.listingId).select(
@@ -249,7 +249,7 @@ export const acceptBooking = asyncHandler(async (req, res) => {
     if (conflict) {
       throw new ApiError(
         409,
-        'فمّا كراء آخر مقبول في نفس التواريخ. ارفض الطلب هذا بدلها.'
+        'There is another accepted booking for the same dates. Please reject this request instead.'
       );
     }
 
@@ -269,7 +269,7 @@ export const acceptBooking = asyncHandler(async (req, res) => {
 );
 
 if (transition.modifiedCount !== 1) {
-  throw new ApiError(409, 'الطلب هذا تعالج للتوّ.');
+  throw new ApiError(409, 'This request has already been processed.');
 }
 
     if (rejected.length) {
@@ -281,22 +281,22 @@ if (transition.modifiedCount !== 1) {
   });
 
   const listing = await Listing.findById(initial.listingId).select('title').lean();
-  const title = listing?.title || 'الكراء متاعك';
-  const dateRange = `من ${shortDate(initial.startDate)} إلى ${shortDate(initial.endDate)}`;
+  const title = listing?.title || 'Your Booking';
+  const dateRange = `from ${shortDate(initial.startDate)} to ${shortDate(initial.endDate)}`;
 
   await createNotifications([
     {
       userId: initial.renterId,
       type: 'booking',
-      title: 'الكراء متاعك تقبل',
-      body: `«${title}» تأكّد ${dateRange}. كلّم صاحب الحاجة باش ترتّبو التسليم.`,
+      title: 'Your Booking is Accepted',
+      body: `The listing "${title}" is booked ${dateRange}. Please contact the owner to arrange the handover.`,
       link: '/dashboard?tab=active',
     },
     ...rejected.map((row) => ({
       userId: row.renterId,
       type: 'booking',
-      title: 'طلب ترفض',
-      body: `«${title}» تكرّى من حد آخر في نفس التواريخ.`,
+      title: 'Booking Request Rejected',
+      body: `The listing "${title}" is booked by someone else for the same dates.`,
       link: '/dashboard?tab=requests',
     })),
   ]);
@@ -306,15 +306,15 @@ if (transition.modifiedCount !== 1) {
 
 export const rejectBooking = asyncHandler(async (req, res) => {
   const { id } = req.params;
-  if (!mongoose.isValidObjectId(id)) throw new ApiError(404, 'طلب الكراء هذا ما لقيناهش.');
+  if (!mongoose.isValidObjectId(id)) throw new ApiError(404, 'Booking request not found.');
 
   const booking = await Booking.findById(id).populate('listingId', 'title');
-  if (!booking) throw new ApiError(404, 'طلب الكراء هذا ما لقيناهش.');
+  if (!booking) throw new ApiError(404, 'Booking request not found.');
   if (!booking.ownerId.equals(req.user._id)) {
-    throw new ApiError(403, 'غير صاحب الحاجة ينجم يردّ على الطلب هذا.');
+    throw new ApiError(403, 'Only the listing owner can respond to this request.');
   }
   if (booking.status !== 'pending') {
-    throw new ApiError(409, 'الطلب هذا تعالج للتوّ.');
+    throw new ApiError(409, 'This request has already been processed.');
   }
 
   booking.status = 'rejected';
@@ -323,8 +323,8 @@ export const rejectBooking = asyncHandler(async (req, res) => {
   await createNotification({
     userId: booking.renterId,
     type: 'booking',
-    title: 'طلبك ترفض',
-    body: `صاحب الحاجة رفض «${booking.listingId?.title || 'الكراء هذا'}» للتواريخ اللي طلبتها.`,
+    title: 'Your Booking Request is Rejected',
+    body: `The owner rejected your booking request for "${booking.listingId?.title || 'this listing'}".`,
     link: '/dashboard?tab=requests',
   });
 
@@ -333,18 +333,18 @@ export const rejectBooking = asyncHandler(async (req, res) => {
 
 export const cancelBooking = asyncHandler(async (req, res) => {
   const { id } = req.params;
-  if (!mongoose.isValidObjectId(id)) throw new ApiError(404, 'طلب الكراء هذا ما لقيناهش.');
+  if (!mongoose.isValidObjectId(id)) throw new ApiError(404, 'Booking request not found.');
 
   const booking = await Booking.findById(id).populate('listingId', 'title');
-  if (!booking) throw new ApiError(404, 'طلب الكراء هذا ما لقيناهش.');
+  if (!booking) throw new ApiError(404, 'Booking request not found.');
 
   const isRenter = booking.renterId.equals(req.user._id);
   const isOwner = booking.ownerId.equals(req.user._id);
   if (!isRenter && !isOwner) {
-    throw new ApiError(403, 'ما تنجمش تلغي الكراء هذا.');
+    throw new ApiError(403, 'You are not a participant in this booking.');
   }
   if (!['pending', 'accepted'].includes(booking.status)) {
-    throw new ApiError(409, 'الكراء هذا تعالج للتوّ.');
+    throw new ApiError(409, 'This booking request has already been processed.');
   }
 
   booking.status = 'cancelled';
@@ -353,8 +353,8 @@ export const cancelBooking = asyncHandler(async (req, res) => {
   await createNotification({
     userId: isRenter ? booking.ownerId : booking.renterId,
     type: 'booking',
-    title: isRenter ? 'طلب كراء تنسحب' : 'صاحب الحاجة لغى كراء',
-    body: `«${booking.listingId?.title || 'كراء'}» (${shortDate(booking.startDate)} — ${shortDate(booking.endDate)}) تلغى.`,
+    title: isRenter ? 'Booking Request Withdrawn' : 'Booking Cancelled',
+    body: `The booking for "${booking.listingId?.title || 'this listing'}" (${shortDate(booking.startDate)} — ${shortDate(booking.endDate)}) has been cancelled.`,
     link: isRenter ? '/dashboard?tab=incoming' : '/dashboard?tab=requests',
   });
 
@@ -363,24 +363,24 @@ export const cancelBooking = asyncHandler(async (req, res) => {
 
 export const toggleHandoverItem = asyncHandler(async (req, res) => {
   const { id } = req.params;
-  if (!mongoose.isValidObjectId(id)) throw new ApiError(404, 'طلب الكراء هذا ما لقيناهش.');
+  if (!mongoose.isValidObjectId(id)) throw new ApiError(404, 'Booking request not found.');
 
   const booking = await Booking.findById(id);
-  if (!booking) throw new ApiError(404, 'طلب الكراء هذا ما لقيناهش.');
+  if (!booking) throw new ApiError(404, 'Booking request not found.');
 
   const isOwner = booking.ownerId.equals(req.user._id);
   const isRenter = booking.renterId.equals(req.user._id);
   if (!isOwner && !isRenter) {
-    throw new ApiError(403, 'انت ماشي طرف في الكراء هذا.');
+    throw new ApiError(403, 'You are not a participant in this booking.');
   }
   if (!['accepted', 'completed'].includes(booking.status)) {
-    throw new ApiError(409, 'لائحة التسليم تتحلّ كي يتقبل الكراء.');
+    throw new ApiError(409, 'The handover checklist can only be modified for accepted bookings.');
   }
 
   const role = isOwner ? 'owner' : 'renter';
   const item = String(req.body.item || '');
   const allowed = HANDOVER_CHECKLISTS[role].some((entry) => entry.key === item);
-  if (!allowed) throw new ApiError(400, 'العنصر هذا في اللائحة ما صحيحش.');
+  if (!allowed) throw new ApiError(400, 'Invalid handover item.');
 
   if (!booking.handover) booking.handover = {};
   if (!(booking.handover[role] instanceof Map)) {
@@ -398,15 +398,15 @@ export const toggleHandoverItem = asyncHandler(async (req, res) => {
 
 export const completeBooking = asyncHandler(async (req, res) => {
   const { id } = req.params;
-  if (!mongoose.isValidObjectId(id)) throw new ApiError(404, 'طلب الكراء هذا ما لقيناهش.');
+  if (!mongoose.isValidObjectId(id)) throw new ApiError(404, 'Booking request not found.');
 
   const booking = await Booking.findById(id).populate('listingId', 'title');
-  if (!booking) throw new ApiError(404, 'طلب الكراء هذا ما لقيناهش.');
+  if (!booking) throw new ApiError(404, 'Booking request not found.');
   if (!booking.ownerId.equals(req.user._id)) {
-    throw new ApiError(403, 'غير صاحب الحاجة ينجم يعلّم الكراء كمكمّل.');
+    throw new ApiError(403, 'Only the listing owner can mark the booking as complete.');
   }
   if (booking.status !== 'accepted') {
-    throw new ApiError(409, 'غير الكراءات المقبولة تنجم تتعلّم كمكمّلة.');
+    throw new ApiError(409, 'Only accepted bookings can be marked as complete.');
   }
 
   booking.status = 'completed';
@@ -415,8 +415,8 @@ export const completeBooking = asyncHandler(async (req, res) => {
   await createNotification({
     userId: booking.renterId,
     type: 'booking',
-    title: 'الكراء كمّل',
-    body: `«${booking.listingId?.title || 'الكراء متاعك'}» تعلّم كمكمّل. خلّي تقييم لصاحب الحاجة.`,
+    title: 'Booking Completed',
+    body: `The booking for "${booking.listingId?.title || 'your listing'}" has been marked as complete. Please leave a review for the host.`,
     link: '/dashboard?tab=requests',
   });
 
