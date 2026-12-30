@@ -6,7 +6,7 @@ import {
   REPORT_TARGET_TYPES,
   findCountry,
 } from '../constants.js';
-
+import { parseDateOnly } from '../utils/dates.js';
 // Keep fallback validation messages in Derja even when a field is missing or
 // malformed before a schema-specific message applies.
 z.config({
@@ -30,8 +30,12 @@ z.config({
 
 const dateOnly = z
   .string()
-  .regex(/^\d{4}-\d{2}-\d{2}$/, 'استعمل صيغة YYYY-MM-DD للتواريخ.');
-
+  .regex(/^\d{4}-\d{2}-\d{2}$/, 'استعمل صيغة YYYY-MM-DD للتواريخ.')
+  .refine(
+    (value) => parseDateOnly(value) !== null,
+    'تاريخ الرزنامة هذا ما صحيحش.'
+  );
+  
 const countryCode = z
   .string()
   .trim()

@@ -1,16 +1,17 @@
 import { Router } from 'express';
 import { Listing } from '../models/index.js';
 import { env } from '../config/env.js';
-import { PUBLIC_LISTING_FILTER } from '../constants.js';
+import { CATEGORIES, PUBLIC_LISTING_FILTER } from '../constants.js';
 import { GUIDE_META } from '../utils/guideMeta.js';
 
 const router = Router();
+
+const CONTENT_UPDATED = '2026-12-20';
 
 const STATIC_PATHS = [
   ['/', '1.0', 'weekly'],
   ['/explore', '0.9', 'daily'],
   ['/guides', '0.6', 'monthly'],
-  ...GUIDE_META.map((guide) => [`/guides/${guide.slug}`, '0.5', 'monthly']),
   ['/about', '0.5', 'monthly'],
   ['/safety', '0.5', 'monthly'],
   ['/help', '0.5', 'monthly'],
@@ -71,7 +72,19 @@ router.get('/sitemap.xml', async (req, res) => {
       loc: `${env.appUrl}${path}`,
       changefreq,
       priority,
-      lastmod: new Date().toISOString().slice(0, 10),
+      lastmod: CONTENT_UPDATED,
+    })),
+    ...CATEGORIES.map((category) => ({
+      loc: `${env.appUrl}/explore?category=${encodeURIComponent(category)}`,
+      changefreq: 'weekly',
+      priority: '0.7',
+      lastmod: CONTENT_UPDATED,
+    })),
+    ...GUIDE_META.map((guide) => ({
+      loc: `${env.appUrl}/guides/${guide.slug}`,
+      changefreq: 'monthly',
+      priority: '0.6',
+      lastmod: guide.updated || CONTENT_UPDATED,
     })),
     ...listings.map((listing) => ({
       loc: `${env.appUrl}/item/${listing._id}`,

@@ -10,6 +10,7 @@ import {
   isValidCurrency,
 } from '../constants.js';
 import { ApiError } from '../utils/ApiError.js';
+import { withLock } from '../utils/lock.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 import { findAvailableCategory } from '../utils/categories.js';
 import { daysInclusive, parseDateOnly, startOfTodayUTC } from '../utils/dates.js';
@@ -177,7 +178,7 @@ async function attachMapCoordinates(items) {
         ],
       },
       { $set: { 'location.coordinates': { lat: coordinates.lat, lng: coordinates.lng } } }
-    ).catch(() => {});
+    ).catch(() => { });
   }
 }
 
@@ -377,9 +378,9 @@ export const listListings = asyncHandler(async (req, res) => {
     displayCurrency,
     dates: fromDate
       ? {
-          from: fromDate.toISOString().slice(0, 10),
-          to: toDate.toISOString().slice(0, 10),
-        }
+        from: fromDate.toISOString().slice(0, 10),
+        to: toDate.toISOString().slice(0, 10),
+      }
       : null,
   });
 });
@@ -510,11 +511,7 @@ export const updateListing = asyncHandler(async (req, res) => {
   const { id } = req.params;
   if (!mongoose.isValidObjectId(id)) throw new ApiError(404, 'الإعلان هذا ما لقيناهش.');
 
-  const listing = await Listing.findById(id);
-  if (!listing) throw new ApiError(404, 'الإعلان هذا ما لقيناهش.');
-  if (!listing.ownerId.equals(req.user._id) && req.user.role !== 'admin') {
-    throw new ApiError(403, 'تنجم تعدّل غير إعلاناتك.');
-  }
+
 
   const data = req.body;
   const patch = {};
@@ -536,46 +533,72 @@ export const updateListing = asyncHandler(async (req, res) => {
   if (data.location !== undefined) patch.location = await resolveLocation(data.location);
 
   if (data.availability !== undefined) {
-    const availability = parseAvailability(data.availability);
-    const conflicting = await Booking.exists({
-      listingId: listing._id,
-      status: 'accepted',
-      $or: [{ startDate: { $lt: availability.from } }, { endDate: { $gt: availability.to } }],
-    });
-    if (conflicting) {
-      throw new ApiError(409, 'عندك كراءات مقبولة برّا مدة التوفر هذه.');
-    }
-    patch.availability = availability;
+    patch.availability = parseAvailability(data.availability);
   }
 
-  if (!Object.keys(patch).length) throw new ApiError(400, 'ما فمّاش تبديلات باش تتحفظ.');
+  if (!Object.keys(patch).length) {
+    throw new ApiError(400, 'ما فمّاش تبديلات باش تتحفظ.');
+  }
 
-  listing.set(patch);
-  await listing.save();
+  let updatedListing;
+
+  await withLock(`listing:${id}`, async () => {
+    const current = await Listing.findById(id);
+    if (!current) throw new ApiError(404, 'الإعلان هذا ما لقيناهش.');
+
+    if (!current.ownerId.equals(req.user._id) && req.user.role !== 'admin') {
+      throw new ApiError(403, 'تنجم تعدّل غير إعلاناتك.');
+    }
+
+    if (patch.availability !== undefined) {
+      const conflicting = await Booking.exists({
+        listingId: current._id,
+        status: 'accepted',
+        $or: [
+          { startDate: { $lt: patch.availability.from } },
+          { endDate: { $gt: patch.availability.to } },
+        ],
+      });
+
+      if (conflicting) {
+        throw new ApiError(409, 'عندك كراءات مقبولة برّا مدة التوفر هذه.');
+      }
+    }
+
+    current.set(patch);
+    await current.save();
+    updatedListing = current;
+  });
 
   res.json({
     listing: serializeListing(
-      { ...listing.toObject(), owner: req.user },
+      { ...updatedListing.toObject(), owner: req.user },
       { includePrivate: true }
     ),
   });
+
 });
 
 export const setBlockedDates = asyncHandler(async (req, res) => {
   const { id } = req.params;
   if (!mongoose.isValidObjectId(id)) throw new ApiError(404, 'الإعلان هذا ما لقيناهش.');
 
-  const listing = await Listing.findById(id);
-  if (!listing) throw new ApiError(404, 'الإعلان هذا ما لقيناهش.');
-  if (!listing.ownerId.equals(req.user._id)) {
-    throw new ApiError(403, 'تنجم تدبّر تواريخ إعلاناتك برك.');
-  }
-
   const ranges = parseBlockedRanges(req.body.ranges);
 
-  const acceptedConflicts = ranges.length
-    ? await Booking.find({
-        listingId: listing._id,
+  let updatedListing;
+  let pendingOverlaps = [];
+
+  await withLock(`listing:${id}`, async () => {
+    const current = await Listing.findById(id);
+    if (!current) throw new ApiError(404, 'الإعلان هذا ما لقيناهش.');
+
+    if (!current.ownerId.equals(req.user._id)) {
+      throw new ApiError(403, 'تنجم تدبّر تواريخ إعلاناتك برك.');
+    }
+
+    const acceptedConflicts = ranges.length
+      ? await Booking.find({
+        listingId: current._id,
         status: 'accepted',
         $or: ranges.map((range) => ({
           startDate: { $lte: range.endDate },
@@ -584,18 +607,18 @@ export const setBlockedDates = asyncHandler(async (req, res) => {
       })
         .select('startDate endDate')
         .lean()
-    : [];
+      : [];
 
-  if (acceptedConflicts.length) {
-    throw new ApiError(
-      409,
-      'التواريخ هذه تتعارض مع كراء مقبول. الغيه ولا كمّلو قبل ما تسدّ التواريخ.'
-    );
-  }
+    if (acceptedConflicts.length) {
+      throw new ApiError(
+        409,
+        'التواريخ هذه تتعارض مع كراء مقبول. الغيه ولا كمّلو قبل ما تسدّ التواريخ.'
+      );
+    }
 
-  const pendingOverlaps = ranges.length
-    ? await Booking.find({
-        listingId: listing._id,
+    pendingOverlaps = ranges.length
+      ? await Booking.find({
+        listingId: current._id,
         status: 'pending',
         $or: ranges.map((range) => ({
           startDate: { $lte: range.endDate },
@@ -604,21 +627,30 @@ export const setBlockedDates = asyncHandler(async (req, res) => {
       })
         .select('renterId startDate endDate listingId')
         .lean()
-    : [];
+      : [];
 
-  listing.blockedRanges = ranges;
-  await listing.save();
+    current.blockedRanges = ranges;
+    await current.save();
+
+    if (pendingOverlaps.length) {
+      const ids = pendingOverlaps.map((booking) => booking._id);
+      await Booking.updateMany(
+        { _id: { $in: ids } },
+        { $set: { status: 'rejected' } }
+      );
+    }
+
+    updatedListing = current;
+  });
 
   if (pendingOverlaps.length) {
-    const ids = pendingOverlaps.map((booking) => booking._id);
-    await Booking.updateMany({ _id: { $in: ids } }, { $set: { status: 'rejected' } });
     await Promise.all(
       pendingOverlaps.map((booking) =>
         createNotification({
           userId: booking.renterId,
           type: 'booking',
           title: 'طلب ترفض',
-          body: `«${listing.title}» ما عادش متوفر للتواريخ اللي طلبتها.`,
+          body: `«${updatedListing.title}» ما عادش متوفر للتواريخ اللي طلبتها.`,
           link: '/dashboard?tab=requests',
         })
       )
@@ -627,29 +659,36 @@ export const setBlockedDates = asyncHandler(async (req, res) => {
 
   res.json({
     listing: serializeListing(
-      { ...listing.toObject(), owner: req.user },
+      { ...updatedListing.toObject(), owner: req.user },
       { includePrivate: true }
     ),
     rejectedRequests: pendingOverlaps.length,
   });
 });
 
+
 export const setListingStatus = asyncHandler(async (req, res) => {
   const { id } = req.params;
   if (!mongoose.isValidObjectId(id)) throw new ApiError(404, 'الإعلان هذا ما لقيناهش.');
 
-  const listing = await Listing.findById(id);
-  if (!listing) throw new ApiError(404, 'الإعلان هذا ما لقيناهش.');
-  if (!listing.ownerId.equals(req.user._id)) {
-    throw new ApiError(403, 'تنجم تبدّل حالة إعلاناتك برك.');
-  }
+  let updatedListing;
 
-  listing.status = req.body.status;
-  await listing.save();
+  await withLock(`listing:${id}`, async () => {
+    const current = await Listing.findById(id);
+    if (!current) throw new ApiError(404, 'الإعلان هذا ما لقيناهش.');
+
+    if (!current.ownerId.equals(req.user._id)) {
+      throw new ApiError(403, 'تنجم تبدّل حالة إعلاناتك برك.');
+    }
+
+    current.status = req.body.status;
+    await current.save();
+    updatedListing = current;
+  });
 
   res.json({
     listing: serializeListing(
-      { ...listing.toObject(), owner: req.user },
+      { ...updatedListing.toObject(), owner: req.user },
       { includePrivate: true }
     ),
   });

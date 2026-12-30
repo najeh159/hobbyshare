@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-export default function ImageWithFallback({ src, alt, className = '', ...props }) {
+export default function ImageWithFallback({ src, alt, className = '', loading = 'lazy', ...props }) {
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
@@ -11,7 +11,8 @@ export default function ImageWithFallback({ src, alt, className = '', ...props }
     <img
       src={failed || !src ? '/placeholder.svg' : src}
       alt={alt}
-      loading="lazy"
+      loading={loading}
+      decoding="async"
       onError={() => setFailed(true)}
       className={className}
       {...props}

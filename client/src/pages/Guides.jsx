@@ -2,10 +2,45 @@ import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, BookOpen, CalendarDays, Clock } from 'lucide-react';
 import { buttonClass } from '../components/ui/Button.jsx';
 import EmptyState from '../components/ui/EmptyState.jsx';
-import { useSeo } from '../lib/seo.js';
+import AdSlot from '../components/ads/AdSlot.jsx';
+import { guideJsonLd, useSeo } from '../lib/seo.js';
 import { formatDate } from '../lib/dates.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { GUIDES, findGuide } from '../content/guides.js';
+
+function guidesIndexJsonLd() {
+  const origin = window.location.origin;
+  const url = `${origin}/guides`;
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'CollectionPage',
+        name: 'أدلة الكراء · HobbyShare',
+        description: 'أدلة عملية للكراء، المشاركة والعناية بحوايج الهواية.',
+        url,
+        inLanguage: 'ar',
+        isPartOf: { '@type': 'WebSite', name: 'HobbyShare', url: origin },
+      },
+      {
+        '@type': 'ItemList',
+        itemListElement: GUIDES.map((item, index) => ({
+          '@type': 'ListItem',
+          position: index + 1,
+          name: item.title,
+          url: `${origin}/guides/${item.slug}`,
+        })),
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'الرئيسية', item: origin },
+          { '@type': 'ListItem', position: 2, name: 'أدلة الكراء', item: url },
+        ],
+      },
+    ],
+  };
+}
 
 export default function Guides() {
   const { slug } = useParams();
@@ -13,26 +48,16 @@ export default function Guides() {
   const guide = slug ? findGuide(slug) : null;
 
   useSeo({
-    title: guide ? `${guide.title} · HobbyShare` : 'أدلّة · HobbyShare',
+    title: guide ? `${guide.title} · HobbyShare` : 'أدلة الكراء · HobbyShare',
     description: guide
       ? guide.description
-      : 'أدلّة عملية للكراء، المشاركة والعناية بحوايج الهوايات.',
+      : 'أدلة عملية للكراء، المشاركة والعناية بحوايج الهواية.',
     type: guide ? 'article' : 'website',
     url: guide
       ? `${window.location.origin}/guides/${guide.slug}`
       : `${window.location.origin}/guides`,
-    jsonLd: guide
-      ? {
-          '@context': 'https://schema.org',
-          '@type': 'Article',
-          headline: guide.title,
-          description: guide.description,
-          dateModified: guide.updated,
-          author: { '@type': 'Organization', name: 'HobbyShare' },
-          publisher: { '@type': 'Organization', name: 'HobbyShare' },
-          mainEntityOfPage: `${window.location.origin}/guides/${guide.slug}`,
-        }
-      : null,
+    jsonLd: guide ? guideJsonLd(guide) : guidesIndexJsonLd(),
+    noindex: Boolean(slug && !guide),
   });
 
   if (slug && !guide) {
@@ -105,6 +130,8 @@ export default function Guides() {
             </section>
           ))}
         </div>
+
+        <AdSlot className="mx-auto mt-10 max-w-3xl" />
 
         <div className="mx-auto mt-10 max-w-3xl rounded-3xl border border-line bg-lime-soft/60 p-6 sm:flex sm:items-center sm:justify-between sm:gap-6">
           <div>
@@ -183,6 +210,8 @@ export default function Guides() {
           </Link>
         ))}
       </div>
+
+      <AdSlot className="mt-10" />
     </div>
   );
 }

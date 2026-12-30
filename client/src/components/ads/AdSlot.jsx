@@ -4,7 +4,7 @@ import { ADSENSE_CLIENT, ADSENSE_SLOT, adsConfigured, loadAdSense } from '../../
 const pushedElements = new WeakSet();
 
 /**
- * A single responsive AdSense unit. Units are only requested for visitors in
+ * A responsive AdSense unit. Units are only requested for visitors in
  * Tunisia; the server withholds the AdSense library and this component renders
  * nothing for everyone else.
  */

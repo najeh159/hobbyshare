@@ -48,6 +48,7 @@ export function buildQuery(params) {
 export const api = {
   get: (path, options) => request(path, options),
   post: (path, body) => jsonRequest('POST', path, body),
+  put: (path, body) => jsonRequest('PUT', path, body),
   patch: (path, body) => jsonRequest('PATCH', path, body),
   delete: (path) => request(path, { method: 'DELETE' }),
   upload: async (files) => {

@@ -1,6 +1,8 @@
 # HobbyShare
 
-A European peer-to-peer marketplace for renting hobby equipment. HobbyShare is a full-stack app built with **React + Vite**, **Express** and **MongoDB**. Owners list gear, renters request dates, and owners accept or decline every request. Saved gear, private rental messages, in-app and email notifications, and a trust & safety console are included.
+A Tunisia-only peer-to-peer marketplace for renting hobby equipment, starting in Djerba (Médenine governorate). HobbyShare is a full-stack app built with **React + Vite**, **Express** and **MongoDB**. Owners list gear, renters request dates, and owners accept or decline every request. The public interface is written in Tunisian Derja, prices are in Tunisian dinars (TND), and rentals are agreed and paid in cash directly between members. Saved gear, private rental messages, in-app and email notifications, and a trust & safety console are included.
+
+HobbyShare is an independent project — not a registered company, and not a payment processor or escrow service. No online payments or deposits are taken; members agree payment and handover directly.
 
 > **Your next hobby starts here.**
 
@@ -9,28 +11,29 @@ A European peer-to-peer marketplace for renting hobby equipment. HobbyShare is a
 ## Features
 
 - **Discovery** — landing page with search, categories, featured and recent listings, how-it-works, benefits and clear trust signals.
-- **Explore** — full-text search, category, country, city, daily-price and available-date filters, sorting by newest or price, currency conversion, pagination and a **map view** with OpenStreetMap markers. A “This weekend” shortcut and date-aware results only show gear that is free for the whole window.
-- **Listing detail** — photo gallery, owner profile and rating, condition, availability window, blocked-date calendar, date picker, automatic inclusive-day total, view/save counts, reporting and similar items.
-- **Map search** — an interactive OpenStreetMap view on Explore. Listings are geocoded from their city, coordinates are stored on the listing, and markers link straight to the item. Leaflet is lazy-loaded only when the map is opened.
+- **Explore** — full-text search, category, city, daily-price and available-date filters, sorting by newest or price, pagination and a **map view** with OpenStreetMap markers. A “This weekend” shortcut and date-aware results only show gear that is free for the whole window.
+- **Listing detail** — photo gallery, owner profile and rating, condition, availability window, blocked-date calendar, date picker, automatic inclusive-day total in TND, view/save counts, reporting and similar items.
+- **Map search** — an interactive OpenStreetMap view on Explore, centred on Djerba. Listings are geocoded from their city, coordinates are stored on the listing, and markers link straight to the item. Leaflet is lazy-loaded only when the map is opened.
 - **Accounts and security** — email verification with hashed, expiring tokens, a verified-email badge on profiles and listings, password reset by email, and automatic sign-out of old sessions after a password change.
 - **SEO** — dynamic `sitemap.xml`, `robots.txt`, per-page titles/descriptions, canonical URLs, Open Graph/Twitter cards, Product and Breadcrumb JSON-LD, and server-injected metadata for listing pages so search engines and chat previews see real content.
-- **Categories** — 14 built-in categories across sport, music, outdoors, making and family life. Owners can request a missing category from the listing form, and admins approve or decline it from the console with an email update.
+- **Categories** — 13 built-in categories across sport, music, outdoors, making and family life. Category values stay in English in MongoDB and query strings; the Derja labels and blurbs are selected client-side. Owners can request a missing category from the listing form, and admins approve or decline it from the console with an email update.
 - **Rental workflow** — pending → accepted / rejected / cancelled → completed. Owners approve requests, overlapping pending requests are automatically declined, and accepted dates are blocked for everyone else. Accepted rentals show a shared pick-up/return **handover checklist**, a plain-language cancellation policy and a one-click **calendar export** (`.ics`).
 - **Saved gear** — heart any listing, compare it later in the dashboard, and see how many members saved each item.
 - **Private messaging** — one thread per rental, available to the renter and owner, with unread counts and in-app notifications. No phone numbers required.
 - **Notifications** — a live bell and dedicated inbox for requests, messages, reviews, moderation and reports, mirrored by transactional email. Optional **browser push** (free web push, no account needed) delivers the same alerts when HobbyShare is not open. The default console transport keeps a local outbox in the admin console; real delivery works through the free Gmail API as your own address, or through Mailjet/Brevo/Resend, and every member can opt out in profile settings.
 - **Pick-up and return reminders** — a lightweight scheduler alerts both sides the day before a rental starts and the day before it is due back. It runs while the API is awake and stores a per-booking flag, so a reminder is never sent twice.
 - **PWA** — installable on desktop and mobile from the browser, with an app manifest, offline shell for static assets and the push service worker. No store listing or native app required.
-- **Guides** — five editorial guides on handovers, camera gear, first camping trips, guitar rentals and how the platform works, published as real pages with metadata and sitemap entries.
+- **Guides** — nine editorial guides in Tunisian Derja covering handovers, camera gear, first camping trips, guitar rentals, a beach day, party/event gear, buying vs renting, Djerba camera rental and how HobbyShare works, published as real pages with metadata and sitemap entries.
 - **Owner controls** — pause and reactivate listings, block specific date ranges for trips or repairs, and see views and saves per listing.
 - **Dashboards** — manage listings, saved gear, messages, incoming requests, outgoing requests, active rentals, history, reviews and profile settings.
 - **Listing management** — create and edit listings with validated fields and up to six uploaded photos, previews and deletion protection while rentals are active. Photos go to Cloudinary when configured, with a local-disk fallback for development.
-- **Profiles** — public member profile with listings, reviews, rating, completed-rental count and a computed response-time badge; avatar upload and editable bio, location, phone and preferred currency.
+- **Profiles** — public member profile with listings, reviews, rating, completed-rental count and a computed response-time badge; avatar upload plus editable bio, location and phone.
 - **Reviews** — two-way reviews after a completed rental: the renter reviews the owner and the owner reviews the renter, one review per side. The response-time badge is computed only from real reply timestamps and needs at least two samples before it appears.
 - **Trust & safety** — report listings, profiles and reviews; admins review a queue, hide or restore listings and remove reviews from a dedicated console that also shows the transactional email outbox.
-- **European by design** — 27 supported countries, EUR / GBP / CHF / SEK / NOK / DKK / PLN / CZK / HUF / RON display currencies, indicative FX conversion, international phone normalisation.
+- **Tunisia-only by design** — one supported market (Tunisia), one currency (TND / دينار تونسي), Tunisian locations and `+216` phone validation, and Derja public copy. Legacy listings from other countries or currencies are hidden from public search, pages and sitemaps (and return 404 publicly).
+- **Legal pages** — `/terms`, `/privacy` and `/cookies` in French, describing the cash-only, Tunisia-only model and Tunisia-only advertising.
 - **Auth and hardening** — bcrypt password hashing, JWT in an `httpOnly` `SameSite=Lax` cookie, protected routes, login/register limits, write rate limiting and an origin check on mutations.
-- **Presentation** — responsive Tailwind layout, loading skeletons, empty states, error states, toasts, dialogs and accessible controls.
+- **Presentation** — responsive Tailwind layout in RTL, loading skeletons, empty states, error states, toasts, dialogs and accessible controls.
 
 ---
 
@@ -95,7 +98,7 @@ JWT_EXPIRES_IN=7d
 CLIENT_ORIGIN=http://localhost:5173
 UPLOAD_DIR=uploads
 EMAIL_TRANSPORT=console
-EMAIL_FROM=HobbyShare <notifications@hobbyshare.eu>
+EMAIL_FROM=HobbyShare <notifications@example.com>
 APP_URL=http://localhost:5173
 # Optional: Cloudinary keeps uploads across restarts. Omit for local disk.
 # CLOUDINARY_CLOUD_NAME=
@@ -106,7 +109,11 @@ APP_URL=http://localhost:5173
 # If both keys are empty, push is disabled and the app falls back to in-app + email.
 # VAPID_PUBLIC_KEY=
 # VAPID_PRIVATE_KEY=
-VAPID_SUBJECT=mailto:hello@hobbyshare.eu
+VAPID_SUBJECT=mailto:you@example.com
+# Optional: Google AdSense (Tunisia-only serving).
+# ADSENSE_CLIENT=
+# VITE_ADSENSE_SLOT=
+ADS_COUNTRIES=TN
 REMINDERS_ENABLED=true
 ```
 
@@ -118,23 +125,13 @@ Use a long random `JWT_SECRET` outside local development. For Atlas, replace `MO
 MONGODB_URI=mongodb+srv://user:password@cluster.example.mongodb.net/hobbyshare
 ```
 
-### 4. Seed demo data
+### 4. Catalogue data (no seeding in production)
 
-```bash
-npm run seed
-```
+> **Do not run `npm run seed` against the hosted database** — it drops every collection. The bundled seed still contains the pre-Tunisia sample catalogue and is not maintained for the Tunisia-only build (country and currency validation now accepts only Tunisia/TND). Use it only in a throwaway local database, or better, replace it with Djerba/TND fixtures if you need a local demo.
 
-This drops the `hobbyshare` database and recreates it with:
+For the real catalogue, never seed. Use the bulk importer with your own photos and descriptions: see [docs/ADDING-LISTINGS.md](docs/ADDING-LISTINGS.md). It validates photos and required fields first, uploads to Cloudinary (or refuses to continue when production would store them on ephemeral disk), and can update the owner profile in the same run.
 
-- 13 users across Europe, including an admin account
-- 28 listings in 7 categories, with view counts and blocked dates
-- 30 bookings covering every status
-- 14 reviews
-- 5 saved listings, rental message threads, notifications, a small email outbox, two category requests and one open report
-
-Only run it against a development database — it is destructive.
-
-To add real inventory to a live database, do **not** seed. Use the bulk importer with your own photos and descriptions: see [docs/ADDING-LISTINGS.md](docs/ADDING-LISTINGS.md). It validates photos and required fields first, uploads to Cloudinary (or refuses to continue when production would store them on ephemeral disk), and can update the owner profile in the same run.
+The current live catalogue is a stopgap: **27 representative Djerba/TND listings** in Tunisian Derja, generated from `content/listings.json` by `scripts/build-representative-pack.mjs`. Their Unsplash photos show the type of gear, not the exact unit, and every description states that in Derja and asks the renter to request current photos before booking. Replace them with real gear photos and details as friends' equipment becomes available.
 
 ### 5. Run the app
 
@@ -148,28 +145,6 @@ npm run dev
 
 Vite proxies `/api` and `/uploads` to the API in development, so cookies and relative upload URLs work without extra configuration.
 
-### Demo accounts
-
-All seeded users share the password **`password123`**.
-
-| Account           | Email                    | Location              |
-| ----------------- | ------------------------ | --------------------- |
-| Maya de Vries     | `demo@hobbyshare.eu`     | Amsterdam, Netherlands |
-| HobbyShare Admin  | `admin@hobbyshare.eu`    | Amsterdam, Netherlands |
-| Daan Bakker       | `daan@hobbyshare.eu`     | Utrecht, Netherlands   |
-| Giulia Romano     | `giulia@hobbyshare.eu`   | Milan, Italy           |
-| Jonas Weber       | `jonas@hobbyshare.eu`    | Berlin, Germany        |
-| Inês Ferreira     | `ines@hobbyshare.eu`     | Lisbon, Portugal       |
-| Camille Laurent   | `camille@hobbyshare.eu`  | Paris, France          |
-| Oliver Bennett    | `oliver@hobbyshare.eu`   | London, United Kingdom |
-| Freja Nielsen     | `freja@hobbyshare.eu`    | Copenhagen, Denmark    |
-| Lukas Bauer       | `lukas@hobbyshare.eu`    | Vienna, Austria        |
-| Alba Ruiz         | `alba@hobbyshare.eu`     | Barcelona, Spain       |
-| Elin Lindqvist    | `elin@hobbyshare.eu`     | Stockholm, Sweden      |
-| Noah Keller       | `noah@hobbyshare.eu`     | Zurich, Switzerland    |
-
-Tip: use **Maya** to request gear and **Daan** to approve requests on his listings. The seed data gives both accounts pending, accepted and completed rentals out of the box. Sign in as **HobbyShare Admin** to open `/admin` and review the seeded report queue and pending category request.
-
 ---
 
 ## Scripts
@@ -181,13 +156,13 @@ Run these from the repository root:
 | `npm run dev`       | Start API and Vite dev server together                             |
 | `npm run dev:server`| Start only the API with nodemon                                    |
 | `npm run dev:client`| Start only the Vite frontend                                       |
-| `npm run seed`      | Drop the database and recreate demo users, listings and bookings   |
+| `npm run seed`      | Legacy destructive seed (local only; predates the Tunisia-only rules) |
 | `npm run create-admin` | Create or promote an admin from `ADMIN_*` env vars (safe in production) |
 | `npm run make-owner` | Promote an existing account to the single owner role            |
 | `npm run test-email` | Send one test email through the configured provider            |
 | `npm run gmail-auth` | Create a Gmail API refresh token for `EMAIL_TRANSPORT=gmail`   |
 | `npm run geocode`   | Backfill map coordinates for listings that do not have them       |
-| `npm run import:listings` | Bulk-add real listings from `content/listings.json` (supports `--dry-run`) |
+| `npm run import:listings` | Bulk-add/update/delete real listings from `content/listings.json` (`--dry-run`, `--update`, `--delete`) |
 | `npm run build`     | Build the frontend into `client/dist`                              |
 | `npm start`         | Start the API and serve `client/dist` if it exists                 |
 | `npm run smoke`     | API smoke test script (`server/scripts/smoke.mjs`)                 |
@@ -409,7 +384,7 @@ The upload uses a signed Cloudinary request built with `fetch` and `FormData`, s
 
 ## Map search
 
-Explore has a grid/map toggle. Map requests use `GET /api/listings?map=true&limit=200`, and markers link to listing pages. Coordinates are resolved when a listing is created or edited, first from a built-in table of common European cities and then from OpenStreetMap Nominatim with throttled requests and a custom `User-Agent`. A city that cannot be resolved leaves the listing off the map but otherwise fully usable. Run `npm run geocode` to backfill older listings.
+Explore has a grid/map toggle. Map requests use `GET /api/listings?map=true&limit=200`, and markers link to listing pages. Coordinates are resolved when a listing is created or edited, first from a built-in table of Tunisian cities and towns (starting with Djerba and the south-east) and then from OpenStreetMap Nominatim with throttled requests and a custom `User-Agent`. A city that cannot be resolved leaves the listing off the map but otherwise fully usable. Run `npm run geocode` to backfill older listings.
 
 Map tiles come from the OpenStreetMap tile servers, with Esri's light grey basemap as an automatic fallback after three failed tiles; both are attributed in the map footer. No API key or paid plan is required. The server answers with `Referrer-Policy: strict-origin-when-cross-origin` so tile requests identify the app — with `no-referrer` OpenStreetMap answered with `403 Access blocked` in production, which is the bug that fallback now papers over. Coordinates come from the local city table and, as a fallback, Nominatim.
 
@@ -429,13 +404,13 @@ The reminder sweep is controlled by `REMINDERS_ENABLED` (default `true`). It run
 
 ## Advertising (optional)
 
-HobbyShare shows **one responsive Google AdSense unit** on the listing detail page, after the owner card and before “More in [category]”. It is below the fold and nowhere near the booking controls. There are no ads on login, signup, dashboard, admin, booking, legal, notification or error pages.
+HobbyShare shows **one responsive Google AdSense unit** on pages with substantial content: the listing detail page (after the owner card, before “More in [category]”), the explore results page (below the results), the guides index, and each guide article (below the content). Every unit is below the fold and nowhere near booking controls. There is one unit per page. There are no ads on login, signup, dashboard, admin, booking, legal, notification or error pages.
 
 Ads are **Tunisia-only**:
 
 - On each HTML request, the server resolves the visitor's country using `CF-IPCountry` / `X-Vercel-IP-Country` when a CDN supplies it, otherwise the bundled MaxMind GeoLite2 database via `geoip-lite` (no IP is sent to a third party and nothing is stored).
-- Only visitors whose country is in `ADS_COUNTRIES` (default `TN`) receive the AdSense script tag, the `hs-ads` meta flag and the listing-detail ad unit. Visitors in the EEA, UK, Switzerland or anywhere else outside Tunisia never load the AdSense library and see no ads, so no EEA consent banner is needed.
-- The `google-adsense-account` meta tag and `/ads.txt` remain visible globally for site verification. In AdSense, turn **Auto ads off** so only the manual unit below the listing details is used.
+- Only visitors whose country is in `ADS_COUNTRIES` (default `TN`) receive the AdSense script, the `hs-ads` meta flag and ad units. Visitors in the EEA, UK, Switzerland or anywhere else outside Tunisia never load the AdSense library and see no ads, so no EEA consent banner is needed.
+- The `google-adsense-account` meta tag and `/ads.txt` remain visible globally for site verification. In AdSense, turn **Auto ads off** so only the manual slots are used.
 - **Privacy settings** in the footer is shown only when the visitor is in an eligible country; it opens Google's privacy tools when available or falls back to the cookie policy.
 
 ### Enable it
@@ -451,7 +426,7 @@ Ads are **Tunisia-only**:
    ```
 
 4. Keep the exact `google.com, pub-…, DIRECT, …` line in `client/public/ads.txt`.
-5. Turn **Auto ads off** in AdSense so ads only appear in the manual listing-detail slot.
+5. Turn **Auto ads off** in AdSense so ads only appear in the manual slots.
 6. Redeploy. Ads render only when both `VITE_` values are valid, the browser received the server's `hs-ads` flag, and the visitor is in Tunisia.
 
 Revenue is modest at low traffic. Ads supplement the marketplace; they do not replace booking fees or featured listings.
@@ -474,19 +449,18 @@ pending ──accept──▶ accepted ──complete──▶ completed
 - When an owner accepts a request, any **pending** requests for overlapping dates on that listing are automatically rejected.
 - Only the owner can accept, reject or complete; either party can cancel a pending or accepted rental.
 - Only the renter can review a **completed** rental, and only once.
-- Checkout is simulated. No payment provider is called and the UI says so.
+- There is no online checkout: the app calculates the total in Tunisian dinars, and the renter pays the owner in cash at handover. HobbyShare never holds funds or takes a deposit.
 
-The booking stores the listing owner's currency and the price at request time. Display currency is a presentation preference and never mutates the booking.
+The booking stores the agreed price in TND at request time.
 
 ---
 
-## Currencies and countries
+## Currency and location
 
-- Listings have a currency chosen by the owner: **EUR, GBP, CHF, SEK, NOK, DKK, PLN, CZK, HUF or RON**.
-- Users have a preferred display currency, stored with their profile.
-- Explore and listing pages show converted prices with `≈` when the display currency differs from the listing currency.
-- Conversion uses an indicative EUR-based rate table in `server/src/constants.js`, mirrored by the client. This is demo FX data, not a live feed.
-- 27 European countries are supported with country codes, names and dialling codes. Phone numbers are normalised with `libphonenumber-js`.
+- HobbyShare is **Tunisia-only**: `TN` is the only supported country, with `+216` phone numbers validated and normalised via `libphonenumber-js`.
+- Listings are priced in **Tunisian dinars (TND)** only. The UI formats amounts with the `د.ت` symbol; there is no FX conversion and no other display currency.
+- The base market is **Djerba / Médenine**, and the map starts centred on Djerba.
+- Legacy records from other markets (non-TND currency or non-TN country) stay hidden from public listing pages, search, sitemaps and ad review via `PUBLIC_LISTING_FILTER` in `server/src/constants.js`; direct public access returns 404.
 
 ---
 
@@ -527,11 +501,11 @@ The booking stores the listing owner's currency and the price at request time. D
 
 ### User
 
-`name`, `email` (unique), `passwordHash` (select: false), `avatar`, `location { city, country, countryCode }`, `bio`, `phone`, `preferredCurrency`, `emailNotifications`, `role` (`user`, `admin` or `owner`), `adminPermissions { stats, reports, members, categories, emails }`, `adminGrantedAt`, `adminGrantedBy`, `createdAt`.
+`name`, `email` (unique), `passwordHash` (select: false), `avatar`, `location { city, country, countryCode }` (Tunisia only), `bio`, `phone` (`+216`), `preferredCurrency` (`TND`), `emailNotifications`, `role` (`user`, `admin` or `owner`), `adminPermissions { stats, reports, members, categories, emails }`, `adminGrantedAt`, `adminGrantedBy`, `createdAt`.
 
 ### Listing
 
-`ownerId → User`, `title`, `description`, `category`, `dailyPrice`, `currency`, `images[]` (1–6), `location { city, country, countryCode }`, `condition`, `availability { from, to }`, `blockedRanges[] { startDate, endDate, note }`, `status` (`active`, `paused`), `hidden`, `hiddenReason`, `views`, `featured`, `createdAt`.
+`ownerId → User`, `title`, `description`, `category`, `dailyPrice`, `currency` (`TND`), `images[]` (1–6), `location { city, country, countryCode, coordinates }` (Tunisia only), `condition`, `availability { from, to }`, `blockedRanges[] { startDate, endDate, note }`, `status` (`active`, `paused`), `hidden`, `hiddenReason`, `views`, `featured`, `createdAt`.
 
 ### Booking
 
@@ -559,7 +533,7 @@ The booking stores the listing owner's currency and the price at request time. D
 
 ### CategoryRequest
 
-`name`, `nameKey`, `requestedBy → User`, `note`, `status` (`pending`, `approved`, `rejected`), `reviewedBy → User`, `reviewedAt`, `resolutionNote`, `createdAt`. An approved request becomes an available listing category; the built-in 14 categories live in `server/src/constants.js`.
+`name`, `nameKey`, `requestedBy → User`, `note`, `status` (`pending`, `approved`, `rejected`), `reviewedBy → User`, `reviewedAt`, `resolutionNote`, `createdAt`. An approved request becomes an available listing category; the built-in 13 categories live in `server/src/constants.js`.
 
 ### EmailMessage
 
@@ -657,7 +631,7 @@ Authenticated requests use the `hs_token` cookie, set automatically by login and
 | `CLOUDINARY_API_SECRET` | —                                  | Cloudinary API secret                    |
 | `CLOUDINARY_FOLDER` | `hobbyshare`                           | Folder for uploaded listing images       |
 | `EMAIL_TRANSPORT`| `console`                                  | `console`, `gmail`, `mailjet`, `brevo`, `resend` or `off` |
-| `EMAIL_FROM`    | `HobbyShare <notifications@hobbyshare.eu>`  | Sender name and address                          |
+| `EMAIL_FROM`    | set to your verified sender address         | Sender name and address shown in member emails   |
 | `GMAIL_CLIENT_ID`| —                                          | Required when `EMAIL_TRANSPORT=gmail`            |
 | `GMAIL_CLIENT_SECRET`| —                                      | Required when `EMAIL_TRANSPORT=gmail`            |
 | `GMAIL_REFRESH_TOKEN`| —                                      | Required when `EMAIL_TRANSPORT=gmail`; made by `npm run gmail-auth` |
@@ -667,8 +641,11 @@ Authenticated requests use the `hs_token` cookie, set automatically by login and
 | `BREVO_API_KEY` | —                                           | Required when `EMAIL_TRANSPORT=brevo`            |
 | `VAPID_PUBLIC_KEY` | —                                        | Public web-push key; with the private key, enables browser push |
 | `VAPID_PRIVATE_KEY` | —                                       | Private web-push key; keep secret                |
-| `VAPID_SUBJECT` | `mailto:hello@hobbyshare.eu`                | Contact URI sent with push requests              |
+| `VAPID_SUBJECT` | —                                           | Contact URI (`mailto:`) sent with push requests  |
 | `REMINDERS_ENABLED` | `true`                                  | Run the pick-up/return reminder sweep            |
+| `ADSENSE_CLIENT` | —                                          | AdSense publisher ID for server-side gating/injection (`VITE_ADSENSE_CLIENT` is also read) |
+| `ADS_COUNTRIES` | `TN`                                        | Comma-separated ISO country codes that may load AdSense |
+| `ADS_COUNTRY_OVERRIDE` | —                                    | Local testing only: force a country code instead of GeoIP |
 
 ### Client
 
@@ -678,7 +655,7 @@ The client calls `/api` by default and relies on the Vite dev proxy. To point at
 VITE_API_URL=http://localhost:5000/api
 ```
 
-Optional AdSense values (both required for the listing-detail unit):
+Optional AdSense values (both required for ad units):
 
 ```dotenv
 VITE_ADSENSE_CLIENT=ca-pub-XXXXXXXXXXXXXXXX
@@ -708,7 +685,7 @@ When using a different origin, set `CLIENT_ORIGIN` on the server to the frontend
 
 **Photos do not appear after upload** — in production, check that the three `CLOUDINARY_*` variables are set and that requests return `"storage": "cloudinary"`. Locally, without Cloudinary, check that `server/uploads` exists and that Vite proxies `/uploads` (it does by default).
 
-**Need a clean demo state** — run `npm run seed` again. This deletes all local data in the configured database, including QA accounts and test listings.
+**Need a clean local database** — drop the local `hobbyshare` database or point `MONGODB_URI` at a fresh one. The legacy `npm run seed` is destructive and still contains pre-Tunisia sample data, so do not use it on the hosted database; create an admin with `npm run create-admin` and add real listings with the importer.
 
 **Ports already in use** — change `PORT`, `CLIENT_ORIGIN` and the Vite proxy target together, or stop the conflicting process.
 
@@ -729,14 +706,14 @@ Also note:
 
 - Email notifications mirror in-app events. The default transport logs to the console and the admin outbox; real delivery uses the free Gmail API as your own address (`EMAIL_TRANSPORT=gmail`), or another HTTPS API provider. Push notifications are not implemented.
 - Email is sent immediately from the API process. For high volume, replace this with a queue/worker so provider latency and retries are isolated from user requests.
-- FX rates are indicative and static.
+- Prices are in TND only; there is no currency conversion or FX feed.
 - Booking overlap protection uses a per-listing in-process lock, which is sufficient for a single API instance; a multi-instance deployment should use a database-level transaction or distributed lock.
 - Uploaded images go to Cloudinary when `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY` and `CLOUDINARY_API_SECRET` are set. Without them, uploads fall back to `server/uploads`, which is erased when a free Render instance restarts.
-- Seed users, listings, messages and reviews are fictional sample data.
+- The legacy seed dataset (and its users/messages/reviews) is fictional pre-Tunisia sample data; the live catalogue currently holds representative Djerba listings with stock photos, each labelled in Derja until real gear photos replace them.
 - Email verification and password reset are implemented. Links are single-use, stored only as SHA-256 hashes, and expire after 24 hours (verification) or one hour (reset). They still require a working email transport, so configure Gmail or another provider before testing them on the live site.
 - Map coordinates are resolved from the city (a built-in table for common cities, then OpenStreetMap Nominatim). If a city cannot be geocoded, the listing stays off the map but remains fully usable. Run `npm run geocode` to backfill older listings.
 - Public legal pages live at `/terms`, `/privacy` and `/cookies`; their content is maintained in `client/src/pages/Legal.jsx` and the operator contact is `CONTACT_EMAIL` in `client/src/lib/constants.js`.
-- AdSense is optional and Tunisia-only: non-Tunisian visitors never load the AdSense library. The single unit is on item detail; see **Advertising** above for setup and approval caveats.
+- AdSense is optional and Tunisia-only: non-Tunisian visitors never load the AdSense library. Each page shows at most one manual unit (home, explore, guides, guide article, item detail); see **Advertising** above for setup and approval caveats.
 - Admin moderation is role-based inside the app (owner → admins → members); there is no separate staff SSO.
 
 ---

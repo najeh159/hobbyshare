@@ -16,6 +16,7 @@ import ExploreFilters from '../components/listing/ExploreFilters.jsx';
 import Pagination from '../components/ui/Pagination.jsx';
 import Button from '../components/ui/Button.jsx';
 import Modal from '../components/ui/Modal.jsx';
+import AdSlot from '../components/ads/AdSlot.jsx';
 import { api, buildQuery } from '../lib/api.js';
 import { addDaysISO, formatDateRange, todayISO } from '../lib/dates.js';
 import { categoryLabel } from '../lib/constants.js';
@@ -67,15 +68,62 @@ export default function Explore() {
 
   const [queryInput, setQueryInput] = useState(filters.q);
 
+  const origin = window.location.origin;
+  const canonicalParts = [];
+  if (filters.category) canonicalParts.push(`category=${encodeURIComponent(filters.category)}`);
+  if (filters.city) canonicalParts.push(`city=${encodeURIComponent(filters.city)}`);
+  if (filters.page > 1) canonicalParts.push(`page=${filters.page}`);
+  const canonicalUrl = `${origin}/explore${
+    canonicalParts.length ? `?${canonicalParts.join('&')}` : ''
+  }`;
+  const seoTitle = filters.category
+    ? `كراء ${categoryLabel(filters.category)}${filters.city ? ` في ${filters.city}` : ' في تونس'} · HobbyShare`
+    : filters.city
+      ? `كراء حوايج في ${filters.city} · HobbyShare`
+      : 'استكشف حوايج الكراء · HobbyShare';
+  const seoDescription = filters.category
+    ? `إعلانات كراء ${categoryLabel(filters.category)}${filters.city ? ` في ${filters.city}` : ' في تونس'}. قارن الأسعار بالدينار التونسي والتواريخ وأصحاب الحوايج على HobbyShare.`
+    : filters.city
+      ? `إعلانات كراء حوايج الهوايات في ${filters.city} بالدينار التونسي — تسليم مباشر بين الناس على HobbyShare.`
+      : 'قلّب على حوايج الهوايات للكراء حسب النوع، المدينة، السعر والتواريخ. أسعار بالدينار التونسي وتسليم مباشر بين الناس في تونس.';
+
   useSeo({
-    title: filters.category
-      ? `كراء ${categoryLabel(filters.category)}${filters.city ? ` في ${filters.city}` : ' في تونس'} · HobbyShare`
-      : filters.city
-        ? `كراء حوايج في ${filters.city} · HobbyShare`
-        : 'قلّب على حوايج للكراء في تونس · HobbyShare',
-    description: filters.category
-      ? `إعلانات كراء ${categoryLabel(filters.category)}${filters.city ? ` في ${filters.city}` : ' في تونس'}. قارن الأسعار بالدينار والتواريخ وأصحاب الحوايج على HobbyShare.`
-      : 'قلّب على أدوات الهوايات حسب النوع والمدينة والسعر والتواريخ. كرّي من ناس في جربة ومدنين وباقي تونس.',
+    title: seoTitle,
+    description: seoDescription,
+    url: canonicalUrl,
+    jsonLd: {
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'CollectionPage',
+          name: seoTitle,
+          description: seoDescription,
+          url: canonicalUrl,
+          inLanguage: 'ar',
+          isPartOf: { '@type': 'WebSite', name: 'HobbyShare', url: origin },
+        },
+        ...(data.listings.length
+          ? [
+              {
+                '@type': 'ItemList',
+                itemListElement: data.listings.slice(0, 9).map((listing, index) => ({
+                  '@type': 'ListItem',
+                  position: index + 1,
+                  name: listing.title,
+                  url: `${origin}/item/${listing.id}`,
+                })),
+              },
+            ]
+          : []),
+        {
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'الرئيسية', item: origin },
+            { '@type': 'ListItem', position: 2, name: 'استكشاف', item: `${origin}/explore` },
+          ],
+        },
+      ],
+    },
   });
 
   useEffect(() => {
@@ -496,6 +544,9 @@ export default function Explore() {
           )}
         </div>
       </div>
+
+      {/* Below-the-fold ad unit; renders only for visitors in Tunisia. */}
+      <AdSlot className="mt-10" />
 
       <Modal
         open={mobileFilters}

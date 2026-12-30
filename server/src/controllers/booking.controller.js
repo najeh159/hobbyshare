@@ -49,7 +49,33 @@ async function messageStats(bookingIds, userId) {
   ]);
   return new Map(rows.map((row) => [String(row._id), row]));
 }
+function assertListingBookable(listing, booking) {
+  if (!listing) {
+    throw new ApiError(404, 'الإعلان هذا ما لقيناهش.')
+  }
+  if (listing.status !== 'active' || listing.hidden) {
+    throw new ApiError(409, 'الحاجة هذه ما تقبلش طلبات كراء توّا.')
+  }
+  if (
+    booking.startDate < new Date(listing.availability.from) ||
+    booking.endDate > new Date(listing.availability.to)
+  ) {
+    throw new ApiError(409, 'التواريخ هذه برّا مدة التوفر متاع صاحب الحاجة.')
+  }
+  const blocked = (listing.blockedRanges || []).some((range) =>
+    rangesOverlap(
+      booking.startDate,
+      booking.endDate,
+      new Date(range.startDate),
+      new Date(range.endDate)
+    )
+  )
+  if (blocked) {
+    throw new ApiError(409, 'صاحب الحاجة سدّ التواريخ هذه. جرّب فترة أخرى.')
+  }
 
+
+}
 async function respondWithBooking(res, id, userId, status = 200) {
   const booking = await Booking.findById(id).populate(BOOKING_POPULATE);
   if (!booking) throw new ApiError(404, 'طلب الكراء هذا ما لقيناهش.');
@@ -207,6 +233,12 @@ export const acceptBooking = asyncHandler(async (req, res) => {
       throw new ApiError(409, 'الطلب هذا تعالج للتوّ.');
     }
 
+    const listing = await Listing.findById(booking.listingId).select(
+      'title status hidden availability blockedRanges'
+    );
+
+    assertListingBookable(listing, booking);
+
     const conflict = await Booking.findOne({
       _id: { $ne: booking._id },
       listingId: booking.listingId,
@@ -231,8 +263,14 @@ export const acceptBooking = asyncHandler(async (req, res) => {
       .select('renterId')
       .lean();
 
-    booking.status = 'accepted';
-    await booking.save();
+    const transition = await Booking.updateOne(
+  { _id: booking._id, status: 'pending' },
+  { $set: { status: 'accepted' } }
+);
+
+if (transition.modifiedCount !== 1) {
+  throw new ApiError(409, 'الطلب هذا تعالج للتوّ.');
+}
 
     if (rejected.length) {
       await Booking.updateMany(

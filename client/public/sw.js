@@ -1,5 +1,5 @@
 /* HobbyShare service worker: offline shell, static caching and web push. */
-const VERSION = 'v1';
+const VERSION = 'v2';
 const STATIC_CACHE = `hobbyshare-static-${VERSION}`;
 const PRECACHE = [
   '/',

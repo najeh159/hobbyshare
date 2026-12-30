@@ -1,4 +1,4 @@
-export const CONTACT_EMAIL = 'najehzayoud581@gmail.com';
+export const CONTACT_EMAIL = 'najehzayoud573@gmail.com';
 
 /**
  * Category values stay in English because they are stored in MongoDB and used

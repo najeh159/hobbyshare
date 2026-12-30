@@ -14,6 +14,26 @@ export const CATEGORIES = [
   'Kids & Family',
 ];
 
+export const CATEGORY_LABELS = {
+  Skateboarding: 'سكيت',
+  Music: 'موسيقى',
+  Photography: 'تصوير',
+  'Camping & Outdoors': 'خيام وطبيعة',
+  Sports: 'رياضة',
+  Gaming: 'ألعاب',
+  Creative: 'إبداع',
+  Cycling: 'بسكليت',
+  'Water Sports': 'رياضات الماء',
+  Fitness: 'لياقة',
+  'Tools & DIY': 'أدوات وإصلاح',
+  'Party & Events': 'حفلات ومناسبات',
+  'Kids & Family': 'صغار وعايلة',
+};
+
+export function categoryLabel(value) {
+  return CATEGORY_LABELS[value] || value || '';
+}
+
 export const CATEGORY_REQUEST_STATUSES = ['pending', 'approved', 'rejected'];
 
 export const CONDITIONS = ['New', 'Like new', 'Good', 'Fair'];

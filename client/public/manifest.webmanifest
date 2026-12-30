@@ -1,10 +1,10 @@
 {
   "id": "/",
-  "name": "HobbyShare — Rent hobby gear",
+  "name": "HobbyShare — كرّي حوايج الهوايات في تونس",
   "short_name": "HobbyShare",
-  "description": "Rent skateboards, cameras, guitars, camping gear and more from people nearby.",
-  "lang": "en",
-  "dir": "ltr",
+  "description": "كرّي كاميرا، بسكليت، ڨيتار، خيمة وأكثر من عند ناس قريبين منك في جربة ومدنين وتونس. الدفع كاش وبالدينار التونسي.",
+  "lang": "ar",
+  "dir": "rtl",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
@@ -12,7 +12,7 @@
   "orientation": "portrait-primary",
   "background_color": "#F6F4EE",
   "theme_color": "#F6F4EE",
-  "categories": ["shopping", "lifestyle", "travel"],
+  "categories": ["shopping", "lifestyle"],
   "icons": [
     {
       "src": "/icon-192.png",
@@ -35,14 +35,20 @@
   ],
   "shortcuts": [
     {
-      "name": "Explore gear",
-      "short_name": "Explore",
+      "name": "استكشف الحوايج",
+      "short_name": "استكشف",
       "url": "/explore",
       "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
     },
     {
-      "name": "My dashboard",
-      "short_name": "Dashboard",
+      "name": "أدلّة الكراء",
+      "short_name": "أدلّة",
+      "url": "/guides",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "لوحتي",
+      "short_name": "لوحتي",
       "url": "/dashboard",
       "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
     }

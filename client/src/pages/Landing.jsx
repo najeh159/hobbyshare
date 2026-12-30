@@ -17,9 +17,10 @@ import ListingGrid from '../components/listing/ListingGrid.jsx';
 import CategoryIcon from '../components/ui/CategoryIcon.jsx';
 import ImageWithFallback from '../components/ui/ImageWithFallback.jsx';
 import { buttonClass } from '../components/ui/Button.jsx';
+import AdSlot from '../components/ads/AdSlot.jsx';
 import { BENEFITS, POPULAR_SEARCHES } from '../lib/constants.js';
 import { api } from '../lib/api.js';
-import { useSeo } from '../lib/seo.js';
+import { useSeo, websiteJsonLd } from '../lib/seo.js';
 import { useCategories } from '../context/CategoryContext.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { GUIDES } from '../content/guides.js';
@@ -55,6 +56,7 @@ export default function Landing() {
     description:
       'كرّي كاميرا، بسكليت، ڨيتار، خيمة وأكثر من عند ناس في جربة ومدنين. الدفع كاش وقت التسليم، والسعر بالدينار التونسي.',
     image: HERO_PHOTOS.main,
+    jsonLd: websiteJsonLd(),
   });
   const [featured, setFeatured] = useState([]);
   const [recent, setRecent] = useState([]);
@@ -144,6 +146,8 @@ export default function Landing() {
                 src={HERO_PHOTOS.main}
                 alt="كاميرا متاحة للكراء على HobbyShare"
                 className="aspect-[4/5] w-full object-cover"
+                loading="eager"
+                fetchPriority="high"
               />
               <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-ink/45 to-transparent" />
               <div className="absolute bottom-4 inset-x-4 flex items-center justify-between text-bone">
@@ -481,6 +485,11 @@ export default function Landing() {
             </Link>
           ))}
         </div>
+      </section>
+
+      {/* One below-the-fold ad unit, only requested for visitors in Tunisia. */}
+      <section className="container-page pb-6">
+        <AdSlot className="mx-auto max-w-4xl" />
       </section>
 
       {/* CTA */}
