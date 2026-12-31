@@ -30,7 +30,7 @@ HobbyShare is an independent project — not a registered company, and not a pay
 - **Profiles** — public member profile with listings, reviews, rating, completed-rental count and a computed response-time badge; avatar upload plus editable bio, location and phone.
 - **Reviews** — two-way reviews after a completed rental: the renter reviews the owner and the owner reviews the renter, one review per side. The response-time badge is computed only from real reply timestamps and needs at least two samples before it appears.
 - **Trust & safety** — report listings, profiles and reviews; admins review a queue, hide or restore listings and remove reviews from a dedicated console that also shows the transactional email outbox.
-- **European market** — supported European country locations and EUR-only new listings. Legacy TND records remain readable for account history but are excluded from public listing results until owners reprice and relocate them accurately; no automatic exchange conversion is performed.
+- **European market** — supported European country locations and EUR-only new listings. Legacy non-EUR records remain readable for account history but are excluded from public listing results until owners reprice and relocate them accurately; no automatic exchange conversion is performed.
 - **Legal pages** — `/terms`, `/privacy` and `/cookies` are presented in English. Their jurisdiction and advertising disclosures reflect the current operator and configuration and require review before launch in additional countries.
 - **Auth and hardening** — bcrypt password hashing, JWT in an `httpOnly` `SameSite=Lax` cookie, protected routes, login/register limits, write rate limiting and an origin check on mutations.
 - **Presentation** — responsive Tailwind layout in LTR, loading skeletons, empty states, error states, toasts, dialogs and accessible controls.
@@ -110,10 +110,10 @@ APP_URL=http://localhost:5173
 # VAPID_PUBLIC_KEY=
 # VAPID_PRIVATE_KEY=
 VAPID_SUBJECT=mailto:you@example.com
-# Optional: Google AdSense (Tunisia-only serving).
+# Optional: Google AdSense (supported European countries only).
 # ADSENSE_CLIENT=
 # VITE_ADSENSE_SLOT=
-ADS_COUNTRIES=TN
+ADS_COUNTRIES=DE,FR,ES,IT,PT,NL,BE,AT,PL,SE
 REMINDERS_ENABLED=true
 ```
 
@@ -131,7 +131,7 @@ MONGODB_URI=mongodb+srv://user:password@cluster.example.mongodb.net/hobbyshare
 
 For the real catalogue, never seed. Use the bulk importer with your own photos and descriptions: see [docs/ADDING-LISTINGS.md](docs/ADDING-LISTINGS.md). It validates photos and required fields first, uploads to Cloudinary (or refuses to continue when production would store them on ephemeral disk), and can update the owner profile in the same run.
 
-The existing representative catalogue contains legacy Djerba/TND examples generated from `content/listings.json` by `scripts/build-representative-pack.mjs`. Its locations and prices are not European EUR listings and must not be relabeled as such. Replace them with real listings located in supported European countries, priced in EUR, with current photos and accurate descriptions.
+The existing representative catalogue contains legacy examples generated from `content/listings.json` by `scripts/build-representative-pack.mjs`. Its locations and prices are not European EUR listings and must not be relabeled as such. Replace them with real listings located in supported European countries, priced in EUR, with current photos and accurate descriptions.
 
 ### 5. Run the app
 
@@ -384,7 +384,7 @@ The upload uses a signed Cloudinary request built with `fetch` and `FormData`, s
 
 ## Map search
 
-Explore has a grid/map toggle. Map requests use `GET /api/listings?map=true&limit=200`, and markers link to listing pages. Coordinates are resolved when a listing is created or edited, first from a built-in table of Tunisian cities and towns (starting with Djerba and the south-east) and then from OpenStreetMap Nominatim with throttled requests and a custom `User-Agent`. A city that cannot be resolved leaves the listing off the map but otherwise fully usable. Run `npm run geocode` to backfill older listings.
+Explore has a grid/map toggle. Map requests use `GET /api/listings?map=true&limit=200`, and markers link to listing pages. Coordinates are resolved when a listing is created or edited, first from a built-in table of European cities and towns and then from OpenStreetMap Nominatim with throttled requests and a custom `User-Agent`. A city that cannot be resolved leaves the listing off the map but otherwise fully usable. Run `npm run geocode` to backfill older listings.
 
 Map tiles come from the OpenStreetMap tile servers, with Esri's light grey basemap as an automatic fallback after three failed tiles; both are attributed in the map footer. No API key or paid plan is required. The server answers with `Referrer-Policy: strict-origin-when-cross-origin` so tile requests identify the app — with `no-referrer` OpenStreetMap answered with `403 Access blocked` in production, which is the bug that fallback now papers over. Coordinates come from the local city table and, as a fallback, Nominatim.
 
@@ -406,10 +406,10 @@ The reminder sweep is controlled by `REMINDERS_ENABLED` (default `true`). It run
 
 HobbyShare shows **one responsive Google AdSense unit** on pages with substantial content: the listing detail page (after the owner card, before “More in [category]”), the explore results page (below the results), the guides index, and each guide article (below the content). Every unit is below the fold and nowhere near booking controls. There is one unit per page. There are no ads on login, signup, dashboard, admin, booking, legal, notification or error pages.
 
-Ads are **Tunisia-only**:
+Ads are served only in **supported European countries**:
 
 - On each HTML request, the server resolves the visitor's country using `CF-IPCountry` / `X-Vercel-IP-Country` when a CDN supplies it, otherwise the bundled MaxMind GeoLite2 database via `geoip-lite` (no IP is sent to a third party and nothing is stored).
-- Only visitors whose country is in `ADS_COUNTRIES` (default `TN`) receive the AdSense script, the `hs-ads` meta flag and ad units. Visitors in the EEA, UK, Switzerland or anywhere else outside Tunisia never load the AdSense library and see no ads, so no EEA consent banner is needed.
+- Only visitors whose country is in `ADS_COUNTRIES` (default: the supported European country list) receive the AdSense script, the `hs-ads` meta flag and ad units. Visitors elsewhere never load the AdSense library and see no ads. Where consent is required (for example in the EEA, UK, and Switzerland), Google's consent message must be presented before personalized advertising cookies are used — configure a Google-certified CMP in AdSense for EEA/UK traffic.
 - The `google-adsense-account` meta tag and `/ads.txt` remain visible globally for site verification. In AdSense, turn **Auto ads off** so only the manual slots are used.
 - **Privacy settings** in the footer is shown only when the visitor is in an eligible country; it opens Google's privacy tools when available or falls back to the cookie policy.
 
@@ -422,12 +422,12 @@ Ads are **Tunisia-only**:
    ```dotenv
    VITE_ADSENSE_CLIENT=ca-pub-XXXXXXXXXXXXXXXX
    VITE_ADSENSE_SLOT=1234567890
-   ADS_COUNTRIES=TN
+   ADS_COUNTRIES=DE,FR,ES,IT,PT,NL,BE,AT,PL,SE
    ```
 
 4. Keep the exact `google.com, pub-…, DIRECT, …` line in `client/public/ads.txt`.
 5. Turn **Auto ads off** in AdSense so ads only appear in the manual slots.
-6. Redeploy. Ads render only when both `VITE_` values are valid, the browser received the server's `hs-ads` flag, and the visitor is in Tunisia.
+6. Redeploy. Ads render only when both `VITE_` values are valid, the browser received the server's `hs-ads` flag, and the visitor is in a supported European country.
 
 Revenue is modest at low traffic. Ads supplement the marketplace; they do not replace booking fees or featured listings.
 
@@ -458,9 +458,9 @@ The booking stores the agreed listing currency and price at request time; histor
 ## Currency and location
 
 - The public marketplace accepts locations from the configured geographic-Europe country allowlist. The allowlist is an explicit product scope, not a legal determination of European geography.
-- New listings are priced in **euros (EUR)** only. The app does not automatically convert legacy TND amounts.
+- New listings are priced in **euros (EUR)** only. The app does not automatically convert legacy amounts.
 - The map starts centred on Europe. City coordinates are geocoded from the selected city and country.
-- Public listings must be active, use EUR and have a supported country code. Legacy Tunisian listings remain stored for owners and booking history but are not public until they are accurately updated; do not move a listing to another country unless the equipment is actually there.
+- Public listings must be active, use EUR and have a supported country code. Legacy listings outside the supported countries remain stored for owners and booking history but are not public until they are accurately updated; do not move a listing to another country unless the equipment is actually there.
 
 ---
 
@@ -644,7 +644,7 @@ Authenticated requests use the `hs_token` cookie, set automatically by login and
 | `VAPID_SUBJECT` | —                                           | Contact URI (`mailto:`) sent with push requests  |
 | `REMINDERS_ENABLED` | `true`                                  | Run the pick-up/return reminder sweep            |
 | `ADSENSE_CLIENT` | —                                          | AdSense publisher ID for server-side gating/injection (`VITE_ADSENSE_CLIENT` is also read) |
-| `ADS_COUNTRIES` | `TN`                                        | Comma-separated ISO country codes that may load AdSense |
+| `ADS_COUNTRIES` | *(European list)*                                        | Comma-separated ISO country codes that may load AdSense |
 | `ADS_COUNTRY_OVERRIDE` | —                                    | Local testing only: force a country code instead of GeoIP |
 
 ### Client
@@ -709,11 +709,11 @@ Also note:
 - New listings are priced in EUR only. No exchange-rate feed or automatic legacy-price conversion is configured.
 - Booking overlap protection uses a per-listing in-process lock, which is sufficient for a single API instance; a multi-instance deployment should use a database-level transaction or distributed lock.
 - Uploaded images go to Cloudinary when `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY` and `CLOUDINARY_API_SECRET` are set. Without them, uploads fall back to `server/uploads`, which is erased when a free Render instance restarts.
-- The legacy seed dataset and representative Djerba listings are not suitable for public European-market use; replace them only with accurately located, priced, and described listings.
+- The legacy seed dataset and legacy representative listings are not suitable for public European-market use; replace them only with accurately located, priced, and described listings.
 - Email verification and password reset are implemented. Links are single-use, stored only as SHA-256 hashes, and expire after 24 hours (verification) or one hour (reset). They still require a working email transport, so configure Gmail or another provider before testing them on the live site.
 - Map coordinates are resolved from the city (a built-in table for common cities, then OpenStreetMap Nominatim). If a city cannot be geocoded, the listing stays off the map but remains fully usable. Run `npm run geocode` to backfill older listings.
 - Public legal pages live at `/terms`, `/privacy` and `/cookies`; their content is maintained in `client/src/pages/Legal.jsx` and the operator contact is `CONTACT_EMAIL` in `client/src/lib/constants.js`.
-- AdSense is optional and Tunisia-only: non-Tunisian visitors never load the AdSense library. Each page shows at most one manual unit (home, explore, guides, guide article, item detail); see **Advertising** above for setup and approval caveats.
+- AdSense is optional and served only in supported European countries: visitors elsewhere never load the AdSense library. Each page shows at most one manual unit (home, explore, guides, guide article, item detail); see **Advertising** above for setup and approval caveats.
 - Admin moderation is role-based inside the app (owner → admins → members); there is no separate staff SSO.
 
 ---

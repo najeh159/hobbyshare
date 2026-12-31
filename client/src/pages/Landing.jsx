@@ -484,7 +484,7 @@ export default function Landing() {
         </div>
       </section>
 
-      {/* One below-the-fold ad unit, only requested for visitors in Tunisia. */}
+      {/* One below-the-fold ad unit, only requested for visitors in supported European countries. */}
       <section className="container-page pb-6">
         <AdSlot className="mx-auto max-w-4xl" />
       </section>

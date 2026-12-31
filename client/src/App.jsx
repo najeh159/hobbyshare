@@ -21,6 +21,7 @@ import Profile from './pages/Profile.jsx';
 import Notifications from './pages/Notifications.jsx';
 import Guides from './pages/Guides.jsx';
 import Info from './pages/Info.jsx';
+import Contact from './pages/Contact.jsx';
 import Admin from './pages/Admin.jsx';
 import Legal from './pages/Legal.jsx';
 import NotFound from './pages/NotFound.jsx';
@@ -32,6 +33,7 @@ const TITLES = {
   '/about': 'About HobbyShare - The Platform for Renting Hobby Gear',
   '/safety': 'Safety and Trust - HobbyShare',
   '/help': 'Help and FAQs - HobbyShare',
+  '/contact': 'Contact HobbyShare - Get in Touch',
   '/login': 'Login - HobbyShare',
   '/signup': 'Join for Free - HobbyShare',
   '/forgot-password': 'Recover Password - HobbyShare',
@@ -73,6 +75,7 @@ export default function App() {
             <Route path="/about" element={<Info />} />
             <Route path="/safety" element={<Info />} />
             <Route path="/help" element={<Info />} />
+            <Route path="/contact" element={<Contact />} />
             <Route path="/item/:id" element={<ItemDetail />} />
             <Route path="/login" element={<Login />} />
             <Route path="/signup" element={<Signup />} />

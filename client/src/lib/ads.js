@@ -7,8 +7,8 @@ export const ADSENSE_SLOT = /^\d+$/.test(rawSlot) ? rawSlot : '';
 
 /**
  * The server injects this meta tag only when the visitor is in an allowed
- * country allowlist, so the ad library and units never load for visitors
- * outside that policy. Ads are currently not served to EEA/UK traffic.
+ * country allowlist (supported European countries by default), so the ad
+ * library and units never load for visitors outside that policy.
  */
 const adsCountryAllowed =
   typeof document !== 'undefined' &&

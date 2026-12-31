@@ -61,11 +61,11 @@ services:
         value: mailto:hello@hobbyshare.eu
       - key: REMINDERS_ENABLED
         value: "true"
-      # Optional: Google AdSense listing-detail ad (both required).
-      # Ads are only injected for visitors in ADS_COUNTRIES (Tunisia).
+      # Optional: Google AdSense ads (both required).
+      # Ads are only injected for visitors in ADS_COUNTRIES (supported European countries).
       - key: VITE_ADSENSE_CLIENT
         value: ca-pub-8757774175989690
       - key: VITE_ADSENSE_SLOT
         value: "4511357859"
       - key: ADS_COUNTRIES
-        value: TN
+        value: AL,AD,AT,BY,BE,BA,BG,HR,CY,CZ,DK,EE,FI,FR,DE,GR,HU,IS,IE,IT,XK,LV,LI,LT,LU,MT,MD,MC,ME,NL,MK,NO,PL,PT,RO,RU,SM,RS,SK,SI,ES,SE,CH,TR,UA,GB,VA,AM,AZ,GE,KZ

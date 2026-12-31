@@ -15,7 +15,7 @@ The current live catalogue was filled with `content/listings.json`, built by `sc
 Rebuild the same pack with a different city:
 
 ```powershell
-$env:PACK_CITY = "Médenine"; $env:PACK_COUNTRY = "TN"
+$env:PACK_CITY = "Lisbon"; $env:PACK_COUNTRY = "PT"
 node scripts/build-representative-pack.mjs
 ```
 
@@ -61,9 +61,9 @@ Copy `content/listings.example.json` to `content/listings.json` and replace the 
 | `description` | What it is, what is included, condition, pick-up and return notes  |
 | `category`    | One of the built-in categories                                     |
 | `dailyPrice`  | A number greater than zero                                         |
-| `currency`    | `TND`                                                              |
+| `currency`    | `EUR`                                                              |
 | `condition`   | `New`, `Like new`, `Good` or `Fair`                                |
-| `location`    | `{ "city": "جربة", "countryCode": "TN" }`                          |
+| `location`    | `{ "city": "Lisbon", "countryCode": "PT" }`                          |
 | `images`      | Relative paths under `content/`, or existing `https://` URLs       |
 
 A good description answers, in plain language:

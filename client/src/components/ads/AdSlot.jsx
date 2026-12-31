@@ -5,8 +5,8 @@ const pushedElements = new WeakSet();
 
 /**
  * A responsive AdSense unit. Units are only requested for visitors in
- * Tunisia; the server withholds the AdSense library and this component renders
- * nothing for everyone else.
+ * supported European countries; the server withholds the AdSense library and
+ * this component renders nothing for everyone else.
  */
 export default function AdSlot({ className = '' }) {
   const adRef = useRef(null);

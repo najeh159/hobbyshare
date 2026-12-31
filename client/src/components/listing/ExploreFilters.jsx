@@ -58,7 +58,7 @@ export default function ExploreFilters({ filters, onChange, onClear, activeCount
           id="filter-city"
           value={filters.city || ''}
           onChange={(event) => onChange({ city: event.target.value })}
-          placeholder="Gabes, Medenine, Tunis…"
+          placeholder="Lisbon, Berlin, Paris…"
         />
       </Field>
 

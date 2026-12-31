@@ -71,11 +71,14 @@ export const env = {
     return /^ca-pub-\d{10,}$/.test(raw) ? raw : '';
   })(),
   adCountries: (() => {
-    const raw = String(process.env.ADS_COUNTRIES || 'TN')
+    // Default: supported European countries (see EUROPEAN_COUNTRY_CODES).
+    const DEFAULT_COUNTRIES =
+      'AL,AD,AT,BY,BE,BA,BG,HR,CY,CZ,DK,EE,FI,FR,DE,GR,HU,IS,IE,IT,XK,LV,LI,LT,LU,MT,MD,MC,ME,NL,MK,NO,PL,PT,RO,RU,SM,RS,SK,SI,ES,SE,CH,TR,UA,GB,VA,AM,AZ,GE,KZ';
+    const raw = String(process.env.ADS_COUNTRIES || DEFAULT_COUNTRIES)
       .split(',')
       .map((code) => code.trim().toUpperCase())
       .filter((code) => /^[A-Z]{2}$/.test(code));
-    return raw.length ? raw : ['TN'];
+    return raw.length ? raw : DEFAULT_COUNTRIES.split(',');
   })(),
   adsCountryOverride: (() => {
     const raw = String(process.env.ADS_COUNTRY_OVERRIDE || '').trim().toUpperCase();

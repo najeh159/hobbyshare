@@ -10,8 +10,9 @@ import { env } from './config/env.js';
 import routes from './routes/index.js';
 import seoRoutes from './routes/seo.routes.js';
 import { Listing } from './models/index.js';
-import { CATEGORIES, PUBLIC_LISTING_FILTER, categoryLabel } from './constants.js';
+import { CATEGORIES, COUNTRIES, PUBLIC_LISTING_FILTER, categoryLabel } from './constants.js';
 import {
+  escapeHtml,
   injectSeo,
   listingJsonLd,
   websiteJsonLd,
@@ -109,6 +110,11 @@ const PAGE_META = {
     description:
       'Answers to questions about accounts, listings, orders, cash payment, guarantees, cancellations, and contacting HobbyShare.',
   },
+  '/contact': {
+    title: 'Contact HobbyShare - Get in Touch',
+    description:
+      'Contact HobbyShare by email for help with your account, listings, rentals, moderation appeals, or privacy requests.',
+  },
   '/terms': {
     title: 'Terms of Use · HobbyShare',
     description: 'Rules for renting and posting listings on HobbyShare.',
@@ -166,6 +172,7 @@ const KNOWN_APP_PATHS = new Set([
   '/about',
   '/safety',
   '/help',
+  '/contact',
   '/terms',
   '/privacy',
   '/cookies',
@@ -235,10 +242,64 @@ function exploreMeta(query) {
 // Serve the production client build when available (npm run build && npm start).
 if (fs.existsSync(env.clientDist)) {
   const indexPath = path.join(env.clientDist, 'index.html');
+  const shellPath = path.join(env.clientDist, '.prerender-shell.html');
+
+  // The build prerenders every public page to real HTML. Serve that markup so
+  // crawlers and checker tools that do not run JavaScript see actual content;
+  // the React bundle still boots normally in browsers. Requests for unknown
+  // routes fall back to the empty shell template.
+  const readShell = () =>
+    fs.readFileSync(fs.existsSync(shellPath) ? shellPath : indexPath, 'utf8');
+  const readPageHtml = (pathname) => {
+    if (pathname === '/') return fs.readFileSync(indexPath, 'utf8');
+    const candidate = path.join(
+      env.clientDist,
+      ...pathname.split('/').filter(Boolean),
+      'index.html'
+    );
+    return fs.existsSync(candidate) ? fs.readFileSync(candidate, 'utf8') : readShell();
+  };
+
+  const listingPrerenderHtml = (listing) => {
+    const e = escapeHtml;
+    const countryName =
+      COUNTRIES.find((c) => c.code === listing.location?.countryCode)?.name ||
+      listing.location?.countryCode ||
+      '';
+    const where = [listing.location?.city, countryName].filter(Boolean).join(', ');
+    const paragraphs = String(listing.description || '')
+      .split(/\n{2,}/)
+      .map((p) => p.trim())
+      .filter(Boolean)
+      .map((p) => `<p>${e(p)}</p>`)
+      .join('');
+    const images = (listing.images || [])
+      .map((url) => `<img src="${e(url)}" alt="${e(listing.title)}" loading="lazy" style="max-width:100%;height:auto" />`)
+      .join('');
+    const category = encodeURIComponent(listing.category || '');
+    return (
+      `<main><article>` +
+      `<h1>${e(listing.title)}</h1>` +
+      `<p><strong>${e(listing.dailyPrice)} ${e(listing.currency || 'EUR')} per day</strong>` +
+      `${where ? ` · ${e(where)}` : ''}` +
+      `${listing.condition ? ` · Condition: ${e(listing.condition)}` : ''}</p>` +
+      `<p>Category: <a href="/explore?category=${category}">${e(categoryLabel(listing.category) || listing.category || '')}</a></p>` +
+      paragraphs +
+      images +
+      `<h2>How renting on HobbyShare works</h2>` +
+      `<p>HobbyShare connects people who own hobby gear with people who want to rent it for a day, a weekend, or a whole season. Browse the listing, choose your dates, and send a rental request. The owner accepts or declines, and accepted dates are reserved for you. Payment is arranged directly between you and the owner — usually cash at handover — and HobbyShare never processes payments or holds deposits.</p>` +
+      `<p>Before the rental starts, agree on the handover place, time, deposit, condition checks, and return date in the HobbyShare chat so both sides have a written record. Inspect the item together when you pick it up, and return it in the same condition. Reviews can only be left after a completed rental.</p>` +
+      `<p>Useful links: <a href="/explore">Explore rental items</a> · <a href="/guides">Rental guides</a> · <a href="/about">About HobbyShare</a> · <a href="/safety">Safety and trust</a> · <a href="/help">Help and FAQs</a> · <a href="/contact">Contact us</a> · <a href="/terms">Terms of Service</a> · <a href="/privacy">Privacy Policy</a></p>` +
+      `</article></main>`
+    );
+  };
 
   app.use(
     express.static(env.clientDist, {
       index: false,
+      // Prerendered pages are served by the catch-all handler below (which adds
+      // per-request SEO/ad tags); never redirect /about -> /about/ here.
+      redirect: false,
       setHeaders(res, filePath) {
         if (/[\\/]assets[\\/]/.test(filePath)) {
           // Vite emits content-hashed filenames, so these can be cached for a year.
@@ -256,7 +317,7 @@ if (fs.existsSync(env.clientDist)) {
   // JSON-LD so search engines and chat previews do not see an empty SPA shell.
   app.get('/item/:id', async (req, res, next) => {
     try {
-      const html = fs.readFileSync(indexPath, 'utf8');
+      const html = readShell();
       const ads = adsEnabledForRequest(req);
       if (!req.params.id || !/^[a-f0-9]{24}$/i.test(req.params.id)) {
         res.status(404).type('html').send(
@@ -291,8 +352,12 @@ if (fs.existsSync(env.clientDist)) {
         .replace(/\s+/g, ' ')
         .trim()
         .slice(0, 160);
+      const pageHtml = html.replace(
+        '<div id="root"></div>',
+        `<div id="root">${listingPrerenderHtml(listing)}</div>`
+      );
       res.type('html').send(
-        injectSeo(html, {
+        injectSeo(pageHtml, {
           title: `${listing.title} · HobbyShare`,
           description: `${description} Rent from ${listing.location?.city || 'a local'} at ${listing.dailyPrice} ${listing.currency || 'EUR'} per day.`,
           url: `${env.appUrl}/item/${listing._id}`,
@@ -311,7 +376,7 @@ if (fs.existsSync(env.clientDist)) {
   app.get('*', (req, res, next) => {
     try {
       const pathname = req.path.replace(/\/+$/, '') || '/';
-      const html = fs.readFileSync(indexPath, 'utf8');
+      const html = readPageHtml(pathname);
       const ads = adsEnabledForRequest(req);
       const guide = pathname.startsWith('/guides/')
         ? findGuideMeta(pathname.slice('/guides/'.length))

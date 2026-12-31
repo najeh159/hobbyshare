@@ -35,6 +35,17 @@
     cursor: pointer;
     opacity: 0.55;
   }
+
+  /* Mobile usability: 16px form text prevents iOS auto-zoom, and small
+     buttons become full-size tap targets. */
+  @media (max-width: 767px) {
+    .input-base {
+      font-size: 16px;
+    }
+    .btn-sm {
+      min-height: 44px;
+    }
+  }
 }
 
 @layer components {

@@ -3,13 +3,13 @@ import { ArrowLeft, ArrowRight, BookOpen, CalendarDays, Clock } from 'lucide-rea
 import { buttonClass } from '../components/ui/Button.jsx';
 import EmptyState from '../components/ui/EmptyState.jsx';
 import AdSlot from '../components/ads/AdSlot.jsx';
-import { guideJsonLd, useSeo } from '../lib/seo.js';
+import { getOrigin, guideJsonLd, useSeo } from '../lib/seo.js';
 import { formatDate } from '../lib/dates.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { GUIDES, findGuide } from '../content/guides.js';
 
 function guidesIndexJsonLd() {
-  const origin = window.location.origin;
+  const origin = getOrigin();
   const url = `${origin}/guides`;
   return {
     '@context': 'https://schema.org',
@@ -53,9 +53,7 @@ export default function Guides() {
       ? guide.description
       : 'Practical guides for renting, sharing, and caring for hobby items.',
     type: guide ? 'article' : 'website',
-    url: guide
-      ? `${window.location.origin}/guides/${guide.slug}`
-      : `${window.location.origin}/guides`,
+    url: guide ? `${getOrigin()}/guides/${guide.slug}` : `${getOrigin()}/guides`,
     jsonLd: guide ? guideJsonLd(guide) : guidesIndexJsonLd(),
     noindex: Boolean(slug && !guide),
   });

@@ -53,7 +53,7 @@ export function countryForRequest(req) {
   return lookupWithGeoLite(ip);
 }
 
-/** Ads are only enabled for visitors in the configured countries (Tunisia). */
+/** Ads are only enabled for visitors in the configured countries (supported European countries by default). */
 export function adsEnabledForRequest(req) {
   if (!env.adsenseClient) return false;
   return env.adCountries.includes(countryForRequest(req));

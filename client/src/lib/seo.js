@@ -1,9 +1,16 @@
-import { useEffect } from 'react';
+﻿import { useEffect } from 'react';
 
 const DEFAULT_TITLE = 'HobbyShare — Rent hobby stuff from people near you';
 const DEFAULT_DESCRIPTION =
   'Rent skates, cameras, guitars, camping gear and more from people nearby. Your next hobby starts here.';
 const JSON_LD_ID = 'hs-page-jsonld';
+
+/** Origin that also works during server-side prerendering (no `window`). */
+export function getOrigin() {
+  return typeof window !== 'undefined' && window.location?.origin
+    ? window.location.origin
+    : 'https://hobbyshare.onrender.com';
+}
 
 function ensureMeta(attr, key) {
   let element = document.head.querySelector(`meta[${attr}="${key}"]`);
@@ -28,7 +35,7 @@ function ensureCanonical() {
 function absoluteImage(image) {
   if (!image) return '';
   if (/^https?:\/\//i.test(image)) return image;
-  return `${window.location.origin}${image.startsWith('/') ? '' : '/'}${image}`;
+  return `${getOrigin()}${image.startsWith('/') ? '' : '/'}${image}`;
 }
 
 /**
@@ -104,7 +111,7 @@ export const DEFAULT_OG_IMAGE =
   'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=1200&h=630&q=80';
 
 export function websiteJsonLd() {
-  const origin = window.location.origin;
+  const origin = getOrigin();
   return {
     '@context': 'https://schema.org',
     '@graph': [
@@ -146,7 +153,7 @@ export function websiteJsonLd() {
 
 export function guideJsonLd(guide) {
   if (!guide) return null;
-  const origin = window.location.origin;
+  const origin = getOrigin();
   const url = `${origin}/guides/${guide.slug}`;
   return {
     '@context': 'https://schema.org',
@@ -190,7 +197,7 @@ const ITEM_CONDITIONS = {
 
 export function listingJsonLd(listing) {
   if (!listing) return null;
-  const origin = window.location.origin;
+  const origin = getOrigin();
   const url = `${origin}/item/${listing.id}`;
   const image =
     listing.images?.length && listing.images[0]

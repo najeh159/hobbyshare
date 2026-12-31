@@ -45,7 +45,7 @@ export const GUIDE_META = [
       'A clear explanation of the requests, messaging, payments, reviews, and choices behind the platform.',
   },
   {
-    slug: 'camera-rental-djerba',
+    slug: 'camera-rental-europe',
     updated: '2026-12-15',
     readMinutes: 6,
     title: 'Renting a Camera: What to Take and What to Check',

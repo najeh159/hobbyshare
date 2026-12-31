@@ -483,7 +483,7 @@ export default function ListingForm({ listing = null, mode = 'create' }) {
 
           {mode === 'edit' && listing?.currency !== 'EUR' && (
             <p className="text-xs leading-5 text-amber-800 sm:col-span-2">
-              This listing was priced in Tunisian dinars. Enter its new price in euros before saving; the old amount has not been converted automatically.
+              This listing was priced in a legacy currency. Enter its new price in euros before saving; the old amount has not been converted automatically.
             </p>
           )}
 

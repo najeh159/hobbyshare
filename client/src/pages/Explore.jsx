@@ -20,7 +20,7 @@ import AdSlot from '../components/ads/AdSlot.jsx';
 import { api, buildQuery } from '../lib/api.js';
 import { addDaysISO, formatDateRange, todayISO } from '../lib/dates.js';
 import { categoryLabel } from '../lib/constants.js';
-import { useSeo } from '../lib/seo.js';
+import { getOrigin, useSeo } from '../lib/seo.js';
 
 const FILTER_KEYS = ['q', 'category', 'country', 'city', 'minPrice', 'maxPrice', 'bbox'];
 
@@ -68,7 +68,7 @@ export default function Explore() {
 
   const [queryInput, setQueryInput] = useState(filters.q);
 
-  const origin = window.location.origin;
+  const origin = getOrigin();
   const canonicalParts = [];
   if (filters.category) canonicalParts.push(`category=${encodeURIComponent(filters.category)}`);
   if (filters.city) canonicalParts.push(`city=${encodeURIComponent(filters.city)}`);
@@ -545,7 +545,7 @@ export default function Explore() {
         </div>
       </div>
 
-      {/* Below-the-fold ad unit; renders only for visitors in Tunisia. */}
+      {/* Below-the-fold ad unit; renders only for visitors in supported European countries. */}
       <AdSlot className="mt-10" />
 
       <Modal

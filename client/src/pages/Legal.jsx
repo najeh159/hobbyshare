@@ -19,14 +19,14 @@ const CONTENT = {
     title: 'Terms of Service',
     updated: UPDATED,
     intro:
-      'These terms govern your use of HobbyShare, a marketplace for renting and listing recreational equipment between individuals. HobbyShare is an individual project operated from Djerba, Médenine Governorate, Tunisia, and is not yet registered as a company. By creating an account, posting a listing, or requesting a rental, you agree to these terms. If you do not agree, do not use the site.',
+      'These terms govern your use of HobbyShare, a marketplace for renting and listing recreational equipment between individuals. HobbyShare is an individual project operated from Europe, and is not yet registered as a company. By creating an account, posting a listing, or requesting a rental, you agree to these terms. If you do not agree, do not use the site.',
     sections: [
       {
         heading: '1. Who we are and how to contact us',
         paragraphs: [
-          'HobbyShare (“HobbyShare”, “we”, “our”) is an individual project operated from Djerba, Médenine Governorate, Tunisia. These terms apply to anyone who visits the site, creates an account, posts a listing, or requests a rental.',
-          `You can contact us at ${CONTACT_EMAIL} for any questions about the terms, complaints, disputes regarding a moderation decision, or legal notices. The postal address is available upon request. We communicate in Tunisian Arabic and French; the French version of these terms prevails.`,
-          'If you are a consumer, you retain all the mandatory rights granted to you by Tunisian law. If you rent equipment as part of a commercial activity, you are a professional user and section 15 also applies.',
+          'HobbyShare (“HobbyShare”, “we”, “our”) is an individual project operated from Europe. These terms apply to anyone who visits the site, creates an account, posts a listing, or requests a rental.',
+          `You can contact us at ${CONTACT_EMAIL} for any questions about the terms, complaints, disputes regarding a moderation decision, or legal notices. The postal address is available upon request. We communicate in English.`,
+          'If you are a consumer, you retain all the mandatory rights granted to you by the law of your country of residence in Europe. If you rent equipment as part of a commercial activity, you are a professional user and section 15 also applies.',
         ],
       },
       {
@@ -95,7 +95,7 @@ const CONTENT = {
         paragraphs: [
           'Either party can cancel an accepted reservation from their dashboard. The other party is automatically notified. Cancel as early as possible to allow the other party to make arrangements.',
           'If the owner cancels, the renter’s rights against them are governed by the contract and the law. HobbyShare is not liable for compensation for a canceled rental, travel, missed opportunity, or replacement rental. Repeated cancellations, no-shows, and late returns may result in restrictions in accordance with section 16.',
-          'If you are a consumer, Tunisian law may grant you mandatory rights regarding distance consumer contracts, according to the amended law n° 92-117 on consumer protection. These rights concern the rental contract between members. Professional owners must provide the required legal information and comply with any applicable exceptions. HobbyShare is not the merchant and does not receive payments.',
+          'If you are a consumer, European consumer-protection law may grant you mandatory rights regarding distance consumer contracts. These rights concern the rental contract between members. Professional owners must provide the required legal information and comply with any applicable exceptions. HobbyShare is not the merchant and does not receive payments.',
         ],
       },
       {
@@ -144,7 +144,7 @@ const CONTENT = {
         heading: '13. Availability, changes, and advertising',
         paragraphs: [
           'HobbyShare is free and provided "as is". We do not guarantee an uninterrupted or error-free service, nor that a listing will be available, nor that a member will respond. Maintenance, supplier outages, and technical limits may interrupt the service.',
-          'Some pages may display third-party advertising, including Google AdSense, only for visitors located in Tunisia. Visitors located outside Tunisia do not receive any advertising or AdSense library. The advertising is chosen and delivered by the provider, not by us, and we do not endorse the advertised products or services. It does not influence the ranking of listings, reviews, or moderation decisions.',
+          'Some pages may display third-party advertising, including Google AdSense, only for visitors located in supported European countries. Visitors located outside those countries do not receive any advertising or AdSense library. The advertising is chosen and delivered by the provider, not by us, and we do not endorse the advertised products or services. It does not influence the ranking of listings, reviews, or moderation decisions.',
           'We may modify, suspend, or remove features and set reasonable technical limits. When useful, we inform you of significant changes affecting ongoing reservations.',
         ],
       },
@@ -153,7 +153,7 @@ const CONTENT = {
         paragraphs: [
           'No provision of these terms excludes or limits our liability in case of death or personal injury caused by our negligence, in case of fraud, intentional misconduct, gross negligence, or any liability that the law does not allow to be limited. No provision affects your mandatory consumer rights.',
           'To the extent permitted by law, HobbyShare is not liable: for the behavior of members; for the quality, safety, legality, condition, or availability of the equipment; for damages, theft, loss, injury, or accidents during the rental; for cancellations, no-shows, or late returns; for payment or deposit disputes; for content published by members; or for third-party services and links.',
-          'For any other direct loss caused by our breach of these terms, our total liability is limited to 100 Tunisian dinars per member for any 12-month period, or the amount of fees you have paid us during that period if higher. We are not liable for indirect or consequential losses, lost profits, lost opportunities, reputational damage, or data loss.',
+          'For any other direct loss caused by our breach of these terms, our total liability is limited to 100 euros per member for any 12-month period, or the amount of fees you have paid us during that period if higher. We are not liable for indirect or consequential losses, lost profits, lost opportunities, reputational damage, or data loss.',
           'You are responsible to other members for your breaches, damages, and losses. If you are a consumer, this section only applies to the extent permitted by mandatory law.',
         ],
       },
@@ -182,7 +182,7 @@ const CONTENT = {
         heading: '18. Complaints, applicable law, and courts',
         paragraphs: [
           `In case of complaint, contact us first at ${CONTACT_EMAIL} with the details. We aim to acknowledge receipt within 5 working days and resolve within 30 days. Many issues are resolved quickly this way.`,
-          'These terms are governed by Tunisian law. If you are a consumer, you retain the protection granted to you by the mandatory rules of your country of residence and may bring proceedings in the courts allowed by law. Otherwise, disputes are subject to the courts of Médenine, Tunisia.',
+          'These terms are governed by the law of the European country where the operator is based. If you are a consumer, you retain the protection granted to you by the mandatory rules of your country of residence and may bring proceedings in the courts allowed by law. Otherwise, disputes are subject to the competent courts of that country.',
           'We are not currently affiliated with any alternative dispute resolution body. The consumer may seek advice from the competent bodies or the regional directorate of commerce. These services may assist but do not decide your case. Nothing prevents reporting a violation of consumer law to a competent authority.',
         ],
       },
@@ -213,12 +213,12 @@ const CONTENT = {
     title: 'Privacy Policy',
     updated: UPDATED,
     intro:
-      'This policy explains what personal data HobbyShare collects, why we use it, with whom we share it, how long we keep it, and what your rights are under the Organic Law n° 2004-63 on the protection of personal data. We keep the service simple, do not sell your data, and third-party advertising, when activated, is only displayed to visitors located in Tunisia.',
+      'This policy explains what personal data HobbyShare collects, why we use it, with whom we share it, how long we keep it, and what your rights are under the General Data Protection Regulation (GDPR) and applicable European and national data-protection laws. We keep the service simple, do not sell your data, and third-party advertising, when activated, is only displayed to visitors located in supported European countries.',
     sections: [
       {
         heading: '1. Who is responsible for your data',
         paragraphs: [
-          `HobbyShare, an individual project operated from Djerba, Médenine Governorate, Tunisia, is responsible for the personal data processed via HobbyShare and the associated services. You can contact us at ${CONTACT_EMAIL}. The postal address is available upon request.`,
+          `HobbyShare, an individual project operated from Europe, is responsible for the personal data processed via HobbyShare and the associated services. You can contact us at ${CONTACT_EMAIL}. The postal address is available upon request.`,
           'We have not designated a data protection officer, as we do not carry out large-scale systematic monitoring or large-scale processing of special categories of data. Questions and requests regarding privacy are addressed to the above address.',
           'This policy applies to visitors, members, owners, and renters. It does not cover third-party sites or services that we do not control.',
         ],
@@ -234,7 +234,7 @@ const CONTENT = {
           'Reports and moderation: reported listing, profile, or review, reason and description provided, evidence, resolution notes, and decision.',
           'Email delivery: recipient address and name, subject, delivery status, email provider, provider message ID, error details, and dates.',
           'Technical and security data: IP address, browser and user agent information, requested pages, dates, error and security events in the server logs.',
-          'Advertising data (only for visitors located in Tunisia when advertising is activated): Google may process your IP address, device and browser information, approximate location, page URL, and your interactions with the advertisement. See section 4 and the cookie policy.',
+          'Advertising data (only for visitors located in supported European countries when advertising is activated): Google may process your IP address, device and browser information, approximate location, page URL, and your interactions with the advertisement. See section 4 and the cookie policy.',
           'Communications with us: emails, support requests, complaints, and disputes, including any attachments sent.',
         ],
         paragraphsAfter: [
@@ -246,7 +246,7 @@ const CONTENT = {
       {
         heading: '3. Why we use your data and legal basis',
         paragraphs: [
-          'We use personal data only when we have a legal basis under Tunisian law:',
+          'We use personal data only when we have a legal basis under applicable European data-protection law (including the GDPR):',
         ],
         bullets: [
           'To create and manage your account, post listings, process rental requests, activate messaging, reviews, and notifications — performance of the contract with you.',
@@ -255,11 +255,11 @@ const CONTENT = {
           'To comply with our legal obligations, respond to authorities and courts, and maintain necessary records — legal obligation.',
           'To establish, exercise, or defend rights in court — our legitimate interests.',
           'To understand aggregated usage and improve the service — our legitimate interests, based on aggregated information and not on internal advertising profiles.',
-          'To display third-party advertising on listing pages, only to visitors located in Tunisia and when advertising is activated — in compliance with applicable regulations and your rights.',
+          'To display third-party advertising on listing pages, only to visitors located in supported European countries and when advertising is activated — in compliance with applicable regulations and your rights.',
           'To provide optional features or send marketing communications when the law requires consent — your consent, which you can withdraw at any time.',
         ],
         paragraphsAfter: [
-          'We do not sell personal data, do not build advertising profiles, and do not make automated decisions producing legal effects or significantly affecting you. Third-party advertising is delivered by Google only to visitors located in Tunisia; we do not transmit your name, email, or phone number to Google for advertising purposes. When we rely on legitimate interests, we balance these interests against your rights, and you can object to this in accordance with section 8.',
+          'We do not sell personal data, do not build advertising profiles, and do not make automated decisions producing legal effects or significantly affecting you. Third-party advertising is delivered by Google only to visitors located in supported European countries; we do not transmit your name, email, or phone number to Google for advertising purposes. When we rely on legitimate interests, we balance these interests against your rights, and you can object to this in accordance with section 8.',
           'We do not use your data for unrelated purposes without a legal basis. If we wish to use data for a new purpose, we will inform you beforehand and request your consent when required by law.',
         ],
       },
@@ -272,23 +272,23 @@ const CONTENT = {
           'Hosting: Render hosts the site and the application programming interface (API), processes requests, and retains server logs. Render is located in the United States and acts under a data processing agreement with appropriate safeguards.',
           'Database: MongoDB Atlas stores account, listing, reservation, and message data as part of a data processing agreement, with access limited to authorized administrators.',
           'Photos: Cloudinary hosts listing photos and profile photos and delivers them via its distribution network. Cloudinary receives the uploaded image, and when displayed, the IP address and user agent information. It acts under a data processing agreement.',
-          'Email delivery: Google’s Gmail API sends notification, email verification, and password reset emails and processes the recipient’s address, name, and message content according to Google Cloud’s data processing terms. Google may process data outside Tunisia.',
-          'Advertising: when advertising is activated, Google AdSense (Google Ireland Limited and Google LLC) displays ads on listing pages only to visitors located in Tunisia and may process your IP address, device and browser information, approximate location, page URL, and your interactions with the advertisement according to Google’s terms. Visitors located outside Tunisia do not load the AdSense library and do not receive any ads. We do not transmit your name, email, or phone number to Google for advertising purposes.',
+          'Email delivery: Google’s Gmail API sends notification, email verification, and password reset emails and processes the recipient’s address, name, and message content according to Google Cloud’s data processing terms. Google may process data outside your country.',
+          'Advertising: when advertising is activated, Google AdSense (Google Ireland Limited and Google LLC) displays ads on listing pages only to visitors located in supported European countries and may process your IP address, device and browser information, approximate location, page URL, and your interactions with the advertisement according to Google’s terms. Visitors located outside those countries do not load the AdSense library and do not receive any ads. We do not transmit your name, email, or phone number to Google for advertising purposes.',
           'Professional advisors, auditors, and insurers where applicable, under confidentiality obligations.',
           'Authorities, courts, and agencies when required by law or when necessary to protect our rights, safety, or those of others.',
           'Successors in the event of a merger, acquisition, or transfer of the service, in accordance with this policy and with prior notification.',
         ],
         paragraphsAfter: [
-          'We do not sell or rent personal data and do not share it with data brokers. The only advertising provider is Google AdSense, charged only for visitors located in Tunisia. Other providers act on our instructions and must protect the data they process.',
+          'We do not sell or rent personal data and do not share it with data brokers. The only advertising provider is Google AdSense, charged only for visitors located in supported European countries. Other providers act on our instructions and must protect the data they process.',
           'Some pages load images from Unsplash and illustration photos from randomuser.me. These providers receive your IP address and user agent information and apply their own privacy policies. We do not control them.',
           'Listing and profile photos are stored by Cloudinary. Map tiles come from OpenStreetMap servers, with Esri as a fallback solution when not available; your browser requests the tiles directly from these providers, who receive your IP address and user agent information according to their policies. When a city of a listing is not in our local table, the city and country are sent to OpenStreetMap’s Nominatim service to obtain approximate coordinates; no account data is sent.',
         ],
       },
       {
-        heading: '5. Transfers outside Tunisia',
+        heading: '5. Transfers outside Europe',
         paragraphs: [
-          'We are in Tunisia. Some of our providers, including Render, Google, MongoDB, and Cloudinary, may process data in the United States or other countries outside Tunisia.',
-          'Tunisian law on the protection of personal data regulates transfers outside Tunisia and requires authorization from the National Data Protection Authority in the cases it provides. We are committed to requesting the required authorization before any permanent transfer and to providing appropriate safeguards in accordance with the law. You can request information about the available safeguards at the above address.',
+          'We are based in Europe. Some of our providers, including Render, Google, MongoDB, and Cloudinary, may process data in the United States or other countries outside Europe.',
+          'When personal data is transferred outside Europe, we rely on appropriate safeguards under European data-protection law, such as the European Commission standard contractual clauses or an adequacy decision. You can request information about the available safeguards at the above address.',
         ],
       },
       {
@@ -319,7 +319,7 @@ const CONTENT = {
       },
       {
         heading: '8. Your rights',
-        paragraphs: ['Under Tunisian law, you have the right to:'],
+        paragraphs: ['Under the GDPR, you have the right to:'],
         bullets: [
           'access your personal data and obtain information about its processing;',
           'rectify inaccurate or incomplete data;',
@@ -345,7 +345,7 @@ const CONTENT = {
       {
         heading: '10. Cookies and local storage',
         paragraphs: [
-          'We use one strictly necessary cookie to keep you logged into your account and local storage in the browser for the display currency. When advertising is activated, it is only loaded for visitors located in Tunisia; Google AdSense may then place advertising cookies on the listing pages. The cookie policy explains what is stored and how to change your choice.',
+          'We use one strictly necessary cookie to keep you logged into your account and local storage in the browser for the display currency. When advertising is activated, it is only loaded for visitors located in supported European countries; Google AdSense may then place advertising cookies on the listing pages. The cookie policy explains what is stored and how to change your choice.',
         ],
       },
       {
@@ -368,12 +368,12 @@ const CONTENT = {
     title: 'Cookie Policy',
     updated: UPDATED,
     intro:
-      'HobbyShare limits cookies to the minimum. We use one strictly necessary cookie to keep you logged into your account and local storage for the display currency. When advertising is activated, it is only displayed to visitors located in Tunisia and Google AdSense may then place advertising cookies on the listing pages.',
+      'HobbyShare limits cookies to the minimum. We use one strictly necessary cookie to keep you logged into your account and local storage for the display currency. When advertising is activated, it is only displayed to visitors located in supported European countries and Google AdSense may then place advertising cookies on the listing pages.',
     sections: [
       {
         heading: '1. What is a cookie and local storage?',
         paragraphs: [
-          'A cookie is a small file that a site saves in your browser. Local storage is similar, but keeps data in the browser without sending it with each request. We use both to operate HobbyShare and, for visitors located in Tunisia, to display advertising when activated.',
+          'A cookie is a small file that a site saves in your browser. Local storage is similar, but keeps data in the browser without sending it with each request. We use both to operate HobbyShare and, for visitors located in supported European countries, to display advertising when activated.',
         ],
       },
       {
@@ -397,10 +397,10 @@ const CONTENT = {
         ],
       },
       {
-        heading: '4. Advertising cookies (visitors in Tunisia only)',
+        heading: '4. Advertising cookies (visitors in supported European countries)',
         paragraphs: [
-          'When advertising is activated, the Google AdSense library is loaded only for visitors located in Tunisia, and ads are displayed on the listing detail pages. Visitors located in the European Economic Area, the United Kingdom, Switzerland, or elsewhere outside Tunisia do not load the AdSense library and do not receive any ads; no European advertising consent message is presented to them.',
-          'For visitors located in Tunisia, Google may process your IP address, device and browser information, approximate location, page URL, and your interactions with the advertisement to deliver and measure it. We do not control Google’s cookies.',
+          'When advertising is activated, the Google AdSense library is loaded only for visitors located in supported European countries, and ads are displayed on the listing detail pages. Where consent is required ? for example in the European Economic Area, the United Kingdom, and Switzerland ? the consent message from Google is presented before personalized advertising cookies are used. Visitors outside those countries do not load the AdSense library and do not receive any ads.',
+          'For visitors located in supported European countries, Google may process your IP address, device and browser information, approximate location, page URL, and your interactions with the advertisement to deliver and measure it. We do not control Google’s cookies.',
           'Google and its partners may use advertising cookies to display ads based on your visits to this site and other sites. You can manage cookies in your browser or your advertising preferences in Google Ads settings at adssettings.google.com.',
           'We do not use Google Analytics, social widgets, affiliate trackers, or browser fingerprinting.',
         ],
@@ -415,7 +415,7 @@ const CONTENT = {
         heading: '6. How to manage cookies and local storage',
         paragraphs: [
           'You can view, delete, and block cookies and clear local storage in your browser settings. Deleting hs_token logs you out. Deleting hs_currency resets the display currency to euros (EUR). Blocking the necessary cookie prevents logging in.',
-          'You can manage advertising cookies in your browser settings or via Google Ads settings. For visitors located in Tunisia, "Privacy settings" in the footer may open Google’s privacy tools when available. To delete Google cookies that may have been placed, delete them in your browser or use Google Ads settings.',
+          'You can manage advertising cookies in your browser settings or via Google Ads settings. For visitors located in supported European countries, "Privacy settings" in the footer may open Google’s privacy tools when available. To delete Google cookies that may have been placed, delete them in your browser or use Google Ads settings.',
         ],
       },
       {

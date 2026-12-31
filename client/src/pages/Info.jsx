@@ -2,7 +2,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { ArrowRight, BookOpen, Mail, ShieldCheck } from 'lucide-react';
 import { buttonClass } from '../components/ui/Button.jsx';
 import { CONTACT_EMAIL } from '../lib/constants.js';
-import { useSeo } from '../lib/seo.js';
+import { getOrigin, useSeo } from '../lib/seo.js';
 
 const UPDATED = 'December 15, 2026';
 
@@ -12,7 +12,7 @@ const CONTENT = {
     title: 'HobbyShare — Rent Hobby Gear from People Nearby',
     updated: UPDATED,
     intro:
-      'HobbyShare is a marketplace for renting hobby gear between individuals in supported European countries. The project is operated from Djerba, Tunisia, and is currently an individual initiative, not a registered company. The goal is simple: idle items at home can be put to use, and people can try new hobbies without having to buy everything upfront.',
+      'HobbyShare is a marketplace for renting hobby gear between individuals in supported European countries. The project is operated from Europe as an individual initiative, not a registered company. The goal is simple: idle items at home can be put to use, and people can try new hobbies without having to buy everything upfront.',
     sections: [
       {
         heading: 'Why HobbyShare?',
@@ -198,7 +198,7 @@ export default function Info() {
   useSeo({
     title: content.title.includes('HobbyShare') ? content.title : `${content.title} · HobbyShare`,
     description: content.intro.slice(0, 155),
-    url: `${window.location.origin}${pathname}`,
+    url: `${getOrigin()}${pathname}`,
   });
 
   return (

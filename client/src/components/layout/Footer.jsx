@@ -88,6 +88,11 @@ export default function Footer() {
                   Help & FAQs
                 </Link>
               </li>
+              <li>
+                <Link to="/contact" className="text-ink/80 transition hover:text-ink">
+                  Contact Us
+                </Link>
+              </li>
               {user ? (
                 <>
                   <li>

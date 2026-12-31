@@ -41,7 +41,7 @@ export const CONDITIONS = ['New', 'Like new', 'Good', 'Fair'];
 export const CURRENCIES = {
   EUR: { code: 'EUR', name: 'Euro', symbol: '€', rate: 1 },
   // Retained only to read existing records; new listings and profile preferences are EUR-only.
-  TND: { code: 'TND', name: 'Tunisian dinar (legacy)', symbol: 'TND', rate: 1 },
+  TND: { code: 'TND', name: 'TND (legacy)', symbol: 'TND', rate: 1 },
 };
 
 export const CURRENCY_CODES = ['EUR'];

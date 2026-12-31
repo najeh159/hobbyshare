@@ -236,7 +236,7 @@ export const GUIDES = [
     ],
   },
   {
-    slug: 'camera-rental-djerba',
+    slug: 'camera-rental-europe',
     title: 'Renting a Camera: What to Take and What to Check',
     description:
       'A practical guide to choosing the right camera and lens, inspecting the kit at handover, and protecting it from sand and sun.',

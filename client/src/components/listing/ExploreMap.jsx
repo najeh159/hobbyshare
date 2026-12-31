@@ -64,8 +64,8 @@ const pinIcon = L.divIcon({
   popupAnchor: [0, -12],
 });
 
-// Coordinates come from a city-level lookup, so every listing in Djerba shares
-// one point. Stacking the whole catalogue on one pin hides most of it; group by
+// Coordinates come from a city-level lookup, so every listing in the same city
+// shares one point. Stacking the whole catalogue on one pin hides most of it; group by
 // rounded coordinates instead and list the group in the popup.
 function groupIcon(count) {
   return L.divIcon({

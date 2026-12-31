@@ -6,7 +6,7 @@ import { GUIDE_META } from '../utils/guideMeta.js';
 
 const router = Router();
 
-const CONTENT_UPDATED = '2026-12-20';
+const CONTENT_UPDATED = '2026-12-31';
 
 const STATIC_PATHS = [
   ['/', '1.0', 'weekly'],
@@ -15,6 +15,7 @@ const STATIC_PATHS = [
   ['/about', '0.5', 'monthly'],
   ['/safety', '0.5', 'monthly'],
   ['/help', '0.5', 'monthly'],
+  ['/contact', '0.5', 'monthly'],
   ['/terms', '0.2', 'yearly'],
   ['/privacy', '0.2', 'yearly'],
   ['/cookies', '0.2', 'yearly'],
